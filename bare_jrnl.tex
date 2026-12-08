@@ -66,7 +66,8 @@
 \newtheorem{theorem}{\bf Theorem}
 \newtheorem{corollary}{\bf Corollary}
 \newtheorem{remark}{\bf Remark}
-
+\usepackage{array}
+\usepackage{colortbl}
 
 %
 % If IEEEtran.cls has not been installed into the LaTeX system files,
@@ -366,6 +367,7 @@
 % correct bad hyphenation here
 \hyphenation{op-tical net-works semi-conduc-tor}
 
+\definecolor{change}{RGB}{4,50,155}
 
 \begin{document}
 %
@@ -502,30 +504,151 @@ ning2025joint_data}, the demand for ubiquitous and low-latency computing service
 However, the limited onboard energy of UAVs remains a critical bottleneck for long-term service provisioning. Unlike terrestrial edge servers powered by stable energy supplies, UAVs must consume their limited battery energy for flying, hovering, and computation. Once the battery is depleted, the UAV has to terminate its mission, leading to service interruption and degraded QoS. Wireless Power Transfer (WPT) has recently been considered as an effective solution to prolong UAV operation~\cite{xu2018uav, 
 ning2025joint_data}, where Wireless Charging Towers (WCTs) deployed on rooftops or elevated platforms can replenish UAV energy during hovering~\cite{xu2018uav}. Nevertheless, the introduction of WCTs also changes the nature of UAV scheduling: UAVs are no longer required to only approach users for better offloading performance, but also need to periodically move toward WCTs for energy replenishment.
 
-Therefore, this paper investigates the problem of task demand-aware reinforcement scheduling for wireless-powered multi-UAV MEC, aiming to jointly optimize UAV movement, task offloading, user association, and resource allocation to reduce user service latency while sustaining long-term UAV operation.
+\textcolor{change}{%
+\indent Existing studies address several aspects of UAV service and energy management.
+First, Wang et al.~\cite{wang2024joint} jointly optimized trajectory, association, offloading, and resources to reduce system energy consumption, without incorporating in-mission energy replenishment.
+Wireless-powered MEC studies have considered energy transfer from access points or UAVs to ground computing devices~\cite{huang2020drl_wpmec,zhou2024decomposition}.
+For UAV-side replenishment, Song et al.~\cite{song2024energy} considered laser charging from a high-altitude platform, whereas Chu et al.~\cite{chu2023speed_replenishment} and Arribas et al.~\cite{arribas2021recharge} studied replenishment scheduling for data collection and persistent communication coverage, respectively.
+These settings differ from jointly scheduling partial computation offloading and hovering-based charging within the coverage of fixed WCTs.
+Second, stochastic computation arrivals have been considered in UAV-MEC scheduling~\cite{zhang2018stochastic}.
+Wang et al.~\cite{wang2023dynamic_charging} further combined dynamic hotspot demands with UAV recharging, but used prescribed service durations rather than completion delays determined by partial offloading and shared CPU and bandwidth resources.
+Third, attention-based DRL has been applied to offloading and resource allocation~\cite{chen2024attention_offloading}, while standard prioritized replay ranks transitions by TD error~\cite{schaul2016per}.
+For the considered setting, demand-sensitive user representations and replay priorities that additionally account for reward deviations motivate the proposed design.
+}
 
+\textcolor{change}{%
+\indent These considerations give rise to three coupled challenges.
+First, UAV hovering positions determine both service opportunities and the energy harvested from fixed WCTs, requiring a balance between immediate latency reduction and the energy available for subsequent service.
+Second, migrating task hotspots change favorable service positions and resource competition among users, requiring scheduling decisions to adapt to spatial demand shifts while accounting for access to WCTs.
+Third, continuous UAV movement and offloading ratios, discrete user association, and computation and bandwidth allocation interact through service latency and energy constraints; learning all these decisions directly enlarges the action space.
+}
 
-There are three main challenges in this problem. First, the introduction of WCTs creates a service-charging tradeoff~\cite{song2024energy}. UAVs need to fly close to active users to improve computation offloading efficiency, while also approaching WCTs before energy depletion to maintain continuous service. Second, user task demands are spatially uneven and time-varying. Due to stochastic task arrivals and hotspot migration~\cite{wang2021dynamic_imitation}, UAVs must dynamically adjust their trajectories and offloading decisions according to the changing demand distribution. Third, the system involves heterogeneous and tightly coupled decisions~\cite{wang2024joint}. UAV trajectory planning and task offloading are long-term continuous-control decisions, user association is a discrete matching decision, and computation and bandwidth allocation need to be efficiently determined within each time slot. These coupled factors make the original optimization problem difficult to solve directly.
+\textcolor{change}{%
+\indent To address these challenges, we propose DARS to maximize total service latency reduction ratio (SLRR).
+A soft actor-critic outer layer learns UAV headings, speeds, and offloading ratios using demand, position, and battery information, while an energy safety layer enforces flight-phase and service-phase energy feasibility on executed actions.
+A task-demand attention encoder preserves user-specific representations alongside global demand context, and dual-priority replay combines TD error with reward deviations associated with changes in service demand or energy conditions.
+To reduce the learned action space, the cascaded design determines user association by a distance-priority greedy rule and computes CPU and bandwidth allocations through closed-form solutions to auxiliary edge-delay subproblems.
+}
 
-Motivated by the success of Deep Reinforcement Learning (DRL) in solving high-dimensional and dynamic decision-making problems, we develop a DRL-based scheduling framework for wireless-powered multi-UAV MEC. Specifically, we propose a Demand-Attentive Reinforcement Scheduling framework, called DARS, which combines Soft Actor-Critic (SAC), Prioritized Experience Replay (PER), task-demand attention, and closed-form resource allocation. The SAC-based controller is adopted to improve exploration in continuous UAV movement and offloading action spaces~\cite{haarnoja2018soft}, while PER is introduced to enhance the learning of rare but informative transitions such as energy-critical states and sudden demand changes~\cite{schaul2016per}. Furthermore, a task-demand attention mechanism is designed to extract demand-aware user representations, and closed-form resource allocation is derived to reduce the computational burden within each time slot.
 
 The main contributions of this paper are summarized as follows.
+% \begin{itemize}
+% \item  We develop DARS, a cascaded scheduling architecture that separates long-term UAV movement and task-offloading decisions, feasible user association, and instantaneous resource allocation. This decomposition reduces the continuous action dimension while retaining per-slot scheduling efficiency.\textcolor{change}{
+% The architecture incorporates an energy safety layer that
+% combines verified movement filtering with proportional
+% offloading correction.
+% We establish the feasibility of the corrected actions and
+% the compatibility of the offloading correction with the
+% closed-form resource allocations.
+% }
+% \item We design a task-demand attention encoder to construct a permutation-invariant global representation of the user-demand configuration. We further develop a dual-priority replay rule that combines temporal-difference error and reward variation with $n$-step returns, thereby emphasizing demand shifts and energy-critical transitions.
+% \item We establish the strict convexity of the computation and bandwidth allocation subproblems and derive square-root closed-form solutions through the Karush-Kuhn-Tucker conditions. These solutions avoid including instantaneous resource variables in the reinforcement-learning action space.
+% \item We evaluate the proposed framework through extensive simulations against
+% mainstream stochastic, deterministic and multi-agent policy baselines. DARS
+% attains higher cumulative reward, a larger service latency reduction ratio and
+% a lower average task completion latency, and the advantage is retained as the
+% user density and the hotspot intensity vary. Ablation results further indicate
+% that the demand-attentive representation and the dual-priority replay rule
+% contribute to the performance gain and to the post-convergence stability,
+% respectively.
+
+% \end{itemize}
 \begin{itemize}
-\item  We develop DARS, a cascaded scheduling architecture that separates long-term UAV movement and task-offloading decisions, feasible user association, and instantaneous resource allocation. This decomposition reduces the continuous action dimension while retaining per-slot scheduling efficiency.
-\item We design a task-demand attention encoder to construct a permutation-invariant global representation of the user-demand configuration. We further develop a dual-priority replay rule that combines temporal-difference error and reward variation with $n$-step returns, thereby emphasizing demand shifts and energy-critical transitions.
-\item We establish the strict convexity of the computation and bandwidth allocation subproblems and derive square-root closed-form solutions through the Karush-Kuhn-Tucker conditions. These solutions avoid including instantaneous resource variables in the reinforcement-learning action space.
-\item We evaluate the proposed framework through extensive simulations against
-mainstream stochastic, deterministic and multi-agent policy baselines. DARS
-attains higher cumulative reward, a larger service latency reduction ratio and
-a lower average task completion latency, and the advantage is retained as the
-user density and the hotspot intensity vary. Ablation results further indicate
-that the demand-attentive representation and the dual-priority replay rule
-contribute to the performance gain and to the post-convergence stability,
-respectively.
+
+\item \textcolor{change}{%
+We formulate a joint trajectory, offloading, association,
+and resource-allocation problem for multi-UAV MEC with
+wireless replenishment from fixed WCTs.
+The formulation combines migrating task hotspots,
+position-dependent charging during hovering, and separate
+flight- and service-phase energy constraints to maximize
+total SLRR.
+It captures how UAV positioning couples current service
+gains with energy availability for subsequent service.
+}
+
+\item \textcolor{change}{%
+We develop DARS to combine learned UAV movement and
+offloading decisions, distance-priority greedy association,
+and closed-form CPU and bandwidth allocation.
+The closed-form solutions are optimal for the auxiliary
+edge-delay subproblems, while an energy safety layer
+enforces both phase-wise energy constraints on executed
+actions.
+}
+
+\item \textcolor{change}{%
+We design a task-demand attention encoder that retains
+user-specific information alongside a permutation-invariant
+global context to generate permutation-equivariant
+offloading decisions.
+Dual-priority replay combines TD error with reward
+deviations, while $n$-step returns propagate the consequences
+of service and energy decisions across time.
+}
+
+\item \textcolor{change}{%
+We evaluate DARS against stochastic, deterministic, and
+multi-agent DRL baselines under different user densities
+and hotspot intensities, considering SLRR, task completion
+latency, and energy consumption.
+Ablation studies assess the contributions of the proposed
+components.
+}
 
 \end{itemize}
 
-
+\begin{table*}[!t]
+    \centering
+    \caption{
+        \textcolor{change}{Comparison of our contributions with state-of-the-art related works}
+    }
+    \label{table:related_works}
+    \resizebox{\linewidth}{!}{
+        \begin{tabular}{c|c|c|c|c|c|c|c|c|c|c}
+            \hline
+             & \cite{hao2024priority}
+             & \cite{lee2024multiagent}
+             & \cite{song2024wireless}
+             & \cite{tang2024multi}
+             & \cite{liu2024heterogeneous}
+             & \cite{zhao2024safe}
+             & \cite{zhou2024decomposition}
+             & \cite{wang2025airground}
+             & \cite{hu2026latency}
+             & Ours \\
+            \hline
+            %
+            \rowcolor{gray!20}
+            Multi-UAV Trajectory Optimization
+            & $\surd$ & $\surd$ & & $\surd$ &
+            & & $\surd$ & & & $\surd$ \\
+            %
+            Wireless-Powered by UAV
+            & & & $\surd$ & &
+            & & & $\surd$ & & $\surd$ \\
+            %
+            \rowcolor{gray!20}
+            Artificial Intelligence-Driven Approach
+            & $\surd$ & $\surd$ & $\surd$ & $\surd$ &
+            & $\surd$ & $\surd$ & $\surd$ & & $\surd$ \\
+            %
+            Multi-layer Control-Oriented Resource Allocation
+            & & & & $\surd$ &
+            & & & & & $\surd$ \\
+            %
+            \rowcolor{gray!20}
+            Latency-Oriented Optimization
+            & $\surd$ & & & $\surd$ &
+            & & & & $\surd$ & $\surd$ \\
+            %
+            Energy-Safe Learning-Based Control
+            & & & & &
+            & $\surd$ & & & & $\surd$ \\
+            \hline
+        \end{tabular}
+    }
+\end{table*}
 \section{Related Work}
 
 \subsection{UAV-Assisted Mobile Edge Computing}
@@ -663,47 +786,12 @@ cascaded decision decomposition, enabling UAVs to learn
 sustainable service-charging behaviors while improving latency 
 reduction performance.
 
-% \begin{table}[!t]
-% \renewcommand{\arraystretch}{1.15}
-% \caption{Summary of Main Notations}
-% \label{tab:notation}
-% \centering
-% \footnotesize
-% \begin{tabular}{p{0.20\columnwidth}p{0.70\columnwidth}}
-% \hline
-% \textbf{Notation} & \textbf{Description}\\
-% \hline
-% $\mathcal{K}=\{u_1,\dots,u_K\}$ & Set of $K$ UAVs; $u_k$ denotes the $k$-th UAV\\
-% $\mathcal{M}=\{m_1,\dots,m_M\}$ & Set of $M$ ground users; $m_i$ denotes the $i$-th GU\\
-% $\mathcal{W}=\{w_1,\dots,w_{N_w}\}$ & Set of $N_w$ WCTs; $w_j$ denotes the $j$-th WCT\\
-% $\mathfrak{C}=\{\mathcal{C}_1,\dots,\mathcal{C}_{N_c}\}$ & Collection of $N_c$ user clusters\\
-% $\mathcal{T}\triangleq\{1,\dots,T\}$ & Index set of time slots (a pure index set)\\
-% $\mathcal{U}_k(t),\mathcal{U}^{+}_k(t)$ & Users served by $u_k$ / active offloading users of $u_k$\\
-% $\mathcal{H}(t)\subseteq\mathfrak{C}$ & Set of hotspot clusters in slot $t$\\
-% $L,\;H,\;H_c$ & Side length of the square service area; UAV altitude; WCT altitude\\
-% $\bm{q}_k(t)$ & Horizontal position of $u_k$\\
-% $\bm{p}_i(t)$ & Horizontal position of $m_i$\\
-% $\bm{\mu}_{g(i)}$ & Reference centre of the cluster containing $m_i$\\
-% $\bm{c}_j$ & Horizontal position of $w_j$\\
-% $\sigma_c$ & Spatial dispersion (std.) of the RPGM model\\
-% $\lambda_i(t),\xi_i(t)$ & Task arrival probability / task activation indicator of $m_i$\\
-% $D_i(t),\;\phi,\;C_i(t)$ & Task data size; computation intensity; workload $C_i(t)=D_i(t)\phi$\\
-% $x_i(t)$ & Offloading ratio of $m_i$, $x_i(t)\in[0,1]$\\
-% $a_{i,k}(t)$ & Association indicator between $m_i$ and $u_k$\\
-% $f_{i,k}(t),b_{i,k}(t)$ & CPU frequency / bandwidth allocated by $u_k$ to $m_i$\\
-% $F_{\mathrm{UAV}},W_{\mathrm{tot}}$ & Total CPU capacity and bandwidth of one UAV\\
-% $f_{\mathrm{UE}},P_{tx}$ & Local CPU frequency; user transmit power\\
-% $v_k(t),\varphi_k(t)$ & Flight speed and heading angle of $u_k$\\
-% $d_{i,k}(t),\vartheta_{i,k}(t)$ & UAV--GU 3-D distance and elevation angle\\
-% $\ell_{j,k}(t),L_c$ & UAV--WCT 3-D distance; charging coverage radius\\
-% $B_k(t),B_{\max}$ & Residual / maximum battery energy\\
-% $\rho_i(t)$ & Service latency reduction ratio (SLRR) of $m_i$\\
-% $s_t,a_t,r_t$ & MDP state, action and reward at slot $t$\\
-% $\bm{h}_t$ & Demand-aware representation produced by the TDA encoder\\
-% $\delta_z,\varpi_z,p_z$ & TD error, IS weight and priority of the $z$-th transition\\
-% \hline
-% \end{tabular}
-% \end{table}
+\textcolor{change}{
+To clearly highlight these differences, Table \ref{table:related_works} provides a detailed comparison between our contributions and the state-of-the-art related works.
+% 
+In summary, this paper develops a task-demand-aware, three-layer DRL framework that jointly coordinates multi-UAV movement, task offloading, user association, and resource allocation to maximize SLRR with wireless UAV replenishment and phase-wise energy constraints.
+}
+
 
 \section{System Model and Problem Formulation}\label{sec:model}
 \subsection{System Model}
@@ -720,12 +808,18 @@ denoted by $\mathcal{W}=\{\mathsf{w}_1,\mathsf{w}_2,\ldots,\mathsf{w}_{N_w}\}$, 
 $\mathsf{w}_j$ represents the $j$-th WCT. Throughout this paper, calligraphic
 letters denote sets of entities, while $\{1,\ldots,K\}$, $\{1,\ldots,M\}$ and
 $\{1,\ldots,N_w\}$ are used only as subscript index ranges.
-
-% Throughout this paper, calligraphic letters denote
-% sets of entities, and the index sets $\{1,\ldots,K\}$, $\{1,\ldots,M\}$,
-% $\{1,\ldots,N_w\}$ are used only as subscript ranges. The total service horizon
-% is divided into $T$ equal time slots indexed by
-% $\mathcal{T}\triangleq\{1,2,\ldots,T\}$.
+\textcolor{change}{
+DARS is trained offline in a simulator.
+During deployment, users report their positions and task
+states to UAVs, which exchange these
+reports together with their own positions and battery levels.
+We assume pre-established control links covering the
+considered area, separately from the task-service coverage
+constraint. Each UAV reconstructs the global state and
+deterministically executes the same frozen policy and
+scheduling procedure, applying its own scheduling decisions.
+The learning update branch is not executed during deployment.
+}
 
 \begin{figure}[t]
 \centering
@@ -882,9 +976,17 @@ computation workload with $\phi$ the computation intensity in cycles per bit.
 % P_{i,k}^{\mathrm{LoS}}(t) = \frac{1}{1 + a_e \exp(-b_e(\varphi_{i,k}(t) - a_e))}.
 % \end{equation}
 
-The probabilistic line-of-sight (LoS) channel model proposed
-in~\cite{alhourani2014optimal,azari2018uav_los} is adopted. The
-three-dimensional distance between $u_k$ and $m_i$ is
+% The probabilistic line-of-sight (LoS) channel model proposed
+% in~\cite{alhourani2014optimal,azari2018uav_los} is adopted. 
+\textcolor{change}{
+We adopt a probabilistic LoS/NLoS propagation model for
+user--UAV communication~\cite{alhourani2014optimal,azari2018uav_los},
+rather than assuming that all links are always LoS.
+Both propagation conditions are incorporated through their
+elevation-dependent probabilities and additional attenuation
+factors.
+}
+The three-dimensional distance between $u_k$ and $m_i$ is
 \begin{equation}\label{eq:dist_uav_gu}
 d_{i,k}(t)=\sqrt{\left\|\bm{q}_k(t)-\bm{p}_i(t)\right\|_2^{2}+H^{2}},
 \end{equation}
@@ -896,11 +998,6 @@ P_{i,k}^{\mathrm{LoS}}(t) = \frac{1}{1 + a_e \exp(-b_e(\vartheta_{i,k}(t) - a_e)
 \end{equation}
 
 The expected channel gain is expressed as
-% \begin{equation}\label{eq:channel}
-% g_{i,k}(t) = K_0^{-1} d_{i,k}^{-\alpha}(t) \bigl(P_{i,k}^{\mathrm{LoS}}(t) \mu_{\mathrm{LoS}} + P_{i,k}^{\mathrm{NLoS}}(t) \mu_{\mathrm{NLoS}}\bigr)^{-1},
-% \end{equation}
-% where $K_0 = (4\pi f_c / c)^2$ and $\alpha$ denotes the path loss exponent, $a_e,b_e$ are environment-dependent constants, $P^{\mathrm{NLoS}}_{i,k}(t)=1-P^{\mathrm{LoS}}_{i,k}(t)$.
-%>> [FIX-8] alpha -> alpha_pl（避与 alpha_H/alpha_per/alpha_a/alpha_c 冲突）；补 f_c、c、mu_LoS、mu_NLoS 定义
 \begin{equation}\label{eq:channel}
 g_{i,k}(t) = K_0^{-1} d_{i,k}^{-\alpha_{\mathrm{pl}}}(t) \bigl(P_{i,k}^{\mathrm{LoS}}(t) \mu_{\mathrm{LoS}} + P_{i,k}^{\mathrm{NLoS}}(t) \mu_{\mathrm{NLoS}}\bigr)^{-1},
 \end{equation}
@@ -941,47 +1038,54 @@ P_{j,k}^{\mathrm{ch}}(t) = \begin{cases}
 \end{equation}
 where $\eta$ and $\mu_0$ are hardware-determined constants, $L_c$ is the charging coverage radius of the WCT, and $\varsigma_d$ denotes the distance attenuation coefficient. The total charging power received by UAV $k$ in time slot $t$ is $P_k^{\mathrm{ch}}(t) = \sum_{\mathsf{w}_j\in\mathcal{W}}P_{j,k}^{\mathrm{ch}}(t)$, and the actual received power is bounded by an upper limit $P_{\mathrm{th}}$, i.e., $P_{k,\mathrm{in}}^{\mathrm{ch}}(t) = \min\{P_k^{\mathrm{ch}}(t),\, P_{\mathrm{th}}\}$. Assuming that the UAVs only receive wireless charging during the hovering phase, the harvested energy is calculated as $E_k^{\mathrm{in}}(t) = P_{k,\mathrm{in}}^{\mathrm{ch}}(t) \cdot T_{\mathrm{com}}$.
 \subsubsection{Battery Dynamics}
-Let \(B_k(t)\) denote the remaining battery energy of UAV \(k\) at the
-beginning of time slot \(t\). The total energy consumption of UAV \(k\)
-in time slot \(t\) is given by
-\begin{equation}\label{eq:eout}
-E_k^{\mathrm{out}}(t)
-=
-E_k^{\mathrm{fly}}(t)
-+
-E_k^{\mathrm{hov}}(t)
-+
-E_k^{\mathrm{comp}}(t),
-\end{equation}
-where $E^{\mathrm{fly}}_k(t)$, $E^{\mathrm{hov}}_k(t)$ and $E^{\mathrm{comp}}_k(t)$
-denote the propulsion, hovering and computation energy consumption of $u_k$,
-respectively. The energy consumed by the onboard receiver is neglected, since
-the receiving circuit power of a rotary-wing UAV is at the level of hundreds of
-milliwatts, i.e., about three orders of magnitude smaller than the propulsion
-and hovering power~\cite{zeng2019energy}, and therefore has a negligible effect on~\eqref{eq:eout}.
-
-The battery dynamics of UAV \(k\) are then expressed as
-\begin{equation}\label{eq:energy}
-B_k(t+1)
-=
-\min \left\{
-B_{\max},
-B_k(t)+E_k^{\mathrm{in}}(t)-E_k^{\mathrm{out}}(t)
-\right\}.
-\end{equation}
-where $B_{\max}$ is the battery capacity of each UAV and
-$B_k(1)=B_{\max}$. For each candidate action in time slot $t$, the
-environment checks the energy-feasibility condition
-\begin{equation}\label{eq:energy_feasibility}
-E_k^{\mathrm{out}}(t)
-\le
-B_k(t)+E_k^{\mathrm{in}}(t),
-\qquad \forall k.
-\end{equation}
-If this condition is violated by any UAV, the episode terminates immediately.
-Otherwise, the battery state is updated according to~\eqref{eq:energy}.
+\textcolor{change}{
+To ensure that the UAV can complete the flight using only the energy
+available before the flight, the flight-phase feasibility constraint is
+\begin{align}\label{eq:flight_energy_feasibility}
+    E_k^{\mathrm{fly}}(t)\le B_k(t),
+    \qquad \forall k,t,
+\end{align}
+where $B_k(t)$ denotes the remaining battery energy of UAV $k$ at the
+beginning of time slot $t$, and $E_k^{\mathrm{fly}}(t)$ is the flight
+energy consumption.
+\\
+\indent After a feasible flight, the residual battery energy is
+$B_k^{\mathrm{fly}}(t)=B_k(t)-E_k^{\mathrm{fly}}(t)$.
+The energy consumed during the hovering phase is
+$E_k^{\mathrm{serv}}(t)=E_k^{\mathrm{hov}}(t)+E_k^{\mathrm{comp}}(t)$.
+Since wireless charging takes place during the hovering phase, the
+harvested energy is
+$E_k^{\mathrm{in}}(t)=P_{k,\mathrm{in}}^{\mathrm{ch}}(t)T_{\mathrm{com}}$.
+The service-phase feasibility constraint is given by
+\begin{align}\label{eq:service_energy_feasibility}
+    E_k^{\mathrm{serv}}(t)
+    \le B_k^{\mathrm{fly}}(t)+E_k^{\mathrm{in}}(t),
+    \qquad \forall k,t.
+\end{align}
+Thus, energy harvested during hovering contributes to the service-phase
+energy budget but cannot be used to satisfy the flight-phase constraint.
+\\
+\indent If both phases are feasible, the battery energy at the beginning
+of the next time slot is updated as
+\begin{align}\label{eq:energy}
+    B_k(t+1)
+    =
+    \min\!\left\{
+        B_{\max},
+        B_k^{\mathrm{fly}}(t)
+        -E_k^{\mathrm{serv}}(t)
+        +E_k^{\mathrm{in}}(t)
+    \right\}.
+\end{align}
+The initial battery energy is $B_k(1)=B_{\max}$. If either
+phase-feasibility constraint is violated by any UAV, the episode
+terminates immediately.
+%
 The normalized residual battery level is
 $\beta_k(t)\triangleq B_k(t)/B_{\max}\in[0,1]$.
+}
+
+
 
 
 \subsubsection{Computation Offloading and Latency Model}
@@ -1017,25 +1121,11 @@ The total task completion latency and the baseline latency are given by
 T_i(t) = \max\{T_i^{\mathrm{loc}}(t), T_i^{\mathrm{edge}}(t)\},
 \end{equation}
 The baseline latency of purely local execution is given by $T_i^{\mathrm{base}}(t) = \frac{C_i(t)}{f_{\mathrm{UE}}}$.
-% >> [FIX-13] 拆成两条编号式
-% The task completion latency and the purely-local baseline latency are
-% respectively given by
-% T_i(t)&=\max\{T_i^{\m
-% \begin{align}athrm{loc}}(t),\,T_i^{\mathrm{edge}}(t)\},\label{eq:ttotal}\\
-% T_i^{\mathrm{base}}(t)&=\frac{C_i(t)}{f_{\mathrm{UE}}}.\label{eq:tbase}
-% \end{align}
-% >> [R5]
-% The task completion latency and the purely-local baseline latency are
-% respectively given by
-% \begin{align}
-% &T_i(t)=\max\{T_i^{\mathrm{loc}}(t),\,T_i^{\mathrm{edge}}(t)\},\label{eq:ttotal}\\
-% &T_i^{\mathrm{base}}(t)=\frac{C_i(t)}{f_{\mathrm{UE}}}.\label{eq:tbase}
-% \end{align}
 
 \subsection{Problem Formulation}
 \subsubsection{Performance Metric}
 
-The service latency reduction ratio quantifies the latency reduction achieved via UAV-assisted offloading:
+The service latency reduction ratio (SLRR) quantifies the latency reduction achieved via UAV-assisted offloading:
 \begin{equation}\label{eq:slrr}
 \rho_i(t) = 1 - \frac{T_i(t)}{T_i^{\mathrm{base}}(t)}, \quad \forall i: \xi_i(t)=1.
 \end{equation}
@@ -1106,9 +1196,17 @@ b_{i,k}(t)\ge 0,
 & \forall k,t,\quad\IEEEeqnarraynumspace
 \label{prob:P1h}
 \\
-& & E_k^{\mathrm{out}}(t) \le B_k(t)+E_k^{\mathrm{in}}(t), 
-& \forall k,t,\quad\IEEEeqnarraynumspace
+% & & E_k^{\mathrm{out}}(t) \le B_k(t)+E_k^{\mathrm{in}}(t), 
+% & \forall k,t,\quad\IEEEeqnarraynumspace
+% \label{prob:P1i}
+& & \textcolor{change}{E_k^{\mathrm{fly}}(t)\le B_k(t)},
+& \textcolor{change}{\forall k,t,}\quad\IEEEeqnarraynumspace
 \label{prob:P1i}
+\\
+& & \textcolor{change}{E_k^{\mathrm{serv}}(t)
+\le B_k(t)-E_k^{\mathrm{fly}}(t)+E_k^{\mathrm{in}}(t)},
+& \textcolor{change}{\forall k,t,}\quad\IEEEeqnarraynumspace
+\label{prob:P1j}
 \end{IEEEeqnarray}
 \end{subequations}Constraint~\eqref{prob:P1a} limits the flight speed
 of each UAV to the maximum $V_{\max}$.
@@ -1131,16 +1229,30 @@ Constraint~\eqref{prob:P1g} caps the total CPU frequency
 allocated by each UAV at $F_{\mathrm{UAV}}$.
 Constraint~\eqref{prob:P1h} caps the total uplink
 bandwidth allocated by each UAV at $W$.
-Constraint~\eqref{prob:P1i} is the energy-causality condition: the energy
-consumed by $u_k$ in slot $t$ cannot exceed the sum of its residual battery
-energy and the energy harvested in the same slot. In the DRL environment,
-this condition is implemented as a terminal feasibility check rather than by
-projecting the action onto an energy-feasible set. Specifically, if
-$E_k^{\mathrm{out}}(t)>B_k(t)+E_k^{\mathrm{in}}(t)$ for any UAV, the episode
-terminates immediately. Hence, every nonterminal transition satisfies the
-energy-causality condition, while the low-battery penalty in
-\eqref{eq:low_battery_penalty} further encourages preventive recharging
-before this terminal condition is reached.
+\textcolor{change}{
+Constraint~\eqref{prob:P1i} requires the flight energy
+consumption to be no greater than the battery energy available
+at the beginning of the slot.
+Constraint~\eqref{prob:P1j} limits the service energy consumption
+to the post-flight battery energy plus the energy harvested
+during hovering.
+Both constraints are enforced on the executed actions through
+the energy safety layer in Sec.~\ref{sec:energy_safety}.
+The low-battery penalty encourages preventive recharging,
+while the safety layer determines whether a proposed action
+can be executed.
+}
+% Constraint~\eqref{prob:P1i} is the energy-causality condition: the energy
+% consumed by $u_k$ in slot $t$ cannot exceed the sum of its residual battery
+% energy and the energy harvested in the same slot. In the DRL environment,
+% this condition is implemented as a terminal feasibility check rather than by
+% projecting the action onto an energy-feasible set. Specifically, if
+% $E_k^{\mathrm{out}}(t)>B_k(t)+E_k^{\mathrm{in}}(t)$ for any UAV, the episode
+% terminates immediately. Hence, every nonterminal transition satisfies the
+% energy-causality condition, while the low-battery penalty in
+% \eqref{eq:low_battery_penalty} further encourages preventive recharging
+% before this terminal condition is reached.
+
 
 % This constraint, together with the battery dynamics
 % in~\eqref{eq:battery}, couples decisions across
@@ -1192,30 +1304,68 @@ decomposes the original problem into a cascaded decision-making process.
 
 Fig.~\ref{fig:framework} provides an overview of the online scheduling and training procedure of DARS. The framework consists of two coupled branches: an online decision branch and a learning update branch. In the online decision branch, the environment first outputs the current system state $s(t)$, including UAV battery and position states, user task states, WCT-related information, and time progress. The Task-Demand Attention (TDA) encoder then maps the raw state into a compact demand-aware representation $h(t)$, which highlights active users and time-varying task hotspots.
 
-Based on $h(t)$, the outer-layer SAC actor generates the high-level continuous
-action $a(t)$, including UAV movement decisions and the proposed offloading
-ratios $\hat{x}_i(t)$. After the UAV positions are updated, the middle layer
+\textcolor{change}{
+Based on $h(t)$, the outer-layer SAC actor generates a proposed
+continuous action, including UAV movement commands and
+offloading ratios $\hat{x}_i(t)$.
+The movement safety filter first determines candidate UAV
+positions that satisfy the flight-energy constraint and
+provide sufficient energy for baseline hovering.
+These positions are used to perform the distance-priority
+user association described below.
+}After the UAV positions are updated, the middle layer
 constructs all feasible active-user--UAV pairs satisfying the coverage
 constraint. These pairs are sorted in ascending order of the three-dimensional
 distance $d_{i,k}(t)$. Starting from the nearest pair, an association is
 established only if the user has not yet been associated and the candidate
 UAV has served fewer than $N_{\max}$ users. This greedy procedure continues
 until no feasible pair remains, thereby obtaining the serving set
-$\mathcal{S}_k(t)$ of each UAV. For an associated user, its proposed
-offloading ratio is retained, whereas an unassociated user executes its task
-entirely locally. Accordingly, the effective offloading ratio is
-\begin{equation}\label{eq:effective_offloading}
-x_i(t)
-=
-\hat{x}_i(t)
-\sum_{k\in\mathcal{K}}a_{i,k}(t).
+$\mathcal{S}_k(t)$ of each UAV. 
+\textcolor{change}{
+After association, the offloading proposals of users assigned
+to UAV $k$ are uniformly scaled by a factor
+$\eta_k(t)\in[0,1]$ whenever required by its computation-energy
+budget.
+The effective offloading ratio is therefore
+}
+\begin{equation}
+\textcolor{change}{
+    x_i(t)
+    =
+    \hat{x}_i(t)
+    \sum_{k=1}^{K} a_{i,k}(t)\eta_k(t).
+}
+\label{eq:effective_offloading}
 \end{equation}
+
+\textcolor{change}{
+The scaling factors are determined by the energy safety layer
+in Sec.~\ref{sec:energy_safety}.
+The closed-form CPU and bandwidth allocations are evaluated
+using the effective offloading ratios.
+The resulting movement, offloading, and resource-allocation
+decisions are executed only after the final energy-feasibility
+checks are satisfied.
+}
+% For an associated user, its proposed
+% offloading ratio is retained, whereas an unassociated user executes its task
+% entirely locally. Accordingly, the effective offloading ratio is
+% \begin{equation}\label{eq:effective_offloading}
+% x_i(t)
+% =
+% \hat{x}_i(t)
+% \sum_{k\in\mathcal{K}}a_{i,k}(t).
+% \end{equation}
+
 The inner layer then derives the closed-form CPU frequency allocation
 $f_{i,k}(t)$ and bandwidth allocation $b_{i,k}(t)$ for the associated
 offloading users.
 The cascaded decisions are executed in the environment, which produces the latency-reduction reward $r(t)$, the next state $s(t+1)$, and the termination signal $d(t)$.
 
-In the learning update branch, each transition $(s(t),a(t),r(t),s(t+1),d(t))$ is stored in the dual-priority replay buffer. Mini-batches are sampled according to both value-estimation errors and reward-surprise signals, so that energy-critical states and demand-shift transitions can be replayed more frequently. The sampled transitions are used to update the twin critics and the actor network, and the updated actor is then used for subsequent online scheduling decisions. Through this two-branch design, DARS separates long-term mobility and offloading learning from instantaneous resource allocation, while improving the training efficiency under dynamic task demands and battery-constrained UAV operation.
+In the learning update branch, each transition $(s(t),a(t),r(t),s(t+1),d(t))$ is stored in the dual-priority replay buffer. Mini-batches are sampled according to both value-estimation errors and reward-surprise signals, so that energy-critical states and demand-shift transitions can be replayed more frequently. The sampled transitions are used to update the twin critics and the actor network, \textcolor{change}{
+and the updated Actor is used for subsequent simulation
+interactions during offline training.
+}Through this two-branch design, DARS separates long-term mobility and offloading learning from instantaneous resource allocation, while improving the training efficiency under dynamic task demands and battery-constrained UAV operation.
 
 
 The design of DARS follows two principles. First, long-term sequential
@@ -1237,17 +1387,28 @@ slot after user association and offloading decisions are known. On the other
 hand, including these variables directly in the DRL action would significantly
 increase the action dimension and make policy learning less stable. Therefore,
 we solve the inner-layer resource allocation analytically and feed the resulting
-latency and energy consumption back to the outer-layer learning process.
+latency and energy consumption back to the outer-layer learning process.\\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig/frame.pdf}
 \caption{Overall framework of DARS.}
 \label{fig:framework}
 \end{figure}
-
-
-Given the outer-layer DRL outputs, including UAV trajectories $\bm{Q}$, user association $\bm{A}$, and offloading ratios $\bm{X}$, the local computation latency  $T_i^{\mathrm{loc}}(t)$ is independent of UAV-side CPU frequency and bandwidth allocation. Directly minimizing the original max-latency expression would lead to a piecewise resource allocation problem, where allocating additional edge resources to users whose edge latency is already no larger than their local latency may not further reduce the final completion latency. To keep the per-slot scheduler lightweight and analytically tractable, we solve an edge-latency-oriented inner subproblem that minimizes the computation and transmission components of the edge offloading branch. The obtained closed-form solution is optimal for the inner subproblems \textbf{P2} and \textbf{P3}, while the final task completion latency, SLRR reward, and battery evolution are still evaluated according to the original max-latency model.
-
+% Given the outer-layer DRL outputs, including UAV trajectories $\bm{Q}$, user association $\bm{A}$, and offloading ratios $\bm{X}$, the local computation latency  $T_i^{\mathrm{loc}}(t)$ is independent of UAV-side CPU frequency and bandwidth allocation. Directly minimizing the original max-latency expression would lead to a piecewise resource allocation problem, where allocating additional edge resources to users whose edge latency is already no larger than their local latency may not further reduce the final completion latency. To keep the per-slot scheduler lightweight and analytically tractable, we solve an edge-latency-oriented inner subproblem that minimizes the computation and transmission components of the edge offloading branch. The obtained closed-form solution is optimal for the inner subproblems \textbf{P2} and \textbf{P3}, while the final task completion latency, SLRR reward, and battery evolution are still evaluated according to the original max-latency model.
+% }
+\textcolor{change}{
+Given the UAV positions and offloading ratios determined by
+the outer layer and the user association obtained by the
+middle layer, we introduce two auxiliary resource-allocation
+subproblems: computation allocation, denoted by \textbf{S1},
+and bandwidth allocation, denoted by \textcolor{change}{\textbf{S2}}.
+They minimize the computation and transmission delay components
+of the edge-offloading branch, respectively, and are formulated
+in the following two subsections.
+The resulting closed-form solutions are optimal for these
+auxiliary subproblems, while task completion latency and SLRR
+are evaluated using the original max-latency model in \textbf{P1}.
+}
 \subsubsection{Computation Resource Allocation}
 
 Let \(\omega_i(t)=x_i(t)D_i(t)\phi\) denote the offloaded computation workload of user \(i\). Define the active offloading user set as
@@ -1261,9 +1422,9 @@ For users $i \notin \mathcal{S}_k^{+}(t)$, we set $f_{i,k}(t) = 0$.
 The following sub-problem is defined only over $\mathcal{S}_k^{+}(t)$,
 ensuring $\omega_i(t) > 0$ for all involved users.
 
-The computation resource allocation subproblem is formulated as \textbf{P2}:
+The computation resource allocation subproblem is formulated as \textcolor{change}{\textbf{S1}}:
 \begin{align}\label{eq:sub_comp}
-  (\textbf{P2}) \quad
+  (\textcolor{change}{\textbf{S1}}) \quad
   \min_{\{f_{i,k}\}} &\quad
   \sum_{i \in \mathcal{S}_k^{+}(t)} \frac{\omega_i(t)}{f_{i,k}(t)} \notag \\
   \mathrm{s.t.} &\quad
@@ -1279,7 +1440,7 @@ tight at optimality.
 Thus, replacing the inequality with an equality does not affect optimality.
 
 \begin{theorem}[Strict Convexity]\label{thm:convex}
-Sub-problem \textbf{P2} is strictly convex
+Sub-problem \textcolor{change}{\textbf{S1}} is strictly convex
 over the feasible region $\{f_{i,k}>0:\sum_i f_{i,k}=F_{\mathrm{UAV}}\}$; hence,
 a unique global optimum exists \cite{boyd2004convex}.
 \end{theorem}
@@ -1305,7 +1466,7 @@ unique by strict convexity.
 \end{IEEEproof}
 
 \begin{theorem}[Optimal Closed-Form Solution]\label{thm:closed_form}
-The unique global optimum of \textbf{P2} is given by
+The unique global optimum of \textcolor{change}{\textbf{S1}} is given by
 \begin{equation}\label{eq:opt_freq}
   f_{i,k}^{*}(t) =
   F_{\mathrm{UAV}}
@@ -1322,7 +1483,7 @@ decreasing with respect to each \(f_{i,k}(t)\). Therefore, the CPU resource
 constraint must be tight at the optimum; otherwise, increasing the allocated
 CPU frequency of any active offloading user can further reduce the objective.
 
-By Theorem~\ref{thm:convex}, \textbf{P2} is strictly convex, and the KKT conditions are
+By Theorem~\ref{thm:convex}, \textcolor{change}{\textbf{S1}} is strictly convex, and the KKT conditions are
 sufficient for global optimality~\cite{boyd2004convex}. The Lagrangian is
 \begin{equation}\label{eq:lagrangian_freq}
 \mathcal{L}
@@ -1360,7 +1521,7 @@ Since $\omega_j(t) > 0$ for all $j \in \mathcal{S}_k^+(t)$,
 it follows that $\sqrt{\nu} > 0$, i.e., the Lagrange multiplier 
 $\nu > 0$.
 Finally, substituting \eqref{eq:nu_freq} into \eqref{eq:freq_nu} yields
-\eqref{eq:opt_freq}. Since \textbf{P2} is strictly convex, the obtained KKT point is
+\eqref{eq:opt_freq}. Since \textcolor{change}{\textbf{S1}} is strictly convex, the obtained KKT point is
 the unique global optimum.
 \end{IEEEproof}
 
@@ -1375,7 +1536,7 @@ Define the equivalent transmission workload of user~$i$ as
 \end{equation}
 The bandwidth allocation subproblem is formulated as
 \begin{align}
-  (\textbf{P3})\quad \min_{\{b_{i,k}(t)\}} \quad 
+  (\textcolor{change}{\textbf{S2}})\quad \min_{\{b_{i,k}(t)\}} \quad 
   & \sum_{i \in \mathcal{S}_k^+(t)} 
     \frac{\chi_{i,k}(t)}{b_{i,k}(t)} \notag \\
   \text{s.t.} \quad 
@@ -1384,7 +1545,7 @@ The bandwidth allocation subproblem is formulated as
   \label{eq:P3}
 \end{align}
 %
-Problem \textbf{P3} is structurally identical to \textbf{P2} with $\omega_i(t)$ 
+Problem \textcolor{change}{\textbf{S2}} is structurally identical to \textcolor{change}{\textbf{S1}} with $\omega_i(t)$ 
 replaced by $\chi_{i,k}(t)$ and $F_{\mathrm{UAV}}$ replaced by $W$. 
 By an analogous application of Theorems~\ref{thm:convex} 
 and~\ref{thm:closed_form}, the unique optimal bandwidth 
@@ -1395,6 +1556,8 @@ allocation is
     {\sum_{j \in \mathcal{S}_k^+(t)} \sqrt{\chi_{j,k}(t)}}, 
     \quad \forall\, i \in \mathcal{S}_k^+(t).
 \end{equation}
+
+
 
 % ============================================================
 \subsection{Outer-Layer MDP Formulation}\label{subsec:mdp}
@@ -1452,7 +1615,44 @@ state dimension is
 \]
 
 
+\textcolor{change}{
+The actor outputs a normalized proposal vector
+}
+\begin{equation}
+\textcolor{change}{
+\mathbf{a}(t)=
+\left[
+\{a_{c,k}(t),a_{s,k}(t),a_{v,k}(t)\}_{k=1}^{K},
+\{a_{x,i}(t)\}_{i=1}^{M}
+\right]
+\in[-1,1]^{3K+M}.
+}
+\label{eq:raw_sac_action}
+\end{equation}
 
+\textcolor{change}{
+The proposed physical commands are obtained as
+}
+\begin{equation}
+\textcolor{change}{
+\begin{aligned}
+\hat{\varphi}_k(t)
+&=\operatorname{atan2}\!\left(a_{s,k}(t),a_{c,k}(t)\right),\\
+\hat{v}_k(t)
+&=\frac{a_{v,k}(t)+1}{2}V_{\max},\\
+\hat{x}_i(t)
+&=\frac{a_{x,i}(t)+1}{2}.
+\end{aligned}
+}
+\end{equation}
+
+\textcolor{change}{
+These mappings enforce the speed and offloading bounds,
+while energy feasibility is enforced by the safety layer.
+The resulting executed commands may differ from the actor's
+proposals.
+The action dimension remains $3K+M$.
+}
 The agent outputs continuous actions including the flight direction,
 speed, and proposed offloading ratio:
 \begin{equation}\label{eq:action}
@@ -1535,13 +1735,23 @@ penalty. The penalty term is given by
 which penalizes battery levels below the safe threshold
 $\beta_{\mathrm{th}}\in(0,1)$ and encourages timely recharging.
 
-In addition, if any UAV does not have sufficient available energy to support
-the current-slot net energy requirement, i.e.,
-$E_k^{\mathrm{out}}(t)>B_k(t)+E_k^{\mathrm{in}}(t)$ for any $k$, the episode
-terminates immediately, forfeiting all future rewards. Together, the
-low-battery penalty and the terminal energy-feasibility check guide the agent
-to learn a balanced service-recharging cycle.
-
+% In addition, if any UAV does not have sufficient available energy to support
+% the current-slot net energy requirement, i.e.,
+% $E_k^{\mathrm{out}}(t)>B_k(t)+E_k^{\mathrm{in}}(t)$ for any $k$, the episode
+% terminates immediately, forfeiting all future rewards. Together, the
+% low-battery penalty and the terminal energy-feasibility check guide the agent
+% to learn a balanced service-recharging cycle.
+\textcolor{change}{
+For an executed slot, the SLRR reward is evaluated using the
+corrected movement, effective offloading ratios, and resulting
+resource allocations.
+The low-battery penalty encourages preventive recharging and
+does not provide the hard-feasibility guarantee.
+That guarantee is supplied by the energy safety layer.
+If no verified feasible action is obtained, the simulation
+terminates before executing the proposed operation, with
+zero immediate reward and no battery-state update.
+}
 
 The policy objective is to maximize the expected
 discounted cumulative return:
@@ -1621,15 +1831,18 @@ discounted cumulative return:
 \subsubsection{Task-Demand Attention Representation}
 \label{subsec:attention}
 
-The raw state defined in \eqref{eq:state} contains \(M\) per-user feature
-vectors. A standard MLP policy would flatten them into a single
-\(4M\)-dimensional input, which directly mixes user-level features and does
-not explicitly model the interactions among user demands. Moreover, under
-the Bernoulli task arrival model, only a subset of users are active at each
-slot, so the demand pattern of active users may be obscured by the features
-of many inactive users. To obtain a compact representation that captures
-inter-user demand correlations before aggregation, we introduce a
-task-demand attention encoder before the policy head.
+\textcolor{change}{
+DARS observes each user's location, task size, and activity indicator.
+A demand hotspot is therefore reflected by a concentration of active
+workloads in the current user features. The attention
+encoder processes these features jointly while retaining the representation
+of each user. Each offloading head combines its user's representation with
+shared global context, whereas the UAV motion head uses the aggregated
+demand representation and UAV states. 
+The attention weights are recomputed from the current user
+features at each slot, allowing changes in the spatial
+distribution of active workloads to affect both the
+user-specific and global representations.}
 
 
 
@@ -1643,55 +1856,15 @@ We split the state into UAV-level and per-user components:
 where $\bm{z}_{\mathrm{UAV}}(t) \in \mathbb{R}^{6K+1}$ 
 concatenates the UAV-side features together with the time 
 progress (from the $6K + 1$ non-user dimensions of $\mathbb{S}$), 
-and $\bm{Z}_{\mathrm{UE}}(t) = 
-[\bm{u}_1(t), \ldots, \bm{u}_M(t)]^{\top} 
-\in \mathbb{R}^{M \times 4}$ stacks the per-user features 
+and \textcolor{change}{$\bm Z_{\mathrm{UE}}(t)=
+\begin{bmatrix}
+\bm u_1(t)\\
+\vdots\\
+\bm u_M(t)
+\end{bmatrix}
+\in\mathbb{R}^{M\times4}$} stacks the per-user features 
 $\bm{u}_i(t) = [p_{i,x}(t), p_{i,y}(t), D_i(t), \xi_i(t)]$.
 
-% The per-user features are first projected into a 
-% $d_e$-dimensional embedding space:
-% \begin{equation}\label{eq:proj}
-%   \bm{E}_0(t) = \bm{Z}_{\mathrm{UE}}(t) \bm{W}_p,
-%   \quad \bm{W}_p \in \mathbb{R}^{4 \times d_e}.
-% \end{equation}
-% A multi-head self-attention (MHA) module~\cite{vaswani2017attention} with $n_h$ heads then 
-% models the inter-user correlations. For each head, the query, 
-% key, and value matrices are computed as
-% \begin{equation}\label{eq:qkv}
-%   \bm{Q}_a = \bm{E}_0 \bm{W}_Q, \;\;
-%   \bm{K}_a = \bm{E}_0 \bm{W}_K, \;\;
-%   \bm{V}_a = \bm{E}_0 \bm{W}_V.
-% \end{equation}
-% with learnable projections $\bm{W}_Q, \bm{W}_K, 
-% \bm{W}_V \in \mathbb{R}^{d_e \times (d_e / n_h)}$. 
-% The attention output of each head is
-% \begin{equation}\label{eq:attn}
-%   \bm{E}(t) = \mathrm{softmax}\!\left(
-%     \frac{\bm{Q}_a\bm{K}_a^{\top}}
-%          {\sqrt{d_e / n_h}}
-%   \right) \bm{V}_a.
-% \end{equation}
-% and the outputs of all heads are concatenated to restore the 
-% $d_e$-dimensional embedding. 
-% After a residual connection and layer normalization, mean 
-% pooling over all user embeddings yields a global demand-aware 
-% representation:
-% \begin{equation}\label{eq:pool}
-%   \bar{\bm{e}}(t) = \frac{1}{M}
-%   \sum_{i=1}^{M}
-%   \mathrm{LN}\bigl(\bm{E}_i(t) + \bm{E}_{0,i}(t)\bigr).
-% \end{equation}
-% The final input to the Actor and Twin Critics is the 
-% concatenation
-% \begin{equation}\label{eq:concat}
-%   \bm{h}(t) = 
-%   [\bm{z}_{\mathrm{UAV}}(t),\, \bar{\bm{e}}(t)]
-%   \in \mathbb{R}^{6K + 1 + d_e}.
-% \end{equation}
-% which is permutation-invariant with respect to user ordering 
-% and adaptively re-weights users according to the spatio-temporal 
-% variations in task demand.
-%>> [FIX-23] Z 记号统一；[32] -> \cite{vaswani2017attention}
 The per-user features are first projected into a $d_e$-dimensional embedding
 space:
 \begin{equation}\label{eq:proj}
@@ -1716,29 +1889,229 @@ and the head output is
 \end{equation}
 The heads are concatenated and linearly mapped back to the $d_e$-dimensional
 space, $\bm Z^{(1)}=\mathrm{Concat}(\bm O^{(1)},\ldots,\bm O^{(n_h)})\bm W_O$
-with $\bm W_O\in\mathbb{R}^{d_e\times d_e}$. After a residual connection, layer
-normalisation $\mathrm{LN}(\cdot)$ and mean pooling over all users, the global
-demand-aware representation is
+with $\bm W_O\in\mathbb{R}^{d_e\times d_e}$. 
+\textcolor{change}{%
+After the residual connection and row-wise layer normalization,
+the representation of user $i$ is
+}
 \begin{equation}
-\bar{\bm e}(t)=\frac{1}{M}\sum_{i=1}^{M}
-\mathrm{LN}\!\big(\bm Z^{(1)}_{i}(t)+\bm Z^{(0)}_{i}(t)\big),
+\textcolor{change}{%
+\bm e_i(t)=
+\mathrm{LN}\!\left(
+\bm Z_i^{(1)}(t)+\bm Z_i^{(0)}(t)
+\right).
+}
+\label{eq:user_representation}
 \end{equation}
-where $\bm Z^{(\cdot)}_{i}$ denotes the $i$-th row of the corresponding matrix.
-The final input to the Actor and the Twin Critics is the concatenation
-\begin{equation}\label{eq:concat}
-\bm{h}(t)=\bigl[\bm{z}_{\mathrm{UAV}}(t),\,\bar{\bm{e}}(t)\bigr]
+\textcolor{change}{%
+Mean pooling yields the global demand representation
+$\bar{\bm e}(t)=M^{-1}\sum_{i=1}^{M}\bm e_i(t)$.
+Together with the UAV-side features, it forms
+}
+\begin{equation}
+\textcolor{change}{%
+\bm h(t)=
+[\bm z_{\mathrm{UAV}}(t),\bar{\bm e}(t)]
 \in\mathbb{R}^{6K+1+d_e}.
+}
+\label{eq:concat}
 \end{equation}
-The pooled demand representation, and hence $\bm h(t)$ with respect to user
-ordering, is permutation-invariant. In the Actor, $\bm h(t)$ is further
-processed by two MLP layers and a fixed-dimensional linear output head that
-produces the $3K$ UAV-movement components and $M$ user-indexed offloading
-proposals. Therefore, the permutation invariance applies to the pooled
-state representation rather than to the user-indexed action outputs.
+\textcolor{change}{%
+The Actor retains both the user representations and the
+global context. A movement head processes $\bm h(t)$,
+whereas a shared offloading head processes
+$[\bm e_i(t),\bm h(t)]$ for each user:
+}
+\begin{equation}
+\textcolor{change}{%
+\begin{aligned}
+(\bm\mu_{\mathrm{mov}},\log\bm\sigma_{\mathrm{mov}})
+&=g_{\mathrm{mov}}(\bm h(t)),\\
+(\mu_{x,i},\log\sigma_{x,i})
+&=g_{\mathrm{off}}([\bm e_i(t),\bm h(t)]).
+\end{aligned}
+}
+\label{eq:userwise_actor}
+\end{equation}
+\textcolor{change}{%
+The parameters of $g_{\mathrm{off}}$ are shared across users.
+The resulting Gaussian samples are transformed into action
+proposals using the previously defined $\tanh$ transformation
+and physical mappings.
+Thus, each offloading proposal explicitly depends on the
+corresponding user's features and the global demand context.
+}
+
+\textcolor{change}{
+Let $\bm P\in\mathbb{R}^{M\times M}$ be a user-permutation
+matrix, and let $\bm s^{\bm P}$ denote the state obtained
+by replacing $\bm Z_{\mathrm{UE}}$ with
+$\bm P\bm Z_{\mathrm{UE}}$, while leaving
+$\bm z_{\mathrm{UAV}}$ unchanged.
+}
+\begin{equation}
+\textcolor{change}{
+\begin{aligned}
+\bm\mu_x(\bm s^{\bm P})
+&=\bm P\bm\mu_x(\bm s),\\
+\bm\sigma_x(\bm s^{\bm P})
+&=\bm P\bm\sigma_x(\bm s).
+\end{aligned}
+}
+\label{eq:user_permutation}
+\end{equation}
+\textcolor{change}{%
+Therefore, the movement distribution is invariant to user
+ordering, and the offloading distribution is
+permutation-equivariant. In particular, deterministic
+offloading proposals follow the same permutation as their
+corresponding users.
+}
 
 
+% 
 
-% ============================================================
+\subsection{\textcolor{change}{Two-Stage Energy Safety Layer}}
+\label{sec:energy_safety}
+
+\textcolor{change}{
+An energy safety layer corrects the proposed decisions before
+physical execution. For a candidate joint movement
+$\mathbf{m}=\{v_k,\varphi_k\}_{k=1}^{K}$, the harvested energy
+$E_k^{\mathrm{in}}(\mathbf{m})$ is evaluated at the
+boundary-reflected candidate positions under the shared
+WCT power limits.
+}
+
+\textcolor{change}{
+\textbf{1) Movement Feasibility Filtering:}
+A candidate movement is admitted only if
+}
+\begin{equation}
+\textcolor{change}{
+\begin{aligned}
+E_k^{\mathrm{fly}}(\mathbf{m})
+&\le B_k(t),\\
+E_k^{\mathrm{hov}}(t)
+&\le B_k(t)-E_k^{\mathrm{fly}}(\mathbf{m})
+     +E_k^{\mathrm{in}}(\mathbf{m}),
+\qquad \forall k.
+\end{aligned}
+}
+\label{eq:safety_movement_conditions}
+\end{equation}
+\textcolor{change}{
+A flight-infeasible speed is first replaced by the nearest
+feasible sampled speed. If hovering remains infeasible,
+a bounded coordinate search over prescribed speed and heading
+candidates, including directions toward the WCTs, is performed
+to reduce the aggregate hovering-energy deficit.
+The shared charging quantities are recomputed for each candidate.
+If no verified movement is found, the episode terminates
+before physical execution.
+}
+
+\textcolor{change}{
+\textbf{2) Offloading Correction:}
+For an admitted movement, the computation-energy budget is
+$\Delta_k(t)\triangleq
+B_k(t)-E_k^{\mathrm{fly}}(\mathbf{m})
++E_k^{\mathrm{in}}(\mathbf{m})-E_k^{\mathrm{hov}}(t)\ge0$.
+After user association, define
+$x_i^0(t)=\xi_i(t)\hat{x}_i(t)\sum_{k=1}^{K}a_{i,k}(t)$
+and
+$\mathcal{I}_k^0(t)=
+\{i:a_{i,k}(t)=1,\ x_i^0(t)>0\}$.
+The initial computation energy is
+$E_k^0(t)=
+\sum_{i\in\mathcal{I}_k^0(t)}
+\kappa\bigl(f_{i,k}^{0}(t)\bigr)^2x_i^0(t)C_i(t)$,
+where $f_{i,k}^{0}(t)$ follows \eqref{eq:opt_f}.
+For users associated with UAV $k$, set
+$x_i(t)=\eta_k^*(t)x_i^0(t)$, where
+}
+\begin{equation}
+\textcolor{change}{
+\eta_k^*(t)=
+\begin{cases}
+1, & E_k^0(t)\le\Delta_k(t),\\[1mm]
+\dfrac{\Delta_k(t)}{E_k^0(t)},
+& E_k^0(t)>\Delta_k(t).
+\end{cases}
+}
+\label{eq:safety_scaling_factor}
+\end{equation}
+\textcolor{change}{
+CPU and bandwidth allocations are then recomputed using
+the corrected ratios; users with $x_i(t)=0$ receive no
+offloading resources.
+}
+
+\textcolor{change}{
+\noindent\textbf{Proposition 1 (Feasibility of Offloading Correction):}
+\emph{For fixed candidate positions, user associations, and
+task workloads satisfying \eqref{eq:safety_movement_conditions},
+the ideal rule \eqref{eq:safety_scaling_factor} ensures both
+phase-wise energy constraints. For each UAV $k$, it also
+minimizes $\|\eta\mathbf{x}_k^0-\mathbf{x}_k^0\|_2$
+over feasible uniform scalings $0\le\eta\le1$, where
+$\mathbf{x}_k^0=(x_i^0)_{i\in\mathcal{I}_k^0}$.}
+}
+
+\textcolor{change}{
+\noindent\emph{Proof:}
+Suppress the slot index and let $\omega_i^0=x_i^0C_i$.
+For $\mathcal{I}_k^0\ne\varnothing$ and $0<\eta\le1$,
+\eqref{eq:opt_f} gives
+}
+\begin{equation}
+\textcolor{change}{
+\begin{aligned}
+f_{i,k}^{*}(\eta\mathbf{x}_k^0)
+&=
+F_{\mathrm{UAV}}
+\frac{\sqrt{\eta\omega_i^0}}
+{\sum_{j\in\mathcal{I}_k^0}\sqrt{\eta\omega_j^0}}
+=f_{i,k}^{0},\\
+E_k^{\mathrm{comp}}(\eta\mathbf{x}_k^0)
+&=\eta E_k^0.
+\end{aligned}
+}
+\label{eq:safety_homogeneity}
+\end{equation}
+\textcolor{change}{
+At $\eta=0$, computation energy is zero.
+Thus, \eqref{eq:safety_scaling_factor} selects the largest
+$\eta\in[0,1]$ satisfying $\eta E_k^0\le\Delta_k$,
+which ensures service feasibility while preserving
+flight feasibility.
+Since
+$\|\eta\mathbf{x}_k^0-\mathbf{x}_k^0\|_2
+=(1-\eta)\|\mathbf{x}_k^0\|_2$,
+this choice minimizes the correction distance along the
+specified ray. The zero-proposal case is immediate.
+Positive uniform scaling also preserves the bandwidth
+allocation in \eqref{eq:opt_b}.
+\hfill$\square$
+}
+
+\textcolor{change}{
+\noindent\emph{Remark (Implementation and Scope):}
+The minimum-distance result applies to the ideal scaling rule.
+Numerically, a conservative margin and ratio thresholding
+are followed by resource recomputation. If service feasibility
+is lost, offloading is set to zero for the affected UAVs
+and resources are recomputed.
+Only decisions passing both final energy checks within
+the prescribed numerical tolerance are executed;
+otherwise, the episode terminates without updating
+UAV positions or battery energy.
+Energy feasibility is therefore enforced as an execution
+constraint. This does not establish global optimality
+of the joint problem or recursive feasibility.
+Failure of the finite movement search does not establish
+infeasibility over the continuous action space.
+}
 \subsection{Training Mechanisms}\label{subsec:training}
 Although the attention-enhanced MDP provides a compact state representation,
 training an effective policy remains challenging. The reason is that critical
@@ -1750,6 +2123,57 @@ Therefore, we combine maximum-entropy SAC~\cite{haarnoja2018soft}, dual-priority
 returns to improve exploration, emphasize informative transitions, and
 accelerate reward propagation.
 \subsubsection{Maximum Entropy SAC Framework}
+\textcolor{change}{%
+To preserve the correspondence between users and offloading
+actions, the Critics aggregate user--action pair embeddings:
+}
+\begin{equation}
+\textcolor{change}{%
+\begin{aligned}
+\bm c_j(t)
+&=\frac{1}{M}\sum_{i=1}^{M}
+\phi_j([\bm e_i^{Q}(t),a_{x,i}(t)]),\\
+Q_{\psi_j}(\bm s(t),\bm a(t))
+&=q_j([\bm z_{\mathrm{UAV}}(t),
+       \bm a_{\mathrm{mov}}(t),\bm c_j(t)]),
+\quad j=1,2.
+\end{aligned}
+}
+\label{eq:userwise_critic}
+\end{equation}
+\textcolor{change}{%
+Here, $\bm e_i^{Q}(t)$ is obtained from the Critic-side
+TDA encoder, whose parameters are separate from those
+of the Actor encoder. The two Q-value branches share this
+encoder and use separate subsequent value networks.
+Within each branch, $\phi_j$ shares its parameters across
+users. Simultaneously permuting user features and their
+offloading actions therefore leaves the Q-value unchanged.
+}
+
+\textcolor{change}{%
+Under independent Gaussian sampling across action components,
+the joint policy log-probability is
+}
+\begin{equation}
+\textcolor{change}{%
+\begin{aligned}
+\log\pi_\theta(\bm a\mid\bm s)
+={}&\log\pi_{\theta,\mathrm{mov}}
+(\bm a_{\mathrm{mov}}\mid\bm h)\\
+&+\sum_{i=1}^{M}
+\log\pi_{\theta,\mathrm{off}}
+(a_{x,i}\mid\bm e_i,\bm h).
+\end{aligned}
+}
+\label{eq:joint_policy_logprob}
+\end{equation}
+\textcolor{change}{%
+Each log-density includes the $\tanh$ change-of-variables
+correction and is evaluated for the normalized action
+proposal before physical mapping and safety correction.
+}
+
 We adopt SAC~\cite{haarnoja2018soft} as the base continuous controller.
 Its objective augments the cumulative reward with an entropy bonus:
 \begin{equation}\label{eq:sac_obj}
@@ -1768,55 +2192,160 @@ The Actor is updated every $n_{\mathrm{act}}$ Critic steps to improve training
 stability, and the target networks are soft-updated as
 $\bar\psi_j\leftarrow\zeta\psi_j+(1-\zeta)\bar\psi_j$, $j=1,2$,
 with $\zeta\in(0,1)$ the soft-update coefficient.
-% and the target networks are soft-updated as
-% $\bar\psi_j\leftarrow\varsigma\psi_j+(1-\varsigma)\bar\psi_j$, $j=1,2$,
-% with $\varsigma\in(0,1)$ the soft-update coefficient.
+\textcolor{change}{
+The safety layer is treated as a deterministic component of
+the environment transition.
+The replay buffer stores the original normalized actor
+proposal $\mathbf{a}(t)$, together with the reward and next
+state generated after safety correction, or the terminal
+outcome when correction fails.
+Accordingly, the critics estimate the return of a proposed
+action under this corrected transition mechanism.
+The SAC entropy term is defined over the proposal policy.
+The same safety layer is applied during training and
+evaluation.
+}
+
 \renewcommand{\algorithmicrequire}{\textbf{Input:}}
 \renewcommand{\algorithmicensure}{\textbf{Output:}}
-
 \begin{algorithm}[t]
 \caption{DARS Training Procedure}
 \label{alg:dars}
 \begin{algorithmic}[1]
 \REQUIRE $K, M, N_w, T, \tau, \gamma, \alpha_{\mathrm{per}},
-   \beta_{\mathrm{th}},
-  n, N_{\mathrm{warm}}, N_{\mathrm{batch}}, n_{\mathrm{act}}, \zeta$
+\beta_{\mathrm{th}}, n, N_{\mathrm{warm}}, N_{\mathrm{batch}},
+n_{\mathrm{act}}, \zeta$, \textcolor{change}{$N_{\mathrm{ep}}$}
 \ENSURE Trained policy $\pi_\theta$
-% \lambda_{\mathrm{sur}}, \lambda_{\mathrm{low}}, \beta_0,
-\STATE Initialize Actor $\pi_\theta$, Twin Critics $Q_{\psi_1}, Q_{\psi_2}$,
-  target networks $\bar\psi_j\!\leftarrow\!\psi_j$, entropy temperature
-  $\alpha_{\mathrm{H}}$, PER buffer $\mathcal{D}$, and $n$-step buffer;
-
-\FOR{episode $= 1, \ldots, N_{\mathrm{ep}}$}
-  \STATE Reset env; $B_k(1) \leftarrow B_{\max}$; observe $\bm{s}(1)$;
-  \FOR{$t = 1, \ldots, T$}
-    \STATE $\bm{h}(t) \leftarrow$ encode $\bm{s}(t)$
-      via the attention module;
-    \STATE Sample $\bm{a}(t) \sim
-      \pi_\theta(\cdot|\bm{h}(t))$;
-    \STATE Execute $\bm{a}(t)$ and update UAV positions;
-    \STATE $\mathcal{S}_k(t) \leftarrow$ greedy user association;
-    \STATE $\{f_{i,k}^*, b_{i,k}^*\} \leftarrow$
-      closed-form resource allocation by~\eqref{eq:opt_freq} and~\eqref{eq:bandwidth_opt};
-    \STATE Observe reward $r_t$, next state $\bm{s}(t+1)$, and terminal flag $d_{\mathrm{term}}(t+1)$;
-    \STATE Construct $n$-step transition $(\bm{s}_t, \bm{a}_t, G_t^{(n)},
-      \bm{s}_{t+n}, d_{t+n})$ and store it into $\mathcal{D}$ with priority
-      $p_z$ computed by~\eqref{eq:dual_priority};
-
-
-
-    \IF{$|\mathcal{D}| \geq N_{\mathrm{warm}}$}
-      \STATE Sample a mini-batch of size \(N_{\mathrm{batch}}\) from PER buffer $\mathcal{D}$ with IS weights;
-      \STATE Update Critics via $n$-step target;
-      \STATE Every $n_{\mathrm{act}}$ steps: update Actor, $\alpha_{\mathrm{H}}$, and soft-update target networks;
-    \ENDIF
-
-
-    \IF{$d_{\mathrm{term}}(t+1)=1$}
-      \STATE \textbf{break}
-    \ENDIF
-
-  \ENDFOR
+\STATE Initialize Actor $\pi_\theta$, Twin Critics
+$Q_{\psi_1},Q_{\psi_2}$, target networks
+$\bar\psi_j\leftarrow\psi_j$, entropy temperature
+$\alpha_{\mathrm H}$, and PER buffer $\mathcal D$;
+\STATE \textcolor{change}{%
+Initialize $n$-step buffer $\mathcal B_n$,
+interaction counter $c\leftarrow0$, and
+Critic-update counter $u\leftarrow0$;%
+}
+\FOR{episode $=1,\ldots,N_{\mathrm{ep}}$}
+    \STATE Reset env; $B_k(1)\leftarrow B_{\max}$;
+    observe $\bm s(1)$;
+    \FOR{$t=1,\ldots,T$}
+        \IF{\textcolor{change}{$c<N_{\mathrm{warm}}$}}
+            \STATE \textcolor{change}{%
+            Sample a uniform action proposal
+            $\bm a(t)\in[-1,1]^{3K+M}$;%
+            }
+        \ELSE
+            \STATE \textcolor{change}{%
+            Compute user representations
+            $\{\bm e_i(t)\}_{i=1}^{M}$ and global
+            context $\bm h(t)$ using Actor-side TDA;%
+            }
+            \STATE \textcolor{change}{%
+            Sample $\bm a(t)\sim\pi_\theta(\cdot\mid\bm s(t))$
+            using the global movement head and shared
+            user-wise offloading head;%
+            }
+        \ENDIF
+        \STATE \textcolor{change}{%
+        Filter the proposed movement; obtain candidate
+        positions and feasibility flag $\mathsf{ok}$;%
+        }
+        \IF{\textcolor{change}{$\mathsf{ok}=1$}}
+            \STATE \textcolor{change}{%
+            Perform greedy user association and obtain
+            masked offloading proposals $x_i^0(t)$;%
+            }
+            \STATE \textcolor{change}{%
+            Compute initial resource allocations,
+            $E_k^0(t)$, and $\Delta_k(t)$, $\forall k$;%
+            }
+            \STATE \textcolor{change}{%
+            Compute $\eta_k^*(t)$ by
+            \eqref{eq:safety_scaling_factor} and set
+            $x_i(t)\leftarrow\eta_k^*(t)x_i^0(t)$
+            for $i\in\mathcal S_k(t)$;%
+            }
+            \STATE \textcolor{change}{%
+            Apply the numerical margin and ratio
+            thresholding; recompute resource allocations;%
+            }
+            \STATE \textcolor{change}{%
+            If service infeasibility remains, set
+            offloading to zero for the affected UAVs
+            and recompute allocations;%
+            }
+            \STATE \textcolor{change}{%
+            Update $\mathsf{ok}$ by checking both
+            phase-wise energy constraints;%
+            }
+        \ENDIF
+        \IF{\textcolor{change}{$\mathsf{ok}=1$}}
+            \STATE \textcolor{change}{%
+            Execute the corrected decisions; observe
+            $r(t)$, $\bm s(t+1)$, and
+            $d_{\mathrm{term}}(t+1)$;%
+            }
+        \ELSE
+            \STATE \textcolor{change}{%
+            Reject execution; set $r(t)=0$,
+            $\bm s(t+1)=\bm s(t)$, and
+            $d_{\mathrm{term}}(t+1)=1$;%
+            }
+        \ENDIF
+        \STATE \textcolor{change}{%
+        Append $(\bm s(t),\bm a(t),r(t),\bm s(t+1),
+        d_{\mathrm{term}}(t+1))$ to $\mathcal B_n$;%
+        }
+        \STATE \textcolor{change}{%
+        Store each ready $n$-step transition in
+        $\mathcal D$ with the current maximum priority;%
+        }
+        \IF{\textcolor{change}{$d_{\mathrm{term}}(t+1)=1$}}
+            \STATE \textcolor{change}{%
+            Store all remaining un-emitted prefixes
+            with terminal-truncated returns, terminal
+            flags equal to one, and maximum priority;
+            clear $\mathcal B_n$;%
+            }
+        \ENDIF
+        \IF{\textcolor{change}{$c\ge N_{\mathrm{warm}}$
+        and $|\mathcal D|\ge N_{\mathrm{batch}}$}}
+            \STATE \textcolor{change}{%
+            Sample $N_{\mathrm{batch}}$ transitions
+            from PER and compute IS weights;%
+            }
+            \STATE \textcolor{change}{%
+            Compute targets using \eqref{eq:nstep},
+            with no bootstrapping for terminal transitions;%
+            }
+            \STATE \textcolor{change}{%
+            Update both Critics using user--action
+            pair aggregation and IS-weighted Huber loss;
+            $u\leftarrow u+1$;%
+            }
+            \STATE \textcolor{change}{%
+            Update sampled priorities using
+            \eqref{eq:dual_priority};%
+            }
+            \IF{\textcolor{change}{$u\bmod n_{\mathrm{act}}=0$}}
+                \STATE \textcolor{change}{%
+                Update Actor $\pi_\theta$ and temperature
+                $\alpha_{\mathrm H}$ using proposal-space
+                Q-values and log-probabilities;%
+                }
+            \ENDIF
+            \STATE \textcolor{change}{%
+            Soft-update
+            $\bar\psi_j\leftarrow
+            (1-\zeta)\bar\psi_j+\zeta\psi_j$,
+            $j=1,2$;%
+            }
+        \ENDIF
+        \STATE \textcolor{change}{$c\leftarrow c+1$;}
+        \IF{$d_{\mathrm{term}}(t+1)=1$}
+            \STATE \textbf{break}
+        \ENDIF
+    \ENDFOR
 \ENDFOR
 \end{algorithmic}
 \end{algorithm}
@@ -1910,34 +2439,30 @@ TD target, making the PER priority signal more accurate.
 This is particularly beneficial for accelerating the backpropagation
 of causal relationships between current service decisions
 and future recharging necessity.
-
-% ============================================================
-% \subsection{Overall Algorithm and Complexity}\label{subsec:algorithm}
-% To clarify how the proposed modules cooperate during training, Algorithm~\ref{alg:dars} summarizes the complete DARS procedure.
-% The algorithm follows the same
-% cascaded structure as Fig. 2: attention-based state encoding, SAC-based
-% continuous decision-making, greedy user association, closed-form resource
-% allocation, environment interaction, and prioritized replay-based network
-% updates.
-
-% At each time slot, three layers of cascaded decisions are executed:
-% (i) the outer-layer Actor generates UAV motion decisions
-% $(c_k, s_k, v_k)$ and offloading ratios $x_i$ from the
-% attention-enhanced representation $\bm{h}(t)$
-% via the reparameterization trick;
-% %>> [FIXED] Hardcoded (18f) and (18e) replaced with \eqref{}.
-% (ii) the middle layer performs distance-priority greedy user association
-% to obtain $\mathcal{S}_k(t)$, satisfying coverage
-% constraint~\eqref{prob:P1f}
-% and capacity constraint~\eqref{prob:P1e}
-% with complexity $O(MK\log(MK))$;
-% (iii) the inner layer computes closed-form resource allocation
-% via~\eqref{eq:opt_freq} and~\eqref{eq:opt_bw}
-% with complexity $O(M)$.
-
-% This hierarchical design compresses the DRL action dimensionality from
-% $O(3K + M + 2MK)$ to $O(3K + M)$,
-% and provides global optimality guarantees for the inner-layer sub-problems.
+\textcolor{change}{\subsection{Overall Algorithm and Complexity}\label{subsec:algorithm}}
+\textcolor{change}{
+For fixed network widths, Actor inference requires
+$\mathcal{O}(M^2+MK)$ operations, greedy association
+requires $\mathcal{O}(MK\log(MK))$, and closed-form
+allocation and offloading correction require
+$\mathcal{O}(MK)$.
+Let $C_{\mathrm{mov}}$ denote the bounded movement-safety
+search cost. The per-UAV online complexity is therefore
+}
+\begin{equation}
+\textcolor{change}{
+\mathcal{O}\!\left(
+M^2+MK\log(MK)+C_{\mathrm{mov}}
+\right).
+}
+\end{equation}
+\textcolor{change}{
+For fixed UAV and WCT counts and safety-search settings,
+$C_{\mathrm{mov}}$ is independent of $M$, giving
+$\mathcal{O}(M^2)$ complexity with respect to user count.
+Network updates are performed offline, leaving only
+frozen-policy inference and scheduling operations onboard.
+}
 
 
 
@@ -1955,7 +2480,7 @@ and future recharging necessity.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig/new_v13_ms_multiseed_training_curves.pdf}
-\caption{Training convergence of different algorithms.}
+\caption{\textcolor{change}{Training convergence of different algorithms.}}
 \label{fig:convergence}
 \end{figure}
 
@@ -1999,6 +2524,19 @@ and future recharging necessity.
 
 \section{Simulation Results}\label{sec:experiment}
 In our simulation, the task area is $500 \times 500 \,\text{m}^2$, comprising $K=2$ UAVs equipped with MEC servers, $M=30$ ground users, and $N_w =4$ wireless charging towers (WCTs). The UAVs fly at a fixed altitude of $H=100\,\text{m}$, and the WCTs are installed at a height of $70\,\text{m}$. In each time slot, every UAV jointly determines its flight direction, flight speed, and user offloading ratios. The total service horizon is divided into $50$ time slots, with each slot lasting $8\,\text{s}$. Within a time slot, the UAV flies for $1\,\text{s}$ and utilizes the remaining $7\,\text{s}$ to hover, provide offloading services, and receive wireless charging. The users are distributed according to a hotspot cluster model, where the hotspots rotate across different stages to simulate the spatio-temporal migration of task demands in urban areas. The main simulation parameters are listed in Table~\ref{tab:param}.
+
+\textcolor{change}{
+The reference signaling format requires 5,266 bytes per
+slot, including user reports, inter-UAV state exchange,
+user grants, and IPv4/UDP headers.
+For an equal effective rate $R_{\mathrm{ctrl}}$ across
+the three sequential communication stages, the service-time
+budget is $T_{\mathrm{ctrl}}=8\times5266/R_{\mathrm{ctrl}}$.
+At 0.1, 1, and 10 Mbit/s, this corresponds to 5.266\%,
+0.527\%, and 0.053\% of the 8-s slot, respectively.
+These are conditional communication budgets rather than
+measured wireless end-to-end delays.
+}
 
 \begin{table}[htbp]
 \centering
@@ -2150,19 +2688,35 @@ Fig.~\ref{fig:radar} provides a complementary visualization based on the final 5
 
 
 \subsubsection{Impact of the Number of Users}
-We present the impact of user density in Fig.~\ref{fig:sens_M_combined}. We fixed the number of UAVs $K=2$ and the hotspot arrival probability $p_{\mathrm{hot}}=0.5$, while we change the number of ground users $M$ from 15 to 35 with a step size of 5.
+Fig.~\ref{fig:sens_M_combined} evaluates user densities from $M=15$ to $35$with $K=2$ and $p_{\mathrm{hot}}=0.5$.
 
 \textit{a) Episode reward:}
-On average, DARS achieves improvements of 9.28\%, 9.07\%, 17.79\%, and 14.40\% compared to ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:sens_M_reward}. Besides, Fig.~\ref{fig:sens_M_reward} shows that the episode reward generally increases as $M$ grows. Since the episode reward aggregates the latency-reduction contributions of active users, its absolute value can increase with $M$ even though the competition for limited computation and communication resources becomes stronger.
-
+DARS improves the average reward by 9.28\%, 9.07\%, 17.79\%, and 14.40\%
+over ESAC-PER, SAC, TD3, and MADDPG, respectively. The reward generally grows
+with $M$ because more active users contribute to the cumulative SLRR.
 
 \textit{b) Average delay:}
-On average, DARS achieves reductions of 7.07\%, 7.55\%, 12.80\%, and 9.30\% compared to ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:sens_M_delay}. Meanwhile, Fig.~\ref{fig:sens_M_delay} shows a similar trend as the user density increases, the average delay of each algorithm gradually climbs. This trend is also attributed to the increased system load, which intensifies the competition for finite computation and
-bandwidth resources and consequently increases the average
-active-user completion latency. These results highlight DARS’s effectiveness in alleviating congestion and improving service timeliness.
+DARS reduces the average delay by 7.07\%, 7.55\%, 12.80\%, and 9.30\%
+relative to the four baselines, respectively. For all methods, delay increases
+with $M$ as users compete for finite computation and bandwidth resources.
 
-\textit{c) Delay reduction ratio:} 
-On average, DARS significantly improves 9.23\%, 9.30\%, 18.11\%, and 14.54\% over ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:sens_M_rho}. We can see from Fig.~\ref{fig:sens_M_rho}, DARS consistently outperforms all other baselines for any $M$. This demonstrates that DARS is more effective at optimizing UAV trajectories and offloading policies under different system loads, thereby achieving a more robust trade-off among resource allocation and user demand satisfaction.
+\textit{c) Delay reduction ratio:}
+DARS improves the SLRR by 9.23\%, 9.30\%, 18.11\%, and 14.54\% over the four
+baselines, respectively, and maintains the highest SLRR throughout the tested
+range, demonstrating robustness to increasing system load.
+% We present the impact of user density in Fig.~\ref{fig:sens_M_combined}. We fixed the number of UAVs $K=2$ and the hotspot arrival probability $p_{\mathrm{hot}}=0.5$, while we change the number of ground users $M$ from 15 to 35 with a step size of 5.
+
+% \textit{a) Episode reward:}
+% On average, DARS achieves improvements of 9.28\%, 9.07\%, 17.79\%, and 14.40\% compared to ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:sens_M_reward}. Besides, Fig.~\ref{fig:sens_M_reward} shows that the episode reward generally increases as $M$ grows. Since the episode reward aggregates the latency-reduction contributions of active users, its absolute value can increase with $M$ even though the competition for limited computation and communication resources becomes stronger.
+
+
+% \textit{b) Average delay:}
+% On average, DARS achieves reductions of 7.07\%, 7.55\%, 12.80\%, and 9.30\% compared to ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:sens_M_delay}. Meanwhile, Fig.~\ref{fig:sens_M_delay} shows a similar trend as the user density increases, the average delay of each algorithm gradually climbs. This trend is also attributed to the increased system load, which intensifies the competition for finite computation and
+% bandwidth resources and consequently increases the average
+% active-user completion latency. These results highlight DARS’s effectiveness in alleviating congestion and improving service timeliness.
+
+% \textit{c) Delay reduction ratio:} 
+% On average, DARS significantly improves 9.23\%, 9.30\%, 18.11\%, and 14.54\% over ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:sens_M_rho}. We can see from Fig.~\ref{fig:sens_M_rho}, DARS consistently outperforms all other baselines for any $M$. This demonstrates that DARS is more effective at optimizing UAV trajectories and offloading policies under different system loads, thereby achieving a more robust trade-off among resource allocation and user demand satisfaction.
 
 % \begin{figure*}[t]
 % \centering
@@ -2174,55 +2728,71 @@ On average, DARS significantly improves 9.23\%, 9.30\%, 18.11\%, and 14.54\% ove
 
 
 \subsubsection{Impact of the Number of Hotspot Intensities}
-Next, we present the impact of hotspot intensity in Fig.~\ref{fig:hot_bar_combined}. We fixed the number of UAVs $K=2$ and the number of users $M=30$, while we change the hotspot arrival probability $p_{\mathrm{hot}}$ from $0.6$ to
-$1.0$ with a step size of $0.1$, while keeping $p_{\mathrm{cold}}$ fixed.
+% Next, we present the impact of hotspot intensity in Fig.~\ref{fig:hot_bar_combined}. We fixed the number of UAVs $K=2$ and the number of users $M=30$, while we change the hotspot arrival probability $p_{\mathrm{hot}}$ from $0.6$ to
+% $1.0$ with a step size of $0.1$, while keeping $p_{\mathrm{cold}}$ fixed.
 
 
-\textit{a) Evaluation reward:} 
-On average, DARS achieves improvements of 0.97\%, 2.40\%, 9.85\%, and 12.65\% compared to ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:hot_bar_reward}. Besides, we see that all algorithms generally increase their rewards with increasing $p_{\mathrm{hot}}$ up to $p_{\mathrm{hot}}=0.9$ from Fig.~\ref{fig:hot_bar_reward}. This is because a higher $p_{\mathrm{hot}}$ increases the task activation probability within the designated hotspot clusters, making active demands more spatially concentrated in these regions and allowing UAVs to serve multiple active users more efficiently.
-\emph{b) Average delay:} On average, DARS significantly achieves reductions of 2.18\%, 1.32\%, 7.48\%, and 9.20\% over ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:hot_bar_delay}. We can see from Fig.~\ref{fig:hot_bar_delay}, DARS consistently outperforms all other baselines across various $p_{\mathrm{hot}}$. This demonstrates that DARS is more resilient to dynamic spatial demand distributions, leveraging its task-demand-aware representation to prioritize the most urgent requests in heavily congested areas.
-\emph{c) Delay reduction ratio:} On average, DARS achieves improvements of 0.96\%, 2.46\%, 9.77\%, and 12.43\% compared to ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:hot_bar_rho}. Meanwhile, Fig.~\ref{fig:hot_bar_rho} further shows that DARS maintains
-the best SLRR performance across the tested hotspot intensities,
-demonstrating its robustness to different levels of spatially
-concentrated task arrivals.
+% \textit{a) Evaluation reward:} 
+% On average, DARS achieves improvements of 0.97\%, 2.40\%, 9.85\%, and 12.65\% compared to ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:hot_bar_reward}. Besides, we see that all algorithms generally increase their rewards with increasing $p_{\mathrm{hot}}$ up to $p_{\mathrm{hot}}=0.9$ from Fig.~\ref{fig:hot_bar_reward}. This is because a higher $p_{\mathrm{hot}}$ increases the task activation probability within the designated hotspot clusters, making active demands more spatially concentrated in these regions and allowing UAVs to serve multiple active users more efficiently.
+% \emph{b) Average delay:} On average, DARS significantly achieves reductions of 2.18\%, 1.32\%, 7.48\%, and 9.20\% over ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:hot_bar_delay}. We can see from Fig.~\ref{fig:hot_bar_delay}, DARS consistently outperforms all other baselines across various $p_{\mathrm{hot}}$. This demonstrates that DARS is more resilient to dynamic spatial demand distributions, leveraging its task-demand-aware representation to prioritize the most urgent requests in heavily congested areas.
+% \emph{c) Delay reduction ratio:} On average, DARS achieves improvements of 0.96\%, 2.46\%, 9.77\%, and 12.43\% compared to ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:hot_bar_rho}. Meanwhile, Fig.~\ref{fig:hot_bar_rho} further shows that DARS maintains
+% the best SLRR performance across the tested hotspot intensities,
+% demonstrating its robustness to different levels of spatially
+% concentrated task arrivals.
+Fig.~\ref{fig:hot_bar_combined} evaluates $p_{\mathrm{hot}}$ from $0.6$ to$1.0$ with $K=2$, $M=30$, and fixed $p_{\mathrm{cold}}$.
+\textit{a) Evaluation reward:}
+DARS improves the average reward by 0.97\%, 2.40\%, 9.85\%, and 12.65\% over
+ESAC-PER, SAC, TD3, and MADDPG, respectively. The reward generally increases
+up to $p_{\mathrm{hot}}=0.9$ because spatially concentrated tasks can be served
+more efficiently.
 
-\begin{figure*}[htbp]
-    \centering
-    \begin{subfigure}[b]{0.32\textwidth}
-        \centering
-        \includegraphics[
-            width=\textwidth,
-            height=4cm,
-            keepaspectratio
-        ]{fig/fig_trajectory_M25_phase1.pdf}
-        \caption{Phase I}
-        \label{fig:traj_phase1}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.32\textwidth}
-        \centering
-        \includegraphics[
-            width=\textwidth,
-            height=4cm,
-            keepaspectratio
-        ]{fig/fig_trajectory_M25_phase2.pdf}
-        \caption{Phase II}
-        \label{fig:traj_phase2}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.32\textwidth}
-        \centering
-        \includegraphics[
-            width=\textwidth,
-            height=4cm,
-            keepaspectratio
-        ]{fig/fig_trajectory_M25_phase3.pdf}
-        \caption{Phase III}
-        \label{fig:traj_phase3}
-    \end{subfigure}
-    \caption{UAV trajectories.}
-    \label{fig:trajectory}
-\end{figure*}
+\textit{b) Average delay:}
+DARS reduces the average delay by 2.18\%, 1.32\%, 7.48\%, and 9.20\% relative
+to the four baselines, respectively, and retains the lowest delay throughout
+the tested hotspot intensities.
+
+\textit{c) Delay reduction ratio:}
+DARS improves the SLRR by 0.96\%, 2.46\%, 9.77\%, and 12.43\% over the four
+baselines, respectively, and consistently achieves the highest SLRR, confirming
+its robustness to changes in spatial demand concentration.
+
+% \begin{figure*}[htbp]
+%     \centering
+%     \begin{subfigure}[b]{0.32\textwidth}
+%         \centering
+%         \includegraphics[
+%             width=\textwidth,
+%             height=4cm,
+%             keepaspectratio
+%         ]{fig/fig_trajectory_M25_phase1.pdf}
+%         \caption{Phase I}
+%         \label{fig:traj_phase1}
+%     \end{subfigure}
+%     \hfill
+%     \begin{subfigure}[b]{0.32\textwidth}
+%         \centering
+%         \includegraphics[
+%             width=\textwidth,
+%             height=4cm,
+%             keepaspectratio
+%         ]{fig/fig_trajectory_M25_phase2.pdf}
+%         \caption{Phase II}
+%         \label{fig:traj_phase2}
+%     \end{subfigure}
+%     \hfill
+%     \begin{subfigure}[b]{0.32\textwidth}
+%         \centering
+%         \includegraphics[
+%             width=\textwidth,
+%             height=4cm,
+%             keepaspectratio
+%         ]{fig/fig_trajectory_M25_phase3.pdf}
+%         \caption{Phase III}
+%         \label{fig:traj_phase3}
+%     \end{subfigure}
+%     \caption{UAV trajectories.}
+%     \label{fig:trajectory}
+% \end{figure*}
 
 
 
@@ -2263,28 +2833,75 @@ percentage points over the whole of Phase~III while remaining in service,
 indicating that DARS coordinates demand-responsive service with preventive
 energy replenishment rather than greedily remaining near active users until
 battery depletion.
-\begin{figure*}[htbp]
+% \begin{figure*}[htbp]
+%     \centering
+%     \begin{subfigure}[b]{0.32\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth,            height=3cm,
+%             keepaspectratio]{fig/fig_attention_heatmap_step14.pdf}
+%         \caption{Phase I ($t=14$)}
+%         \label{fig:attn_phase1}
+%     \end{subfigure}
+%     \hfill
+%     \begin{subfigure}[b]{0.32\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth,            height=3cm,
+%             keepaspectratio]{fig/fig_attention_heatmap_step18.pdf}
+%         \caption{Phase II ($t=18$)}
+%         \label{fig:attn_phase2}
+%     \end{subfigure}
+%     \hfill
+%     \begin{subfigure}[b]{0.32\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth,            height=3cm,
+%             keepaspectratio]{fig/fig_attention_heatmap_step35.pdf}
+%         \caption{Phase III ($t=35$)}
+%         \label{fig:attn_phase3}
+%     \end{subfigure}
+%     \caption{Spatial distributions of received self-attention scores during hotspot migration.}
+%     \label{fig:attention_heatmaps}
+% \end{figure*}
+\begin{figure*}[!t]
     \centering
-    \begin{subfigure}[b]{0.32\textwidth}
+    \begin{subfigure}[b]{0.23\textwidth}
         \centering
-        \includegraphics[width=\textwidth,            height=3cm,
-            keepaspectratio]{fig/fig_attention_heatmap_step14.pdf}
+        \includegraphics[width=\linewidth]{fig/fig_trajectory_M25_phase1.pdf}
+        \caption{Phase I}
+        \label{fig:traj_phase1}
+    \end{subfigure}\hspace{0.05\textwidth}%
+    \begin{subfigure}[b]{0.23\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig/fig_trajectory_M25_phase2.pdf}
+        \caption{Phase II}
+        \label{fig:traj_phase2}
+    \end{subfigure}\hspace{0.05\textwidth}%
+    \begin{subfigure}[b]{0.23\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig/fig_trajectory_M25_phase3.pdf}
+        \caption{Phase III}
+        \label{fig:traj_phase3}
+    \end{subfigure}
+    \caption{UAV trajectories.}
+    \label{fig:trajectory}
+\end{figure*}
+
+\begin{figure*}[!t]
+    \centering
+    \begin{subfigure}[b]{0.23\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig/fig_attention_heatmap_step14.pdf}
         \caption{Phase I ($t=14$)}
         \label{fig:attn_phase1}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.32\textwidth}
+    \end{subfigure}\hspace{0.05\textwidth}%
+    \begin{subfigure}[b]{0.23\textwidth}
         \centering
-        \includegraphics[width=\textwidth,            height=3cm,
-            keepaspectratio]{fig/fig_attention_heatmap_step18.pdf}
+        \includegraphics[width=\linewidth]{fig/fig_attention_heatmap_step18.pdf}
         \caption{Phase II ($t=18$)}
         \label{fig:attn_phase2}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.32\textwidth}
+    \end{subfigure}\hspace{0.05\textwidth}%
+    \begin{subfigure}[b]{0.23\textwidth}
         \centering
-        \includegraphics[width=\textwidth,            height=3cm,
-            keepaspectratio]{fig/fig_attention_heatmap_step35.pdf}
+        \includegraphics[width=\linewidth]{fig/fig_attention_heatmap_step35.pdf}
         \caption{Phase III ($t=35$)}
         \label{fig:attn_phase3}
     \end{subfigure}
@@ -2326,11 +2943,86 @@ patterns and adjusts the policy representation accordingly. The
 performance benefit of TDA is further supported by the quantitative
 ablation results in Fig.~\ref{fig:ablation_curves}.
 
+
+\subsection{\textcolor{change}{Discussion}}
+\label{subsec:association_discussion}
+
+\textcolor{change}{
+The distance-priority association provides a computationally
+efficient solution but does not explicitly account for the
+latency impact of resource sharing among associated users.
+Therefore, further improvement may be possible.
+To examine this tradeoff, we compare the proposed greedy
+association with two literature-inspired alternatives:
+}
+\begin{itemize}
+    \item \textcolor{change}{
+    \textbf{Matching:}
+    Following the many-to-one matching mechanism in
+    \cite{sun2024twotimescale}, users request their preferred
+    UAVs, while each UAV retains its preferred applicants
+    subject to its association capacity.
+    We replace the pricing-based preferences in the reference
+    with estimated SLRR gains under nominal CPU and bandwidth
+    allocations of $F_{\mathrm{UAV}}/N_{\max}$ and $W/N_{\max}$.
+    Users without an acceptable match execute locally.
+    }
+
+    \item \textcolor{change}{
+    \textbf{Swap:}
+    Following the two-phase matching strategy in
+    \cite{wang2025matching}, an initial association is
+    constructed through distance- and rate-based matching.
+    Feasible user transfers and pairwise exchanges are then
+    evaluated using the original SLRR objective.
+    Each candidate undergoes resource allocation and energy
+    correction, and only improvements are accepted.
+    The search terminates when no improving candidate remains
+    or the prescribed computational budget is exhausted.
+    }
+\end{itemize}
+\textcolor{change}{
+The comparison uses three independently trained DARS policies
+under nominal(original experiment), high-load($P_{hot}=0.95,P_{cold}=0.4$), low-battery($B_{max}=30$) conditions.
+At each sampled state, all methods share the same UAV positions
+and initial offloading proposals.
+The alternatives are evaluated without changing subsequent
+states.
+}
+
+\textcolor{change}{
+Fig.~\ref{fig:association_comparison} shows that Matching
+provides negligible improvement, whereas Swap increases
+the mean per-slot total SLRR by 0.1015, 0.1333, and 0.2293
+under nominal, high-load, and low-battery conditions,
+respectively, at 14.9--24.2 times the runtime of Greedy.
+Thus, Greedy is retained for its low computational cost,
+while Swap offers additional gains at higher search cost.
+}
+
+\begin{figure*}[!t]
+    \centering
+    \subfloat[Total SLRR gain.]{
+        \includegraphics[width=0.47\linewidth]
+    {fig/association_slrr_gain_absolute.pdf}}
+    \hfill
+    \subfloat[Runtime.]{
+        \includegraphics[width=0.47\linewidth]
+        {fig/association_runtime.pdf}}
+    \caption{\textcolor{change}{
+    Association performance--runtime tradeoff.
+    }}
+    \label{fig:association_comparison}
+\end{figure*}
+
+
 \section{Conclusion}
 
 This paper investigates the joint optimization of UAV trajectories, task offloading, and resource allocation to maximize the service latency reduction ratio in multi-UAV-assisted MEC systems with WCT-enabled wireless charging. To tackle the sparse reward dilemma induced by energy depletion, we propose a hierarchical task-demand-aware reinforcement learning framework, called DARS. In the outer layer, a SAC policy embedded with multi-head self-attention jointly determines the continuous trajectories and offloading ratios. In the inner layer, square-root proportional closed-form solutions for computation frequency and bandwidth allocation are derived via the KKT conditions. Furthermore, dual-priority PER and $n$-step returns are combined to reinforce the learning of critical terminal transitions. Simulation results demonstrate that DARS outperforms existing baselines in
 terms of cumulative reward, average latency reduction ratio, and task
 completion latency.
+
+
 
 
 

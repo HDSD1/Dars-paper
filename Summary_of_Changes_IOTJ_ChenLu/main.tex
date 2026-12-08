@@ -1,0 +1,1316 @@
+%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{doublecol-new}
+%%%%%%%%%%%%%%%%%%%%%%
+\usepackage[square]{natbib}
+\usepackage{stfloats}
+\usepackage{mathrsfs}
+\usepackage[table]{xcolor} 
+
+%%%%%%%%%%%%%%%by Haipeng Dai%%%%%%%%%%%%%%%%%%%%
+\usepackage{amsmath}
+\usepackage{amssymb} 
+\usepackage{dsfont}
+
+
+%与mathrsfs冲突了
+%\let\theoremstyle\relax
+%\usepackage{amsthm}
+
+%%%很重要，改变了全文的字体%%%%
+%\usepackage{mathptmx}
+
+\usepackage{pdfsync}
+\usepackage{caption}
+
+%\usepackage[pdftex]{graphicx}
+\usepackage{graphicx}
+\usepackage{algorithmic}
+\usepackage{array}
+\usepackage{mdwmath}
+% \usepackage{mdwtab}
+%\usepackage[tight,footnotesize]{subfigure}
+\usepackage{subfig}
+% \usepackage{stfloats}
+% \usepackage{threeparttable}
+%\usepackage{cite}
+\usepackage{hyperref}
+%\usepackage{algorithm}
+
+%\usepackage{amsfonts}
+%\allowdisplaybreaks
+\usepackage{tabularx}
+
+% 输入千分号
+\usepackage{textcomp}
+%%%%%%%%%%%%%%%by Haipeng Dai%%%%%%%%%%%%%%%%%%%%
+%\input{new-commands}
+
+\def\newblock{\hskip .11em plus .33em minus .07em}
+
+\newcommand{\ie}{\emph{i.e.}}
+\newcommand{\eg}{\emph{e.g.}}
+\newcommand{\etc}{\emph{etc.}}
+\newcommand{\etal}{\emph{et al.}}
+
+\theoremstyle{TH}{
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corrolary}[lemma]{Corrolary}
+\newtheorem{conjecture}[lemma]{Conjecture}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{claim}[lemma]{Claim}
+\newtheorem{stheorem}[lemma]{Wrong Theorem}
+\newtheorem{algorithm}{Algorithm}
+}
+
+\theoremstyle{THrm}{
+\newtheorem{definition}{Definition}[section]
+\newtheorem{question}{Question}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{scheme}{Scheme}
+\newtheorem{observation}{Observation}[section]
+}
+
+\theoremstyle{THhit}{
+\newtheorem{case}{Case}[section]
+}
+
+\newcommand{\cg}{\textcolor[rgb]{0.00,1.00,0.00}}
+\newcommand{\cb}{\textcolor[rgb]{0.00,0.00,0.00}}
+\definecolor{change}{RGB}{4,50,155}
+
+\makeatletter
+\def\theequation{\arabic{equation}}
+
+%\JOURNALNAME{\TEN{\it Int. J. Sensor Networks, Vol. \theVOL, No. \theISSUE, \thePUBYEAR\hfill\thepage}}
+%
+%
+%\def\BottomCatch{%
+%\vskip -10pt
+%\thispagestyle{empty}%
+%\begin{table}[b]%
+%\NINE\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcr@{}}%
+%\\[-12pt]
+%Copyright \copyright\ 2012 Inderscience Enterprises Ltd. & &%
+%\end{tabular*}%
+%\vskip -30pt%
+%%%\vskip -35pt%
+%\end{table}%
+%}
+\makeatother
+
+%%%%%%%%%%%%%%%%%
+\begin{document}%
+%%%%%%%%%%%%%%%%%
+
+\setcounter{page}{1}
+
+\LRH{C.~Li, et al.}
+
+%% 不够显示
+\RRH{DARS: Task Demand-Attentive Reinforcement Scheduling for Wireless-Powered Multi-UAV}
+
+\VOL{x}
+
+\ISSUE{x}
+
+\PUBYEAR{xxxx}
+
+\BottomCatch
+
+%\CLline
+
+\PUBYEAR{xxxx}
+
+
+\begin{center}
+\begin{large}
+\textbf{Summary of Changes}
+\end{large}
+\end{center}
+
+In this revised version, we have made modifications mainly according to the comments of reviewers. The major revisions are listed as follows.
+
+\begin{itemize}
+  \item We have added the corresponding index terms after the Abstract and clarified the contribution of “com\-munication value” in Sec.~I (Introduction).
+  % 
+  % \item We have clarified the contribution of “communication value”.
+  % 
+  % \item We have added 3 new references in the first part and the third part in Sec. II (Related Work).
+  % 
+  \item We have added a table of comparison between our work's key considerations and contributions in Sec. II.
+  % 
+  % \item We have clarified that the charging range of each WCT is modeled as a spherical region.
+  %
+  \item We have adjusted the visualizations of the designed flight paths to enhance clarity and interpretability.
+  % 
+  \item We have added 2 state-of-the-art UAV trajectory planning methods, MADDPG and QMIX, as additional baselines to further validate the superiority of our proposed method.
+  % 
+  \item We have refined the WCT modeling in Sec.~III.A~(UAV Charging Model) to indicate that a single WCT cannot charge unlimited UAVs at the same time and clarified that the charging range of each WCT is modeled as a spherical region.
+  % 
+  \item We have introduced a weighting coefficient to ensure that the propulsion and hovering energy costs are comparable to the communication energy cost in Sec.~IV.A (Reward Function).
+  % 
+  \item We have added the theorem of the computational cost of centralized training in Sec.~IV.B.
+  % 
+  \item We have refined the learning curves in Sec.~V.B by adding the shaded area and the moving average curve.
+  %
+  \item We have conducted an experiment to compare the worst user throughput to further validate the fairness performance of our approach.
+  % 
+  \item We have conducted additional large-scale experiments with 12 UAVs to evaluate the scalability and robustness of the proposed WUTF algorithm.
+  % 
+  \item We have added Sec.~VI.A (Experience Buffer Sampling Efficiency) to discuss potential solutions of the sampling efficiency of the stored transitions.
+  % 
+  \item We have added Sec.~VI.B (Reward Sparsity and Exploration Challenges) to address the reward sparsity and exploration inefficiency in a large action space.
+  % 
+  \item We have added Sec.~VI.C (Potential Inter-UAV Communication) to discuss the potential inter-UAV communi\-cation mechanism.
+  % 
+  \item We have refined the charging model to address the potential interference of overlapping charging zones by incorporating the effect of wave interference into simultaneous WCT charging in Sec.~VI.D.
+  % 
+  \item We have refined the energy consumption model to account for the effects of wind in Sec.~VI.D.
+  % 
+  \item We have refined the channel model by incorporating both small-scale and large-scale fading effects in Sec.~VI.D.
+  % 
+  \item We have used a real-world map and dataset collected in Shanghai as an alternative approach to simulate real-world experiments and validate the proposed framework under dynamic conditions in Sec.~VI.E.
+  % 
+  \item We have corrected the spelling errors including “Specifilly” and modified the index notation for clarity, where users use the index $j$ and WCTs use the index $k$.
+  % 
+  % \item We have corrected the spelling errors including “Specifilly” in the paper.
+\end{itemize}
+
+The detailed response to the comments is as follows.
+
+\newpage
+% % 
+% % Reviewer 1
+\vspace{1em}
+\begin{center}
+\textbf{Response to Reviewer 1's Comments}
+\end{center}
+
+% \begin{flushleft}
+% \rule{\textwidth}{0.5pt}
+% \end{flushleft}
+
+\emph{\textbf{Comment 1:}  The authors need to further clarify how DARS perceives dynamic task hotspots.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We appreciate the reviewer’s insightful comment. 
+% 
+In response, We have clarified that, at each time slot, DARS extracts inter-user demand correlations through self-attention based on user locations, task sizes, and activity indicators, forming per-user representations and a global demand representation, thereby capturing the spatial distribution of the current hotspot.\\
+% 
+\indent The detailed modifications are as follows (Sec.~IV.B):\\
+\textcolor{change}{
+\indent DARS observes each user's location, task size, and activity
+indicator. A demand hotspot is therefore reflected by a
+concentration of active workloads in the current user features.
+The attention encoder processes these features jointly while
+retaining the representation of each user. Each offloading head
+combines its user's representation with shared global context,
+whereas the UAV motion head uses the aggregated demand
+representation and UAV states.
+The attention weights are recomputed from the current user
+features at each slot, allowing changes in the spatial
+distribution of active workloads to affect both the
+user-specific and global representations.
+}
+\\
+\indent We split the state into UAV-level and per-user components:
+\begin{align}\label{eq:decompose}
+    \bm{s}(t)\rightarrow
+    \bigl(\bm{z}_{\mathrm{UAV}}(t),\,
+          \bm{Z}_{\mathrm{UE}}(t)\bigr),
+\end{align}
+\indent where $\bm{z}_{\mathrm{UAV}}(t)\in\mathbb{R}^{6K+1}$
+concatenates the UAV-side features together with the time
+progress (from the $6K+1$ non-user dimensions of $\mathbb{S}$),
+and
+\textcolor{change}{
+$\bm{Z}_{\mathrm{UE}}(t)=
+\begin{bmatrix}
+    \bm{u}_1(t)\\
+    \vdots\\
+    \bm{u}_M(t)
+\end{bmatrix}
+\in\mathbb{R}^{M\times4}$
+}
+stacks the per-user features
+$\bm{u}_i(t)=[p_{i,x}(t),p_{i,y}(t),D_i(t),\xi_i(t)]$.
+\\
+\indent The per-user features are first projected into a
+$d_e$-dimensional embedding space:
+\begin{align}\label{eq:proj}
+    \bm{Z}^{(0)}(t)=\bm{Z}_{\mathrm{UE}}(t)\bm{W}_p,
+    \qquad
+    \bm{W}_p\in\mathbb{R}^{4\times d_e},
+\end{align}
+\indent where $d_e$ is the embedding dimension. A multi-head
+self-attention (MHA) module~\cite{vaswani2017attention}
+with $n_h$ heads then models the inter-user correlations.
+For the $a$-th head ($a=1,\ldots,n_h$),
+\begin{align}
+    \bm{Q}^{(a)}=\bm{Z}^{(0)}\bm{W}^{(a)}_Q,\quad
+    \bm{K}^{(a)}=\bm{Z}^{(0)}\bm{W}^{(a)}_K,\quad
+    \bm{V}^{(a)}=\bm{Z}^{(0)}\bm{W}^{(a)}_V,
+\end{align}
+\indent with learnable projections
+$\bm{W}^{(a)}_Q,\bm{W}^{(a)}_K,\bm{W}^{(a)}_V
+\in\mathbb{R}^{d_e\times(d_e/n_h)}$,
+and the head output is
+\begin{align}
+    \bm{O}^{(a)}
+    =
+    \mathrm{softmax}\!\left(
+        \frac{\bm{Q}^{(a)}(\bm{K}^{(a)})^{\top}}
+        {\sqrt{d_e/n_h}}
+    \right)\bm{V}^{(a)}.
+\end{align}
+\indent The heads are concatenated and linearly mapped back to the
+$d_e$-dimensional space,
+$\bm{Z}^{(1)}
+=\mathrm{Concat}(\bm{O}^{(1)},\ldots,\bm{O}^{(n_h)})\bm{W}_O$
+with $\bm{W}_O\in\mathbb{R}^{d_e\times d_e}$.
+%
+\textcolor{change}{
+After the residual connection and row-wise layer normalization,
+the representation of user $i$ is
+\begin{align}\label{eq:user_representation}
+    \bm{e}_i(t)
+    =
+    \mathrm{LN}\!\left(
+        \bm{Z}_i^{(1)}(t)+\bm{Z}_i^{(0)}(t)
+    \right).
+\end{align}
+\indent Mean pooling yields the global demand representation
+$\bar{\bm{e}}(t)=M^{-1}\sum_{i=1}^{M}\bm{e}_i(t)$.
+Together with the UAV-side features, it forms
+\begin{align}\label{eq:concat}
+    \bm{h}(t)
+    =
+    [\bm{z}_{\mathrm{UAV}}(t),\bar{\bm{e}}(t)]
+    \in\mathbb{R}^{6K+1+d_e}.
+\end{align}
+\indent The Actor retains both the user representations and the
+global context. A movement head processes $\bm{h}(t)$,
+whereas a shared offloading head processes
+$[\bm{e}_i(t),\bm{h}(t)]$ for each user:
+\begin{align}\label{eq:userwise_actor}
+    \begin{aligned}
+        (\bm{\mu}_{\mathrm{mov}},
+         \log\bm{\sigma}_{\mathrm{mov}})
+        &=g_{\mathrm{mov}}(\bm{h}(t)),\\
+        (\mu_{x,i},\log\sigma_{x,i})
+        &=g_{\mathrm{off}}([\bm{e}_i(t),\bm{h}(t)]).
+    \end{aligned}
+\end{align}
+\indent The parameters of $g_{\mathrm{off}}$ are shared across users.
+The resulting Gaussian samples are transformed into action
+proposals using the previously defined $\tanh$ transformation
+and physical mappings.
+Thus, each offloading proposal explicitly depends on the
+corresponding user's features and the global demand context.
+\\
+\indent Let $\bm{P}\in\mathbb{R}^{M\times M}$ be a
+user-permutation matrix, and let $\bm{s}^{\bm{P}}$ denote
+the state obtained by replacing $\bm{Z}_{\mathrm{UE}}$
+with $\bm{P}\bm{Z}_{\mathrm{UE}}$, while leaving
+$\bm{z}_{\mathrm{UAV}}$ unchanged.
+\begin{align}\label{eq:user_permutation}
+    \begin{aligned}
+        \bm{\mu}_x(\bm{s}^{\bm{P}})
+        &=\bm{P}\bm{\mu}_x(\bm{s}),\\
+        \bm{\sigma}_x(\bm{s}^{\bm{P}})
+        &=\bm{P}\bm{\sigma}_x(\bm{s}).
+    \end{aligned}
+\end{align}
+\indent Therefore, the movement distribution is invariant to user
+ordering, and the offloading distribution is
+permutation-equivariant. In particular, deterministic
+offloading proposals follow the same permutation as their
+corresponding users.
+}
+\,\\}
+
+% 1.2
+\emph{\textbf{Comment 2:} The manuscript adopts a multi-stage hot-cold cluster rotation mechanism to simulate the variation of hotspot regions. How is the randomness of this mechanism considered?}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer for this comment.
+%
+In response, The hot--cold cluster rotation specifies the spatial pattern of task-arrival probabilities, while user locations and actual task activations are stochastic. As defined in Sec.~III.A, each user's position includes a Gaussian displacement around its cluster reference point, and its task activation follows $\xi_i(t)\sim\mathrm{Bernoulli}(\lambda_i(t))$. Thus, even under the same prescribed cluster rotation and probability settings, the realized locations and identities of active users can vary. The parameters $p_{\mathrm{hot}}$ and $p_{\mathrm{cold}}$ control task-activation probabilities conditional on cluster status. Their different settings characterize different demand intensities; varying these settings is distinct from randomly sampling the parameters themselves. 
+\,\\}
+% 
+% \indent The detailed modifications are as follows (Sec.~II):\\
+% 
+
+
+\emph{\textbf{Comment 3:} The DARS framework consists of an online decision branch and a learning update branch. Have the authors considered the potentially substantial signaling overhead associated with this framework?}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer for this comment.
+%
+In response, Online signaling consists of user-state reports, inter-UAV state exchange, and scheduling grants to users.
+For the considered 30-user, two-UAV system, the reference
+message format requires 5,266 bytes per slot, including
+IPv4/UDP headers. 
+At an assumed effective control-link
+rate of 1 Mbit/s, the serialized communication service time
+is 42.128 ms, corresponding to 0.527\% of the 8-s slot.\\
+\indent The detailed modifications are as follows (Sec.~III.A):\\
+\textcolor{change}{
+\indent DARS is trained offline in a simulator.
+During deployment, users report their positions and task
+states to preassigned reporting UAVs, which exchange these
+reports together with their own positions and battery levels.
+We assume pre-established control links covering the
+considered area, separately from the task-service coverage
+constraint. Each UAV reconstructs the global state and
+deterministically executes the same frozen policy and
+scheduling procedure, applying its own scheduling decisions.
+The learning update branch is not executed during deployment.
+}\\
+(Sec.~IV)\\
+\textcolor{change}{
+\indent and the updated Actor is used for subsequent simulation
+interactions during offline training.
+}
+\,\\}
+% 
+% 
+% 
+\emph{\textbf{Comment 4:}  The DARS framework consists of an online decision branch and a learning update branch. Have the authors considered the potentially substantial signaling overhead associated with this framework?}
+
+% 
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading.
+%
+In response, We have added the online complexity analysis in Sec.~IV.
+For fixed UAV and WCT counts, network widths, and
+safety-search settings, the complexity is
+$\mathcal{O}(M^2)$ with respect to the number of users.
+The evaluated Actor contains 352,702 parameters,
+requiring approximately 1.35 MiB of FP32 weight storage.
+The compact model and bounded scheduling operations
+support the intended onboard implementation for the
+considered system size.\\
+% 
+\indent The detailed modifications are as follows (Sec.~V.E):\\
+% 
+\textcolor{change}{
+\indent For fixed network widths, Actor inference requires
+$\mathcal{O}(M^2+MK)$ operations, greedy association
+requires $\mathcal{O}(MK\log(MK))$, and closed-form
+allocation and offloading correction require
+$\mathcal{O}(MK)$.
+Let $C_{\mathrm{mov}}$ denote the bounded movement-safety
+search cost. The per-UAV online complexity is therefore
+}
+\textcolor{change}{
+\begin{align}
+    \mathcal{O}\!\left(
+        M^2+MK\log(MK)+C_{\mathrm{mov}}
+    \right).
+\end{align}
+}
+\textcolor{change}{
+\indent For fixed UAV and WCT counts and safety-search settings,
+$C_{\mathrm{mov}}$ is independent of $M$, giving
+$\mathcal{O}(M^2)$ complexity with respect to user count.
+Network updates are performed offline, leaving only
+frozen-policy inference and scheduling operations onboard.
+}
+\,\\}
+
+\emph{\textbf{Comment 5:}  The DARS framework consists of an online decision branch and a learning update branch. Have the authors considered the potentially substantial signaling overhead associated with this framework?}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading.
+%
+In response, We agree that distance-priority greedy association leaves
+room for further optimization.
+We have added a comparison with two literature-inspired
+alternatives, Matching and Swap, considering both total SLRR
+and execution time (Sec.~V.F).
+Across three training seeds, Matching provides negligible
+SLRR improvement, whereas Swap improves the mean per-slot
+total SLRR by 1.77\%, 2.13\%, and 5.06\% under nominal,
+high-load, and low-battery conditions, respectively.
+The corresponding mean execution times are 4.99--8.29~ms
+for Swap and 0.28--0.34~ms for Greedy in our CPU measurements.
+These paired-state results clarify the performance--runtime
+tradeoff: Greedy remains our default low-overhead choice,
+while Swap offers additional improvement when the
+computational budget permits.\\
+\indent The detailed modifications are as follows (Sec.~V.F):\\
+% 
+\textcolor{change}{
+\indent The distance-priority association provides a computationally
+efficient solution but does not explicitly account for the
+latency impact of resource sharing among associated users.
+Therefore, further improvement may be possible.
+To examine this tradeoff, we compare the proposed greedy
+association with two literature-inspired alternatives:
+}
+\begin{itemize}
+    \item \textcolor{change}{
+    \textbf{Matching:}
+    Following the many-to-one matching mechanism in
+    \cite{sun2024twotimescale}, users request their preferred
+    UAVs, while each UAV retains its preferred applicants
+    subject to its association capacity.
+    We replace the pricing-based preferences in the reference
+    with estimated SLRR gains under nominal CPU and bandwidth
+    allocations of $F_{\mathrm{UAV}}/N_{\max}$ and $W/N_{\max}$.
+    Users without an acceptable match execute locally.
+    }
+    \item \textcolor{change}{
+    \textbf{Swap:}
+    Following the two-phase matching strategy in
+    \cite{wang2025matching}, an initial association is
+    constructed through distance- and rate-based matching.
+    Feasible user transfers and pairwise exchanges are then
+    evaluated using the original SLRR objective.
+    Each candidate undergoes resource allocation and energy
+    correction, and only improvements are accepted.
+    The search terminates when no improving candidate remains
+    or the prescribed computational budget is exhausted.
+    }
+\end{itemize}
+\textcolor{change}{
+\indent The comparison uses three independently trained DARS policies
+under nominal(original experiment), high-load($P_{hot}=0.95,P_{cold}=0.4$), low-battery($B_{max}=30$) conditions.
+At each sampled state, all methods share the same UAV positions
+and initial offloading proposals.
+The alternatives are evaluated without changing subsequent
+states.
+}
+\textcolor{change}{
+\indent Fig.~\ref{fig:association_comparison} shows that Matching
+provides negligible improvement, whereas Swap increases
+the mean per-slot total SLRR by 0.1015, 0.1333, and 0.2293
+under nominal, high-load, and low-battery conditions,
+respectively, at 14.9--24.2 times the runtime of Greedy.
+Thus, Greedy is retained for its low computational cost,
+while Swap offers additional gains at higher search cost.
+}
+\,\\}
+
+\begin{figure*}[!t]
+    \centering
+    \subfloat[Total SLRR gain.]{
+        \includegraphics[width=0.47\linewidth]
+    {fig/association_slrr_gain_absolute.pdf}}
+    \hfill
+    \subfloat[Runtime.]{
+        \includegraphics[width=0.47\linewidth]
+        {fig/association_runtime.pdf}}
+    \caption{\textcolor{change}{
+    Association performance--runtime tradeoff.
+    }}
+    \label{fig:association_comparison}
+\end{figure*}
+
+\emph{\textbf{Comment 6:}  The DARS framework consists of an online decision branch and a learning update branch. Have the authors considered the potentially substantial signaling overhead associated with this framework?}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading.
+%
+In response, we have added the discussion in Sec.~VI to address the reward sparsity and exploration inefficiency in a large action space.
+% 
+In this part, we adopt a reward shaping technique inspired by \cite{R1} to mitigate the issue of reward sparsity and exploration inefficiency.\\
+% 
+\indent The detailed modifications are as follows (Sec.~VI.B):\\
+% 
+\textcolor{change}{
+\indent Although the proposed reward function can generally guide UAVs toward effective cooperative strategies in most practical scenarios, exploration inefficiency may still occur in scenarios with sparsely distributed users or WCTs.
+% 
+In such cases, UAVs may struggle to reach users or recharge during training, resulting in long periods without positive feedback and reduced exploration efficiency.\\
+}
+%%%%
+\textcolor{change}{
+\indent To address this initial exploration inefficiency, a potential solution is to adopt reward shaping technique \cite{R1}.
+% 
+Based on the original reward function,  
+% in Eq.~(\ref{eq:reward})
+three additional feedback components are introduced to provide more informative learning signals.
+% 
+Firstly, two direction-aware components are added to address sparse rewards, preventing UAVs from failing to serve users or neglecting to move toward WCTs when energy is low. 
+% 
+Specifically, for UAV $f_i$, its velocity direction vector is defined as $\vec{\psi}_t^{f_i}=(\cos\psi_t^{f_i},\sin\psi_t^{f_i})$, while the direction vector from its position $\bm{q_t^{f_i}}=(X_t^{f_i},Y_t^{f_i})$ towards the centroid of the user set $\mathcal{U}$ with coordinate $\bm{q_\Bbbk}$ is given by $(\bm{q_\Bbbk-q_t^{f_i}})/||\bm{q_\Bbbk-q_t^{f_i}}||$.
+% 
+Therefore, the first direction-aware reward is formulated as the inner product of these two vectors:
+\begin{align}    
+    \varpi_{f_i}^\Bbbk(t)=\vec{\psi}_t^{f_i}\cdot\frac{\bm{q_\Bbbk-q_t^{f_i}}}{||\bm{q_\Bbbk-q_t^{f_i}}||}.
+\end{align}
+% 
+Moreover, the current battery level of UAV at timeslot $t$ is denoted by $B_t^{f_i}$.
+% 
+The nearest WCT to UAV $f_i$ is expressed as $q_t^{c_{f_i}^{\star}}=argmin_{c_j\in\mathcal{C}}||q_t^{f_i}-q_t^{c_j}||$.
+% 
+When the UAV’s energy falls below the threshold, i.e., $B_t^{f_i}\le B_{th}$, a direction-aware charging penalty is triggered.
+% 
+The corresponding penalty component is formulated as:
+\begin{align}
+    \varpi_{f_i}^{c_{f_i}^{\star}}(t)=\vec{\psi}_t^{f_i}\cdot\frac{\bm{q_t^{c_{f_i}^{\star}}-q_t^{f_i}}}{||\bm{q_t^{c_{f_i}^{\star}}-q_t^{f_i}}||}.
+\end{align}
+% 
+Besides, to encourage communication efficiency, an additional throughput-aware reward component is introduced, which is given by:
+\begin{align}
+    \Gamma_{u_j}(t)=F_tP_t^{u_j}.
+\end{align}
+% 
+Then, the original sparse reward can be reformulated as Eq.~(\ref{eq:sprase_reward}), where $p_c$ denotes the penalty when a UAV runs out of energy, $p_o$ is the penalty when a UAV files outside the map boundary, and the indicator function $\mathds{1}_{(\cdot)}$ is defined to describe whether a constraint is violated, i.e., $\mathds{1}_{(\cdot)}=1$ if so, and $\mathds{1}_{(\cdot)}=0$ otherwise.
+% 
+In addition, the logarithmic function is adopted to stabilize the training process by smoothing the reward scale. Therefore, in scenarios where users are sparsely distributed or WCTs are deployed sparsely, reward shaping based on the redefined reward function Eq.~(\ref{eq:sprase_reward}) can be employed to enhance the training efficiency.
+}
+% 
+\resizebox{0.9\textwidth}{!}{%
+\begin{minipage}{\textwidth}
+\begin{equation}
+\textcolor{change}{
+r_t =
+\begin{cases}
+  \dfrac{1}{M}\sum_{i=1}^{M}\!\left(
+      \varpi_{f_i}^{\Bbbk}(t)
+      +\varpi_{f_i}^{c_{f_i}^{\star}}(t)\mathds{1}_{(B_t^{f_i}\ge B_{th})}
+  \right)
+  +\log_{2}\!\!\left(
+      1+\tfrac{F_t}{M}\sum_{i=1}^{M}\tfrac{\varphi_t^{f_i}}{E_t^{f_i}}
+  \right)
+  +\log_{2}\!\!\left(
+      1+\tfrac{1}{N}\sum_{j=1}^{N}\Gamma_{u_j}(t)
+  \right), & \text{Constraints Met,}\\[4pt]
+  -\!\big[p_c\mathds{1}_{(23a)}+p_o\mathds{1}_{(23f,23g)}\big], & \text{Otherwise.}
+\end{cases}
+}
+\label{eq:sprase_reward}
+\end{equation}
+\end{minipage}
+}
+\,\\}
+
+\emph{\textbf{Comment 7:} The scale of the simulation scenario is much smaller than I expected. I remain concerned about the applicability of the proposed method to future large-scale UAV swarms.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading.
+%
+In response, we have added supporting reference [R1] mentioned in Comment 1) to strengthen the justification of the adopted centralized critic architecture.\\
+% 
+\indent The detailed modifications are as follows (Sec.~IV.B):\\
+\textcolor{change}{As we consider a fully cooperative multi-agent system based on the Actor-Critic design, all agents share a centralized Critic network $V(s_t)$, which evaluates the value of the global state \cite{R1}.} 
+\,\\}
+
+\emph{\textbf{Comment 8:} The scale of the simulation scenario is much smaller than I expected. I remain concerned about the applicability of the proposed method to future large-scale UAV swarms.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading.
+%
+In response, we have adjusted the visualizations in Figures~5, 8, and 10 to enhance clarity and interpretability, with the following improvements:\\
+% 
+\indent (1) We now present the designed UAV trajectories over 1 hour (i.e., 60 timeslots) to avoid trajectory overlap and unclear visualization caused by the long task duration (i.e., 500 timeslots).
+\\
+\indent (2) Following the examples in \cite{R1} and \cite{R2}, we have added corresponding legends to indicate the flight trajectories of each UAV, as well as their start and final positions.
+\\
+\indent (3) Moreover, we have added a colorbar on the right side to enhance the visualization by showing the distribution of communication times among ground users.
+\\
+\indent The updated versions of Figs.~5, 8, and 10 (now renumbered as Figs.~5, 9, and 10 in the revised manuscript) are
+presented in Fig. \ref{fig:trajectory}.
+\,\\}
+
+
+% Reviewer 2
+
+\vspace{1em}
+\begin{center}
+\textbf{Response to Reviewer 2's Comments}
+\end{center}
+
+% \begin{flushleft}
+% \rule{\textwidth}{0.5pt}
+% \end{flushleft}
+
+\emph{\textbf{Comment 1:} The current challenges are defined in the 3rd and 4th paragraph of the introduction section seems generalised and missing connection. However, exact novelty of the work need to be clarified and clearly defined such as: what were the characteristics/properties that previous works considered, what they did not consider , what are their drawbacks, etc. Then in the next paragraph, the authors should address those limitations and linking DARS  and its solutions to the drawbacks which will make it more clearer.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer for this comment. 
+%
+In response, we have added two state-of-the-art DRL-based UAV trajectory planning algorithms, MADDPG \cite{maddpg} and QMIX \cite{qmix}, as additional baselines in our experiments to further validate the superiority of our proposed WUTF algorithm.
+% 
+In this part, we have updated the comparison results to include the newly added algorithms and provided a more comprehensive evaluation under different parameter settings.\\
+% 
+\indent The detailed modifications are as follows (Sec.~V.C):
+% 
+% (1)~New Baselines:
+\begin{itemize}
+    \item \textcolor{change}{MADDPG \cite{maddpg}}:
+        \textcolor{change}{It is a multi-agent extension of the DDPG algorithm, designed to address the challenges of continuous action spaces in multi-agent environments.
+        % 
+        MADDPG adopts a deterministic policy, where each actor directly outputs corresponding actions instead of sampling from a probability distribution.
+        }
+    \item \textcolor{change}{QMIX \cite{qmix}}:
+        \textcolor{change}{It is a value-based multi-agent reinforcement learning algorithm that extends the deep Q-learning to cooperative multi-agent settings.
+        % 
+        Since QMIX is only applicable to discrete action spaces, we discretize the action space in our experiments to make it compatible with our system.
+        }
+\end{itemize}
+
+\indent The updated versions of the comparison results are presented in Fig.~\ref{fig:comparisons}
+\,\\}
+
+\emph{\textbf{Comment 2:} The current challenges are defined in the 3rd and 4th paragraph of the introduction section seems generalised and missing connection. However, exact novelty of the work need to be clarified and clearly defined such as: what were the characteristics/properties that previous works considered, what they did not consider , what are their drawbacks, etc. Then in the next paragraph, the authors should address those limitations and linking DARS  and its solutions to the drawbacks which will make it more clearer.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading.
+%
+In response, we have refined both the charging and energy consumption models to address these concerns.
+% 
+In this part, for the charging model, inspired by \cite{charger1}, we have discussed the practical limitations of additive power from multiple WCTs and incorporated the effect of wave interference in overlapping charging zones to address potential interference when multiple WCTs charge a UAV simultaneously.
+%
+Moreover, for the energy consumption model, we have considered the impact of environmental factors, particularly wind speed, which significantly affects the propulsion energy of rotary-wing UAVs.
+% 
+Based on this, we have further refined Eq.~(1) and formulated an energy consumption model for rotary-wing UAVs in the presence of wind following the approach in \cite{windmodel}.\\
+\indent The detailed modifications are as follows (Sec.~VI.D):\\
+% 
+
+\,\\}
+
+\emph{\textbf{Comment 3:}  Although the introduction section and the work talks about WPT and trajectories, its indication in the contribution points is not visible. The authors should clarify if the work involves trajectory planning and WPT consideration, and if so it should be mentioned in the contributions also without making the contribution points too long and overwhelming.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading.
+%
+This concern is similar to Comment~2, which has been carefully discussed and addressed in the revised manuscript.
+% 
+In response, we have refined both the charging and energy consumption models to enhance their practical realism.
+%
+Specifically, for the charging model, we have discussed the limitations of additive power from multiple WCTs and incorporated the effect of wave interference in overlapping charging zones, as detailed in Sec.~VI.D.
+%
+Moreover, for the energy consumption model, we have considered the impact of environmental factors such as wind speed, following the approach in \cite{windmodel}, and refined Eq.~(1) accordingly to better capture the propulsion energy of rotary-wing UAVs in the presence of wind.\\
+% 
+\indent More details can be found in our response to Comment~2.
+\,\\}
+% 
+\begin{table*}[!t]
+    \centering
+    \caption{
+        \textcolor{change}{Comparison of our contributions with state-of-the-art related works}
+    }
+    \label{table:related_works}
+    \resizebox{\linewidth}{!}{
+        \begin{tabular}{c|c|c|c|c|c|c|c|c|c|c}
+            \hline
+             & \cite{hao2024priority}
+             & \cite{lee2024multiagent}
+             & \cite{song2024wireless}
+             & \cite{tang2024multi}
+             & \cite{liu2024heterogeneous}
+             & \cite{zhao2024safe}
+             & \cite{zhou2024decomposition}
+             & \cite{wang2025airground}
+             & \cite{hu2026latency}
+             & Ours \\
+            \hline
+            %
+            \rowcolor{gray!20}
+            Multi-UAV Trajectory Optimization
+            & $\surd$ & $\surd$ & & $\surd$ &
+            & & $\surd$ & & & $\surd$ \\
+            %
+            Wireless UAV Replenishment
+            & & & $\surd$ & &
+            & & & $\surd$ & & $\surd$ \\
+            %
+            \rowcolor{gray!20}
+            Artificial Intelligence-Driven Approach
+            & $\surd$ & $\surd$ & $\surd$ & $\surd$ &
+            & $\surd$ & $\surd$ & $\surd$ & & $\surd$ \\
+            %
+            Multi-layer Control-Oriented Resource Allocation
+            & & & & $\surd$ &
+            & & & & & $\surd$ \\
+            %
+            \rowcolor{gray!20}
+            Latency-Oriented Optimization
+            & $\surd$ & & & $\surd$ &
+            & & & & $\surd$ & $\surd$ \\
+            %
+            Energy-Safe Learning-Based Control
+            & & & & &
+            & $\surd$ & & & & $\surd$ \\
+            \hline
+        \end{tabular}
+    }
+\end{table*}
+% 2.4
+\emph{\textbf{Comment 4:}  A comparative study table based on recent works and their consideration of metrics/factors, objectives, drawbacks under the literature survey section would help in enhancing the clarity and the contributions.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading.
+%
+In response, we have added a comprehensive comparison Table~\ref{table:related_works} that summarizes the key considerations and contributions of our work in contrast to the state-of-the-art studies\\
+% 
+\indent The detailed modifications are as follows (Sec.~II):\\
+% 
+\textcolor{change}{
+To clearly highlight these differences, Table \ref{table:related_works} provides a detailed comparison between our contributions and the state-of-the-art related works.
+% 
+In summary, this paper develops a task-demand-aware, three-layer DRL framework that jointly coordinates multi-UAV movement, task offloading, user association, and resource allocation to maximize SLRR with wireless UAV replenishment and phase-wise energy constraints.
+}\,\\}
+
+
+
+
+\emph{\textbf{Comment 5:}  The system model defines the channel model based on the LoS links. The authors need to clarify that are all the ground to air and air to ground assumed to be always LoS or why there is no NLoS links. }
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading for pointing out this ambiguity.
+%
+In response, We have revised the description to make this explicit. The user--UAV communication model incorporates both LoS and
+NLoS propagation, rather than assuming that all links are
+always LoS.
+Specifically, the NLoS probability is
+$P^{\mathrm{NLoS}}_{i,k}(t)=1-P^{\mathrm{LoS}}_{i,k}(t)$,
+and both probabilities and their respective attenuation
+factors are included in the effective channel gain.\\
+\indent The detailed modifications are as follows (Sec.~III.A):\,\\}
+\textcolor{change}{
+\indent We adopt a probabilistic LoS/NLoS propagation model for
+user--UAV communication~\cite{alhourani2014optimal,azari2018uav_los},
+rather than assuming that all links are always LoS.
+Both propagation conditions are incorporated through their
+elevation-dependent probabilities and additional attenuation
+factors.
+}
+\\
+\indent The three-dimensional distance between $u_k$ and $m_i$ is
+\begin{align}\label{eq:dist_uav_gu}
+    d_{i,k}(t)
+    =
+    \sqrt{
+        \left\|\bm{q}_k(t)-\bm{p}_i(t)\right\|_2^{2}+H^{2}
+    },
+\end{align}
+and the corresponding elevation angle is
+$\vartheta_{i,k}(t)
+=\frac{180}{\pi}\arcsin\!\left(H/d_{i,k}(t)\right)$
+in degrees. The probability of establishing an LoS link is given by
+\begin{align}\label{eq:losprob}
+    P_{i,k}^{\mathrm{LoS}}(t)
+    =
+    \frac{1}{
+        1+a_e\exp\!\left(
+            -b_e(\vartheta_{i,k}(t)-a_e)
+        \right)
+    }.
+\end{align}
+\indent The expected channel gain is expressed as
+\begin{align}\label{eq:channel}
+    g_{i,k}(t)
+    =
+    K_0^{-1}d_{i,k}^{-\alpha_{\mathrm{pl}}}(t)
+    \bigl(
+        P_{i,k}^{\mathrm{LoS}}(t)\mu_{\mathrm{LoS}}
+        +
+        P_{i,k}^{\mathrm{NLoS}}(t)\mu_{\mathrm{NLoS}}
+    \bigr)^{-1},
+\end{align}
+where $K_0=(4\pi f_c/c)^{2}$ is the reference path loss at
+unit distance, with $f_c$ the carrier frequency and $c$ the
+speed of light; $\alpha_{\mathrm{pl}}$ is the path loss
+exponent; $a_e$ and $b_e$ are environment-dependent constants
+determined by the building density and height distribution;
+$P_{i,k}^{\mathrm{NLoS}}(t)=1-P_{i,k}^{\mathrm{LoS}}(t)$;
+and $\mu_{\mathrm{NLoS}}>\mu_{\mathrm{LoS}}\ge 1$ are the
+additional attenuation factors of the LoS and NLoS links,
+respectively.\\
+% 2.6
+\emph{\textbf{Comment 6:}  The subproblems in the proposed solution are mentioned as P2 and P3 before formally defining it or providing details about where it is discussed. Also naming it P2, P3 creates confusion as the main problem is P1 whereas P2 and P3 are the solution defined subproblems and not the main subproblems. The authors are advised to consider changing the convention to S1, S2 and define it properly or provide the context where the first usage appears.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading.
+%
+In response, we have renamed \textbf{P2} and \textbf{P3} as \textbf{S1}
+and \textbf{S2}, respectively, and updated their occurrences
+throughout the manuscript.
+We have also introduced their roles before their formal
+formulations to distinguish these auxiliary resource-allocation
+subproblems from the original joint optimization problem
+\textbf{P1}.\\
+\indent The detailed modifications are as follows (Sec.~IV.A):
+\,\\}
+\textcolor{change}{
+\indent Given the UAV positions and offloading ratios determined by
+the outer layer and the user association obtained by the
+middle layer, we introduce two auxiliary resource-allocation
+subproblems: computation allocation, denoted by \textbf{S1},
+and bandwidth allocation, denoted by \textbf{S2}.
+They minimize the computation and transmission delay components
+of the edge-offloading branch, respectively, and are formulated
+in the following two subsections.
+}
+
+\emph{\textbf{Comment 7:}  The results in 6b, 6c and 7b, 7c depict the avg delay and the delay reduction ratio which might be interrelated and redundant. The authors are advised to depict some more 2-3 metrics such as energy consumption, avg. time taken for per slot decision or total time taken or some tradeoffs in comparison to other works. Further the abstract should highlight the technical improvements in \% also which is currently missing.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading.
+%
+In response, we have conducted the training experiments under different numbers of exploration threads (4 and 8) to evaluate the effect of parallelization on training efficiency and convergence speed.
+% 
+The updated results, presented in Fig.~\ref{fig:train}, show that increasing the number of parallel exploration threads significantly accelerates convergence while maintaining stable learning performance.
+% 
+For instance, taking the episode reward of $500$ as a reference, convergence is achieved within approximately $600$ episodes when using $8$ exploration threads, whereas about $1,300$ episodes are required under $4$ exploration threads.
+% 
+In addition, we have analyzed the computational cost of the centralized training process based on \cite{train1,train2}.\\
+% 
+\indent The detailed modifications are as follows (Sec.~V.B and Sec.~IV.B):\\
+% 
+(Sec.~V.B)\\
+\indent We first show the change of accumulated reward (see Fig.~\ref{fig:train-1}), total task time (see Fig.~\ref{fig:train-2}), and average communication frequency (see Fig.~\ref{fig:train-3}) over time during training \textcolor{change}{under different exploration threads}.
+% 
+In this simulation, we set the number of UAVs $N=2$, the maximum communication range $R_{\text{max}}=120~\text{m}$, and the minimum communication range $R_{\text{th}}=60~\text{m}$.
+% 
+\textcolor{change}{Each experiment is repeated with 3 random seeds, and the curves represent the mean values, while the shaded areas denote the standard deviations.}
+%%%%
+\\
+\indent As shown in Fig.~\ref{fig:train-1}, we observe that the accumulated reward increases very quickly at the beginning.
+% 
+This is because each UAV continually explores the area at the beginning and gradually improves its actor network by the sequential update scheme, which enhances the overall system collaboration and performance.
+% 
+\textcolor{change}{
+Moreover, it can be observed that using more exploration threads accelerates the convergence speed.
+% 
+Taking the episode reward reaching $500$ as a reference, convergence is achieved within about $600$ episodes under $8$ exploration threads, while it requires approximately $1300$ episodes under $4$ exploration threads.
+}
+%%%%
+\\
+\indent In Fig.~\ref{fig:train-2}, we can see that the total task time often fail to reach 500 timeslots (the specified task duration) at the beginning.
+% 
+This is due to the incomplete optimization of UAV's policies, which results in UAVs running out of energy and prematurely terminating the task, i.e., total task time $T<500$.
+% 
+However, as training progresses, the UAVs quickly learn how to effectively utilize WCTs to maintain their energy levels.
+% 
+\textcolor{change}{
+With 4 exploration threads, for example, after $300$ episodes, the UAVs have mastered energy scheduling and the total task time stabilizes around $500$ timeslots, which significantly improves task completion rates and system stability.
+% 
+In emergency scenarios, even before the reward fully converges, the UAVs are already able to operate until the specified task duration. 
+% 
+Accordingly, the learned policies may be temporarily deployed to provide preliminary task support.}\\
+%%%%
+(Sec.~IV.B)\\
+\textcolor{change}{\textbf{Theorem 1}: The computational complexity of our model during the training phase is
+\begin{align}
+    O(M|\theta_A| + |\phi_C| + N^{\text{eps}}T|\theta_A| + N^{\text{eps}}T\xi + K(M|\theta_A| + |\phi_C|)),
+    \notag
+\end{align}
+where $M$ is the number of UAVs, $K$ is the update frequency, and the other notations are defined in Section~IV.B.
+%
+\\\\ \emph{Proof: }
+    Specifically, we can divide the training phase into four parts \cite{train2}.
+    % 
+    First, the complexity of \textit{Network Initialization} is \(O(M|\theta_A| + |\phi_C|)\), where \(|\theta_A|\) and \(|\phi_C|\) represent the number of parameters in the actor and critic networks, respectively.
+    % 
+    Second, the complexity of \textit{Action Sampling} is \(O(N^{\text{eps}}T|\theta_A|)\), where \(N^{\text{eps}}\) is the total number of training episodes.
+    % 
+    The third part is \textit{Replay Buffer Collection}, and its complexity is \(O(N^{\text{eps}}T\xi)\), where \(\xi\) represents the complexity of interacting with the environment.
+    % 
+    Finally, the network parameters are updated \(K\) times.  
+    % 
+    Thus, the complexity of \textit{Parameters Update} is \(O(K(M|\theta_A| + |\phi_C|))\).
+}
+\,\\}
+
+\emph{\textbf{Comment 8:}  The result figure labels, ticks and legend font sizes need to be increased for better readability.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading.
+%
+In response, we have conducted additional experiments to analyze the system robustness under intermittent WCT failures, as shown in Fig.~\ref{fig:fail-wct}.
+% 
+The experimental results show that as the WCT outage duration increases, the low communication ratio rises, which means that the system performance gradually declines.
+% 
+This is because UAVs tend to terminate their missions early due to energy depletion.
+% 
+To address this issue, we have proposed an emergency strategy in which a UAV pauses its task and flies to the nearest WCT for rapid charging when its remaining energy drops below 10\%.
+% 
+The results demonstrate that this strategy effectively mitigates performance degradation and prevents system collapse.\\
+% 
+\indent The detailed modifications are as follows (Sec.~VI.E):\\
+\textcolor{change}{
+\indent
+In addition, we consider a scenario with intermittent WCT availability, where 2 WCTs are randomly deactivated for a specified duration to emulate potential charging failures in real-world.
+% 
+To avoid UAVs from running out of energy and terminating the task prematurely, we propose an emergency strategy in which a UAV pauses its task and flies to the nearest WCT for rapid charging when its remaining energy drops below 10\%.
+% 
+Fig.~\ref{fig:fail-wct} shows that the low-communication user ratio under different WCT outage durations.
+% 
+It can be seen that without the emergency strategy, the low communication users ratio increases rapidly as the WCT outage duration becomes longer, since UAVs are more likely to run out of energy and end the task early. 
+% 
+By contrast, applying the emergency strategy effectively alleviates this issue. 
+% 
+Similarly, this emergency strategy can also be applied to cases of WCTs failure (e.g., 500 timeslots) or sparse WCTs deployment.
+}
+\,\\}
+
+% Reviewer 3
+
+\vspace{1em}
+\begin{center}
+\textbf{Response to Reviewer 3's Comments}
+\end{center}
+
+
+% \textbf{Recommendation:} Author Should Prepare A Major Revision For A Second Review.
+
+% \begin{flushleft}
+% \rule{\textwidth}{0.5pt}
+% \end{flushleft}
+
+% 3.1
+\emph{\textbf{Comment 1:}  User association does not match the stated optimization problem
+- User association \(a_{i,k}(t)\) is included as an optimization variable in P1.
+- In the actual DARS algorithm, association is performed using a distance-based greedy rule.
+- Therefore, association is not actually learned or jointly optimized by the proposed RL policy.
+- Please make the formulation and implementation consistent.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer for this comment. 
+% 
+In response, we have revised the description of the contribution of ``communication value'' in Sec.I to clarify its role and distinguish it from conventional reward shaping.\\
+\indent The detailed modifications are as follows (Sec.~I):\\
+% 
+In the proposed WUTF algorithm, we present a novel metric called \textit{communication value}, which quantifies the contribution of UAV-BSs to regional communication fairness. 
+% 
+\textcolor{change}{
+Unlike conventional reward shaping that only provides auxiliary signals to accelerate convergence, communication value is a problem-driven metric and a key element of the optimization objective.  
+% 
+This metric is further integrated into a carefully designed reward function, which balances long-term communication fairness, total system throughput, and communication efficiency.
+}
+\,\\}
+
+%3.2
+\emph{\textbf{Comment 2:} TDA representation and user-specific actions need clarification  
+- The per-user features are processed by attention and then mean-pooled into a single global representation.  
+- The Actor then produces one offloading action for each user.  
+- The paper does not clearly show how the individual user information is preserved when producing these user-specific actions.  
+- Please perform a simple user-order permutation test and show that the corresponding offloading decisions remain associated with the correct users.  
+- A per-user action head or another permutation-consistent design may be more appropriate.  }
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer for this comment. 
+% 
+In response, We have revised the Actor description
+to explicitly retain each user's attention representation
+before mean pooling. The pooled representation provides
+global context for UAV movement, while a parameter-shared
+offloading head takes each user's representation together
+with this context to generate the corresponding offloading
+action. Thus, user-specific information is preserved
+throughout action generation.\\
+% 
+\indent The detailed modifications are as follows (Sec.~IV.B, Task-Demand Attention Representation):\\
+\textcolor{change}{
+\indent After the residual connection and row-wise layer normalization,
+the representation of user $i$ is
+\begin{align}\label{eq:user_representation}
+    \bm{e}_i(t)
+    =
+    \mathrm{LN}\!\left(
+        \bm{Z}_i^{(1)}(t)+\bm{Z}_i^{(0)}(t)
+    \right).
+\end{align}
+\indent Mean pooling yields the global demand representation
+$\bar{\bm{e}}(t)=M^{-1}\sum_{i=1}^{M}\bm{e}_i(t)$.
+Together with the UAV-side features, it forms
+\begin{align}\label{eq:concat}
+    \bm{h}(t)
+    =
+    [\bm{z}_{\mathrm{UAV}}(t),\bar{\bm{e}}(t)]
+    \in\mathbb{R}^{6K+1+d_e}.
+\end{align}
+\indent The Actor retains both the user representations and the
+global context. A movement head processes $\bm{h}(t)$,
+whereas a shared offloading head processes
+$[\bm{e}_i(t),\bm{h}(t)]$ for each user:
+\begin{align}\label{eq:userwise_actor}
+    \begin{aligned}
+        (\bm{\mu}_{\mathrm{mov}},
+         \log\bm{\sigma}_{\mathrm{mov}})
+        &=g_{\mathrm{mov}}(\bm{h}(t)),\\
+        (\mu_{x,i},\log\sigma_{x,i})
+        &=g_{\mathrm{off}}([\bm{e}_i(t),\bm{h}(t)]).
+    \end{aligned}
+\end{align}
+\indent The parameters of $g_{\mathrm{off}}$ are shared across users.
+The resulting Gaussian samples are transformed into action
+proposals using the previously defined $\tanh$ transformation
+and physical mappings.
+Thus, each offloading proposal explicitly depends on the
+corresponding user's features and the global demand context.
+\\
+\indent Let $\bm{P}\in\mathbb{R}^{M\times M}$ be a
+user-permutation matrix, and let $\bm{s}^{\bm{P}}$ denote
+the state obtained by replacing $\bm{Z}_{\mathrm{UE}}$
+with $\bm{P}\bm{Z}_{\mathrm{UE}}$, while leaving
+$\bm{z}_{\mathrm{UAV}}$ unchanged.
+\begin{align}\label{eq:user_permutation}
+    \begin{aligned}
+        \bm{\mu}_x(\bm{s}^{\bm{P}})
+        &=\bm{P}\bm{\mu}_x(\bm{s}),\\
+        \bm{\sigma}_x(\bm{s}^{\bm{P}})
+        &=\bm{P}\bm{\sigma}_x(\bm{s}).
+    \end{aligned}
+\end{align}
+\indent Therefore, the movement distribution is invariant to user
+ordering, and the offloading distribution is
+permutation-equivariant. In particular, deterministic
+offloading proposals follow the same permutation as their
+corresponding users.
+}
+\,\\}
+
+% 3.3
+\emph{\textbf{Comment 3:} Energy-causality formulation needs to be corrected
+- The slot contains a flight phase followed by a hovering/service phase, and charging occurs during hovering.
+- However, the current feasibility condition uses total slot energy consumption together with energy harvested in that same slot.
+- This can allow energy harvested later in the slot to compensate for energy already spent during flight.
+- Please enforce the energy constraint phase by phase so that the flight is feasible using the battery available before the flight.
+- The RL environment should then be retrained using the corrected constraint.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent  We sincerely thank the reviewer for this comment. 
+%
+In response, we have revised the energy constraints to distinguish these two stages: flight must be supported by the battery energy available at the beginning of the slot, while energy harvested during hovering is included only in the service-stage energy budget. We have also updated the battery evolution accordingly. The detailed modifications are as follows(Sec. III-A (Battery Dynamics)):
+\,\\
+\textcolor{change}{
+\indent To ensure that the UAV can complete the flight using only the energy
+available before the flight, the flight-phase feasibility constraint is
+\begin{align}\label{eq:flight_energy_feasibility}
+    E_k^{\mathrm{fly}}(t)\le B_k(t),
+    \qquad \forall k,t,
+\end{align}
+where $B_k(t)$ denotes the remaining battery energy of UAV $k$ at the
+beginning of time slot $t$, and $E_k^{\mathrm{fly}}(t)$ is the flight
+energy consumption.
+\\
+\indent After a feasible flight, the residual battery energy is
+$B_k^{\mathrm{fly}}(t)=B_k(t)-E_k^{\mathrm{fly}}(t)$.
+The energy consumed during the hovering phase is
+$E_k^{\mathrm{serv}}(t)=E_k^{\mathrm{hov}}(t)+E_k^{\mathrm{comp}}(t)$.
+Since wireless charging takes place during the hovering phase, the
+harvested energy is
+$E_k^{\mathrm{in}}(t)=P_{k,\mathrm{in}}^{\mathrm{ch}}(t)T_{\mathrm{com}}$.
+The service-phase feasibility constraint is given by
+\begin{align}\label{eq:service_energy_feasibility}
+    E_k^{\mathrm{serv}}(t)
+    \le B_k^{\mathrm{fly}}(t)+E_k^{\mathrm{in}}(t),
+    \qquad \forall k,t.
+\end{align}
+Thus, energy harvested during hovering contributes to the service-phase
+energy budget but cannot be used to satisfy the flight-phase constraint.
+\\
+\indent If both phases are feasible, the battery energy at the beginning
+of the next time slot is updated as
+\begin{align}\label{eq:energy}
+    B_k(t+1)
+    =
+    \min\!\left\{
+        B_{\max},
+        B_k^{\mathrm{fly}}(t)
+        -E_k^{\mathrm{serv}}(t)
+        +E_k^{\mathrm{in}}(t)
+    \right\}.
+\end{align}
+The initial battery energy is $B_k(1)=B_{\max}$. If either
+phase-feasibility constraint is violated by any UAV, the episode
+terminates immediately.
+%
+The normalized residual battery level is
+$\beta_k(t)\triangleq B_k(t)/B_{\max}\in[0,1]$.
+}
+}
+
+(Sec.~III.B)
+\begin{align*}\tag*{{(20h)}}\label{prob:P1h}
+    \sum_{i\in\mathcal{S}_k(t)}b_{i,k}(t)\le W,\quad
+    b_{i,k}(t)\ge 0,
+    \qquad \forall k,t.
+\end{align*}
+\textcolor{change}{
+\begin{align*}\tag*{{(20i)}}\label{prob:P1i}
+        E_k^{\mathrm{fly}}(t)\le B_k(t),
+        \qquad \forall k,t.
+\end{align*}
+\begin{align*}\tag*{{(20j)}}\label{prob:P1j}
+        E_k^{\mathrm{serv}}(t)
+        \le B_k(t)-E_k^{\mathrm{fly}}(t)+E_k^{\mathrm{in}}(t),
+        \qquad \forall k,t.
+\end{align*}
+}
+
+Constraint~\eqref{prob:P1h} caps the total uplink
+bandwidth allocated by each UAV at $W$.
+\textcolor{change}{
+Constraint~\eqref{prob:P1i} requires the flight energy
+consumption to be no greater than the battery energy available
+at the beginning of the slot.
+Constraint~\eqref{prob:P1j} limits the service energy consumption
+to the post-flight battery energy plus the energy harvested
+during hovering.
+Both constraints are enforced on the executed actions through
+the energy safety layer in Sec.~\ref{sec:energy_safety}.
+The low-battery penalty encourages preventive recharging,
+while the safety layer determines whether a proposed action
+can be executed.
+}
+
+% 3.4 
+\emph{\textbf{Comment 4:} Episode termination is not the same as enforcing a hard energy constraint
+- The current implementation terminates an episode when the energy condition is violated.
+- This encourages the policy to avoid violation but does not itself guarantee constrained optimality.
+- Please clarify whether energy feasibility is a hard constraint or only a training objective.
+- A constrained-MDP, action projection, or equivalent approach would make the formulation stronger.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent We sincerely thank the reviewer's careful reading. 
+% 
+In response, we introduce an energy safety layer
+that checks and corrects the proposed decisions before execution.
+%
+Energy feasibility is therefore imposed as a hard requirement
+on executed actions under the adopted phase-based energy model,
+while the low-battery penalty encourages preventive recharging.\\
+% 
+\indent The detailed modifications are as follows (Sec.~V.C):
+
+(Sec.~IV)
+\textcolor{change}{
+Based on $h(t)$, the outer-layer SAC actor generates a proposed
+continuous action, including UAV movement commands and
+offloading ratios $\hat{x}_i(t)$.
+The movement safety filter first determines candidate UAV
+positions that satisfy the flight-energy constraint and
+provide sufficient energy for baseline hovering.
+These positions are used to perform the distance-priority
+user association described below.
+}
+\,\\}
+
+\emph{\textbf{Comment 5:} Long-term energy sustainability is not sufficiently demonstrated
+- The main simulation uses two UAVs, a 40 kJ battery, and a 50-slot horizon.
+- In the ablation study, all variants complete the full horizon without battery depletion, so the energy-survival metric is effectively saturated.
+- Please test lower initial battery levels, longer horizons, fewer WCTs, and lower charging power.
+- Please report survival probability and minimum battery level over multiple runs.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent  We sincerely thank the reviewer for this comment. 
+%
+In response, we have added a comparison of the worst-case user throughput between WUTF and LTCC-UDUA to further validate the fairness performance of our approach, as shown in Fig.~\ref{fig:worst_user}.
+\\
+% 
+\indent The detailed modifications are as follows (Sec. V.C):\\
+% 
+\textcolor{change}{
+Moreover, Fig.~\ref{fig:worst_user} presents the worst-case user throughput under different numbers of UAVs. 
+% 
+It can be observed that in LTCC-UDUA the worst-case user throughput is nearly zero.
+% 
+This is also because LTCC-UDUA tends to keep UAVs in high-density user regions to maximize overall throughput.
+% 
+In contrast, WUTF focuses on fairness, ensuring that even the worst-case users have the opportunity to communicate with UAVs.}
+% 
+\,\\}
+
+% 3.6
+\emph{\textbf{Comment 6:} The hotspot model is highly structured
+- Hotspots are rotated according to a predefined pattern.
+- The trajectory and attention demonstrations are based on a representative episode using seed 43.
+- Please evaluate the learned policy on unseen hotspot patterns.
+- This is necessary to show that DARS learns general demand adaptation rather than the specific rotation pattern used during training.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent  We sincerely thank the reviewer for this comment. 
+%
+In response, we have added the index terms after the abstract.\\
+% 
+\indent The detailed modifications are as follows:\\
+\textcolor{change}{
+\indent 
+\textit{Index Terms} - UAV control, communication coverage, deep reinforcement learning, wireless charging tower, fair communication.
+}
+\,\\}
+
+\emph{\textbf{Comment 7:} The multi-UAV scalability evaluation is limited
+- The main experiments use only \(K=2\) UAVs.
+- The scalability study mainly changes the number of users.
+- Please evaluate different numbers of UAVs, since the action dimension increases with \(K\).
+- This would provide stronger evidence that the method actually scales to multi-UAV deployments.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent  We sincerely thank the reviewer for this comment.  
+% 
+In response, we have corrected writing errors in the paper such as the misspelling of “Specifilly,” and ensured overall consistency and accuracy in language and formatting.
+%
+\,\\}
+
+
+\emph{\textbf{Comment 8:} Closed-form allocation is not the same as solving the original latency objective
+- The final completion latency is based on
+\[
+T_i(t)=\max\{T_i^{loc}(t),T_i^{edge}(t)\}.
+\]
+- The closed-form resource allocation solves separate edge-side subproblems rather than directly minimizing this original max-latency objective.
+- Please quantify the gap between the proposed decomposition and direct optimization of the original latency objective.
+- The claim of optimality should be limited to the specific subproblems P2 and P3.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent  We sincerely thank the reviewer for this comment.  
+% 
+In response, we have corrected writing errors in the paper such as the misspelling of “Specifilly,” and ensured overall consistency and accuracy in language and formatting.
+%
+\,\\}
+
+
+
+\emph{\textbf{Comment 9:} A stronger optimization benchmark is needed
+- The paper formulates the overall problem as a MINLP but compares mainly against DRL algorithms.
+- Please provide an optimization or oracle benchmark for small problem instances.
+- This would show how close DARS is to the best achievable solution.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent  We sincerely thank the reviewer for this comment.  
+% 
+In response, we have corrected writing errors in the paper such as the misspelling of “Specifilly,” and ensured overall consistency and accuracy in language and formatting.
+%
+\,\\}
+
+
+\emph{\textbf{Comment 10:} Statistical evaluation should be strengthened
+- The ablation results are averaged over three independent seeds.
+- The qualitative trajectory and attention analysis is based on a single seed-43 episode.
+- Please provide more independent runs for the main results and report confidence intervals consistently.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent  We sincerely thank the reviewer for this comment.  
+% 
+In response, we have corrected writing errors in the paper such as the misspelling of “Specifilly,” and ensured overall consistency and accuracy in language and formatting.
+%
+\,\\}
+
+\emph{\textbf{Comment 11:} Baseline fairness should be made clearer
+- The paper states that the baselines use the same environment, state/action spaces, reward, and training budget.
+- Please report the network size/parameter count and training cost of DARS and the baselines.
+- Please also clarify whether baseline hyperparameters were independently tuned.}
+
+\cb{\textbf{RESPONSE:}\\
+\indent  We sincerely thank the reviewer for this comment.  
+% 
+In response, we have corrected writing errors in the paper such as the misspelling of “Specifilly,” and ensured overall consistency and accuracy in language and formatting.
+%
+\,\\}
+
+
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{reference}
+
+\end{document}
