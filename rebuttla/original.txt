@@ -1,0 +1,91 @@
+Reviewer: 1  
+  
+Comments to the Author  
+The manuscript investigates a wireless-powered multi-UAV MEC scenario, in which UAV-MEC servers provide edge computing services to multiple users while replenishing their energy through WCTs. The authors jointly consider seven sets of decision variables, including UAV positions, flight speeds, flight headings, effective offloading ratios, user association indicators, computational resource allocation, and bandwidth allocation, and formulate an optimization problem to maximize service latency reduction subject to long-term energy feasibility. To address this problem, the authors develop a deep reinforcement learning-based Demand-Attentive Reinforcement Scheduling (DARS) framework, which decomposes the complex problem through a three-layer architecture consisting of the outer, middle, and inner layers. Simulation results also show that DARS outperforms representative deep reinforcement learning benchmarks in cumulative reward, service latency reduction ratio, and average task completion latency across different user densities and hotspot intensities. Overall, the manuscript's research idea and claimed innovations are relatively clear. However, there are still several issues that need to be further addressed before the manuscript can be considered for publication.  
+1. The authors need to further clarify how DARS perceives dynamic task hotspots.  
+2. The manuscript adopts a multi-stage hot-cold cluster rotation mechanism to simulate the variation of hotspot regions. How is the randomness of this mechanism considered?  
+3. The DARS framework consists of an online decision branch and a learning update branch. Have the authors considered the potentially substantial signaling overhead associated with this framework?  
+4. Is the DARS framework intended to run onboard the UAVs? If so, can its computational complexity support onboard execution?  
+5. In the middle layer, user association is performed greedily according to distance priority, starting from the nearest feasible active-user–UAV pair. Is there room for further optimization of this strategy?  
+6. The simulation scenario considers two UAV-MEC servers but deploys four WCTs. This is clearly a scenario with a relatively abundant energy supply. However, we also have to consider scenarios where the number of WCTs is significantly smaller than the number of UAV-MEC servers, which may have a critical impact on the scalability of the proposed method. How do the authors consider this issue?  
+7. The scale of the simulation scenario is much smaller than I expected. I remain concerned about the applicability of the proposed method to future large-scale UAV swarms.  
+8. The Abstract and Conclusion are essentially similar in content. The authors need to restructure the Conclusion section.  
+  
+Reviewer: 2  
+  
+Comments to the Author  
+The authors propose a Deep reinforcement learning based framework for efficient offloading planning involving a wireless power transfer scenario.  However the work still needs to address the following queries:  
+  The current challenges are defined in the 3rd and 4th paragraph of the introduction section seems generalised and missing connection. However, exact novelty of the work need to be clarified and clearly defined such as: what were the characteristics/properties that previous works considered, what they did not consider , what are their drawbacks, etc. Then in the next paragraph, the authors should address those limitations and linking DARS  and its solutions to the drawbacks which will make it more clearer.  
+1. The introduction section mentions 4 contributions where the first 3 points focus only on DARS. I would request the authors to make the first point as framing of the problem with the novel contributions(what parameters are considered for novelty), after which 2nd and 3rd point can mention about the proposed work DARS and its contributions.  
+2. Although the introduction section and the work talks about WPT and trajectories, its indication in the contribution points is not visible. The authors should clarify if the work involves trajectory planning and WPT consideration, and if so it should be mentioned in the contributions also without making the contribution points too long and overwhelming.  
+3. A comparative study table based on recent works and their consideration of metrics/factors, objectives, drawbacks under the literature survey section would help in enhancing the clarity and the contributions.  
+4. The system model defines the channel model based on the LoS links. The authors need to clarify that are all the ground to air and air to ground assumed to be always LoS or why there is no NLoS links.  
+5. The subproblems in the proposed solution are mentioned as P2 and P3 before formally defining it or providing details about where it is discussed. Also naming it P2, P3 creates confusion as the main problem is P1 whereas P2 and P3 are the solution defined subproblems and not the main subproblems. The authors are advised to consider changing the convention to S1, S2 and define it properly or provide the context where the first usage appears.  
+6. The results in 6b, 6c and 7b, 7c depict the avg delay and the delay reduction ratio which might be interrelated and redundant. The authors are advised to depict some more 2-3 metrics such as energy consumption, avg. time taken for per slot decision or total time taken or some tradeoffs in comparison to other works. Further the abstract should highlight the technical improvements in % also which is currently missing.  
+7. The result figure labels, ticks and legend font sizes need to be increased for better readability.  
+  
+  
+Reviewer: 3  
+  
+Comments to the Author  
+The paper addresses a relevant problem and contains several interesting ideas. However, the current version has some important technical issues that need to be resolved.  
+8. User association does not match the stated optimization problem  
+- User association \(a_{i,k}(t)\) is included as an optimization variable in P1.  
+- In the actual DARS algorithm, association is performed using a distance-based greedy rule.  
+- Therefore, association is not actually learned or jointly optimized by the proposed RL policy.  
+- Please make the formulation and implementation consistent.  
+- Please also evaluate whether the greedy rule can select a worse UAV in terms of latency, computation resources, bandwidth, or battery condition.  
+2. TDA representation and user-specific actions need clarification  
+- The per-user features are processed by attention and then mean-pooled into a single global representation.  
+- The Actor then produces one offloading action for each user.  
+- The paper does not clearly show how the individual user information is preserved when producing these user-specific actions.  
+- Please perform a simple user-order permutation test and show that the corresponding offloading decisions remain associated with the correct users.  
+- A per-user action head or another permutation-consistent design may be more appropriate.  
+3. Energy-causality formulation needs to be corrected  
+- The slot contains a flight phase followed by a hovering/service phase, and charging occurs during hovering.  
+- However, the current feasibility condition uses total slot energy consumption together with energy harvested in that same slot.  
+- This can allow energy harvested later in the slot to compensate for energy already spent during flight.  
+- Please enforce the energy constraint phase by phase so that the flight is feasible using the battery available before the flight.  
+- The RL environment should then be retrained using the corrected constraint.  
+4. Episode termination is not the same as enforcing a hard energy constraint  
+- The current implementation terminates an episode when the energy condition is violated.  
+- This encourages the policy to avoid violation but does not itself guarantee constrained optimality.  
+- Please clarify whether energy feasibility is a hard constraint or only a training objective.  
+- A constrained-MDP, action projection, or equivalent approach would make the formulation stronger.  
+5. Long-term energy sustainability is not sufficiently demonstrated  
+- The main simulation uses two UAVs, a 40 kJ battery, and a 50-slot horizon.  
+- In the ablation study, all variants complete the full horizon without battery depletion, so the energy-survival metric is effectively saturated.  
+- Please test lower initial battery levels, longer horizons, fewer WCTs, and lower charging power.  
+- Please report survival probability and minimum battery level over multiple runs.  
+6. The hotspot model is highly structured  
+- Hotspots are rotated according to a predefined pattern.  
+- The trajectory and attention demonstrations are based on a representative episode using seed 43.  
+- Please evaluate the learned policy on unseen hotspot patterns.  
+- This is necessary to show that DARS learns general demand adaptation rather than the specific rotation pattern used during training.  
+7. The multi-UAV scalability evaluation is limited  
+- The main experiments use only \(K=2\) UAVs.  
+- The scalability study mainly changes the number of users.  
+- Please evaluate different numbers of UAVs, since the action dimension increases with \(K\).  
+- This would provide stronger evidence that the method actually scales to multi-UAV deployments.  
+8. Closed-form allocation is not the same as solving the original latency objective  
+- The final completion latency is based on  
+\[  
+T_i(t)=\max\{T_i^{loc}(t),T_i^{edge}(t)\}.  
+\]  
+- The closed-form resource allocation solves separate edge-side subproblems rather than directly minimizing this original max-latency objective.  
+- Please quantify the gap between the proposed decomposition and direct optimization of the original latency objective.  
+- The claim of optimality should be limited to the specific subproblems P2 and P3.  
+9. A stronger optimization benchmark is needed  
+- The paper formulates the overall problem as a MINLP but compares mainly against DRL algorithms.  
+- Please provide an optimization or oracle benchmark for small problem instances.  
+- This would show how close DARS is to the best achievable solution.  
+10. Statistical evaluation should be strengthened  
+- The ablation results are averaged over three independent seeds.  
+- The qualitative trajectory and attention analysis is based on a single seed-43 episode.  
+- Please provide more independent runs for the main results and report confidence intervals consistently.  
+11. Baseline fairness should be made clearer  
+- The paper states that the baselines use the same environment, state/action spaces, reward, and training budget.  
+- Please report the network size/parameter count and training cost of DARS and the baselines.  
+- Please also clarify whether baseline hyperparameters were independently tuned.  
+  
+The problem is important and the proposed combination of methods is interesting. However, the current version has important inconsistencies in the association mechanism, TDA-to-action mapping, and energy-causality model. These issues affect the central methodology and cannot be addressed by minor textual changes. A substantially revised version should correct these issues and repeat the main experiments.
