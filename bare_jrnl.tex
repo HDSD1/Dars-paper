@@ -1828,23 +1828,154 @@ discounted cumulative return:
 % user ordering and adaptively adjusts attention weights according 
 % to the spatio-temporal variations in task demand.
 
+% \subsubsection{Task-Demand Attention Representation}
+% \label{subsec:attention}
+
+% \textcolor{change}{
+% DARS observes each user's location, task size, 
+% and activity indicator, without requiring explicit user cluster labels 
+% or prior knowledge of the hotspot rotation schedule. 
+% Since $p_{\mathrm{hot}} > p_{\mathrm{cold}}$, active workloads tend 
+% to concentrate in hotspot regions, and this spatial pattern is 
+% reflected in the observed user features. The attention encoder 
+% processes these features jointly while retaining the representation 
+% of each user. The parameter-shared offloading head combines each 
+% user's representation with the shared global context, 
+% whereas the UAV motion head uses the aggregated demand representation 
+% and UAV states. The attention weights are recomputed from the current 
+% user features at each slot, allowing changes in the spatial distribution of active workloads to affect both the user-specific and global representations.}
+
+
+
+% We split the state into UAV-level and per-user components:
+% \begin{equation}\label{eq:decompose}
+%   \bm{s}(t) \rightarrow
+%   \bigl(\bm{z}_{\mathrm{UAV}}(t),\, 
+%         \bm{Z}_{\mathrm{UE}}(t)\bigr),
+% \end{equation}
+
+% where $\bm{z}_{\mathrm{UAV}}(t) \in \mathbb{R}^{6K+1}$ 
+% concatenates the UAV-side features together with the time 
+% progress (from the $6K + 1$ non-user dimensions of $\mathbb{S}$), 
+% and \textcolor{change}{$\bm Z_{\mathrm{UE}}(t)=
+% \begin{bmatrix}
+% \bm u_1(t)\\
+% \vdots\\
+% \bm u_M(t)
+% \end{bmatrix}
+% \in\mathbb{R}^{M\times4}$} stacks the per-user features 
+% $\bm{u}_i(t) = [p_{i,x}(t), p_{i,y}(t), D_i(t), \xi_i(t)]$.
+
+
+% The per-user features are first projected into a $d_e$-dimensional embedding
+% space:
+% \begin{equation}\label{eq:proj}
+% \bm{Z}^{(0)}(t)=\bm{Z}_{\mathrm{UE}}(t)\bm{W}_p,\qquad
+% \bm{W}_p\in\mathbb{R}^{4\times d_e},
+% \end{equation}
+% where $d_e$ is the embedding dimension. A multi-head self-attention (MHA)
+% module~\cite{vaswani2017attention} with $n_h$ heads then models the inter-user
+% correlations. For the
+% $a$-th head ($a=1,\ldots,n_h$),
+% \begin{equation}
+% \bm Q^{(a)}=\bm Z^{(0)}\bm W^{(a)}_Q,\quad
+% \bm K^{(a)}=\bm Z^{(0)}\bm W^{(a)}_K,\quad
+% \bm V^{(a)}=\bm Z^{(0)}\bm W^{(a)}_V,
+% \end{equation}
+% with learnable projections
+% $\bm W^{(a)}_Q,\bm W^{(a)}_K,\bm W^{(a)}_V\in\mathbb{R}^{d_e\times(d_e/n_h)}$,
+% and the head output is
+% \begin{equation}
+% \bm O^{(a)}=\mathrm{softmax}\!\left(\frac{\bm Q^{(a)}(\bm K^{(a)})^{\top}}
+% {\sqrt{d_e/n_h}}\right)\bm V^{(a)}.
+% \end{equation}
+% \textcolor{change}{
+% For each active query, the softmax operation is restricted
+% to active-user keys by masking those with $\xi_j(t)=0$.
+% The heads are concatenated and linearly mapped back to the $d_e$-dimensional
+% space, $\bm Z^{(1)}=\mathrm{Concat}(\bm O^{(1)},\ldots,\bm O^{(n_h)})\bm W_O$
+% with $\bm W_O\in\mathbb{R}^{d_e\times d_e}$. After the residual connection and row-wise layer normalization,
+% the representation of user $i$ is
+% }
+% \begin{equation}
+% \textcolor{change}{%
+% \bm e_i(t)=
+% \xi_i(t)\,\mathrm{LN}\!\left(
+% \bm Z_i^{(1)}(t)+\bm Z_i^{(0)}(t)
+% \right).
+% }
+% \label{eq:user_representation}
+% \end{equation}
+% \textcolor{change}{%
+% Masked mean pooling over active users yields the global demand representation
+% $\bar{\bm e}(t)=\frac{1}{\max\{|\mathcal{M}_{\mathrm{act}}(t)|,1\}}\sum_{i=1}^{M}\bm e_i(t)$.
+% Together with the UAV-side features, it forms
+% }
+% \begin{equation}
+% \textcolor{change}{%
+% \bm h(t)=
+% [\bm z_{\mathrm{UAV}}(t),\bar{\bm e}(t)]
+% \in\mathbb{R}^{6K+1+d_e}.
+% }
+% \label{eq:concat}
+% \end{equation}
+% \textcolor{change}{%
+% The Actor retains both the user representations and the
+% global context. A movement head processes $\bm h(t)$,
+% whereas a shared offloading head processes
+% $[\bm e_i(t),\bm h(t)]$ for each user:
+% }
+% \begin{equation}
+% \textcolor{change}{%
+% \begin{aligned}
+% (\bm\mu_{\mathrm{mov}},\log\bm\sigma_{\mathrm{mov}})
+% &=g_{\mathrm{mov}}(\bm h(t)),\\
+% (\mu_{x,i},\log\sigma_{x,i})
+% &=g_{\mathrm{off}}([\bm e_i(t),\bm h(t)]).
+% \end{aligned}
+% }
+% \label{eq:userwise_actor}
+% \end{equation}
+% \textcolor{change}{%
+% The parameters of $g_{\mathrm{off}}$ are shared across users.
+% The resulting Gaussian samples are transformed into action
+% proposals using the previously defined $\tanh$ transformation
+% and physical mappings.
+% Thus, each offloading proposal explicitly depends on the
+% corresponding user's features and the global demand context.
+% }
+
+% \textcolor{change}{
+% Let $\bm P\in\mathbb{R}^{M\times M}$ be a user-permutation
+% matrix, and let $\bm s^{\bm P}$ denote the state obtained
+% by replacing $\bm Z_{\mathrm{UE}}$ with
+% $\bm P\bm Z_{\mathrm{UE}}$, while leaving
+% $\bm z_{\mathrm{UAV}}$ unchanged.
+% }
+% \begin{equation}
+% \textcolor{change}{
+% \begin{aligned}
+% \bm\mu_x(\bm s^{\bm P})
+% &=\bm P\bm\mu_x(\bm s),\\
+% \bm\sigma_x(\bm s^{\bm P})
+% &=\bm P\bm\sigma_x(\bm s).
+% \end{aligned}
+% }
+% \label{eq:user_permutation}
+% \end{equation}
+% \textcolor{change}{%
+% Therefore, the movement distribution is invariant to user
+% ordering, and the offloading distribution is
+% permutation-equivariant. In particular, deterministic
+% offloading proposals follow the same permutation as their
+% corresponding users.
+% }
+
 \subsubsection{Task-Demand Attention Representation}
 \label{subsec:attention}
 
-\textcolor{change}{
-DARS observes each user's location, task size, and activity indicator.
-A demand hotspot is therefore reflected by a concentration of active
-workloads in the current user features. The attention
-encoder processes these features jointly while retaining the representation
-of each user. Each offloading head combines its user's representation with
-shared global context, whereas the UAV motion head uses the aggregated
-demand representation and UAV states. 
-The attention weights are recomputed from the current user
-features at each slot, allowing changes in the spatial
-distribution of active workloads to affect both the
-user-specific and global representations.}
-
-
+\textcolor{change}{%
+DARS observes each user's location, task size, and activity indicator, without requiring explicit user cluster labels or prior knowledge of the hotspot rotation schedule. Since $p_{\mathrm{hot}}>p_{\mathrm{cold}}$, active workloads tend to concentrate in hotspot regions, and this spatial pattern is reflected in the observed user features. The attention encoder processes these features jointly while retaining the representation of each user. The attention weights are recomputed at each time slot, allowing changes in the spatial distribution of active workloads to be reflected in both user-specific and global representations.}
 
 We split the state into UAV-level and per-user components:
 \begin{equation}\label{eq:decompose}
@@ -1852,105 +1983,65 @@ We split the state into UAV-level and per-user components:
   \bigl(\bm{z}_{\mathrm{UAV}}(t),\, 
         \bm{Z}_{\mathrm{UE}}(t)\bigr),
 \end{equation}
-
-where $\bm{z}_{\mathrm{UAV}}(t) \in \mathbb{R}^{6K+1}$ 
-concatenates the UAV-side features together with the time 
-progress (from the $6K + 1$ non-user dimensions of $\mathbb{S}$), 
-and \textcolor{change}{$\bm Z_{\mathrm{UE}}(t)=
-\begin{bmatrix}
-\bm u_1(t)\\
-\vdots\\
-\bm u_M(t)
-\end{bmatrix}
-\in\mathbb{R}^{M\times4}$} stacks the per-user features 
-$\bm{u}_i(t) = [p_{i,x}(t), p_{i,y}(t), D_i(t), \xi_i(t)]$.
-
-The per-user features are first projected into a $d_e$-dimensional embedding
-space:
+where $\bm{z}_{\mathrm{UAV}}(t) \in \mathbb{R}^{6K+1}$ concatenates the UAV-side features together with the time progress (from the $6K + 1$ non-user dimensions of $\mathbb{S}$), and $\bm{Z}_{\mathrm{UE}}(t) = [\bm{u}_1(t), \ldots, \bm{u}_M(t)]^{\top} \in \mathbb{R}^{M \times 4}$ stacks the per-user features $\bm{u}_i(t) = [p_{i,x}(t), p_{i,y}(t), D_i(t), \xi_i(t)]\textcolor{change}{^{\top}}$.
+The per-user features are first projected into a $d_e$-dimensional embedding space:
 \begin{equation}\label{eq:proj}
 \bm{Z}^{(0)}(t)=\bm{Z}_{\mathrm{UE}}(t)\bm{W}_p,\qquad
 \bm{W}_p\in\mathbb{R}^{4\times d_e},
 \end{equation}
-where $d_e$ is the embedding dimension. A multi-head self-attention (MHA)
-module~\cite{vaswani2017attention} with $n_h$ heads then models the inter-user
-correlations. For the
-$a$-th head ($a=1,\ldots,n_h$),
+where $d_e$ is the embedding dimension. A multi-head self-attention (MHA) module~\cite{vaswani2017attention} with $n_h$ heads then models the inter-user correlations. For the $a$-th head ($a=1,\ldots,n_h$),
+
 \begin{equation}
 \bm Q^{(a)}=\bm Z^{(0)}\bm W^{(a)}_Q,\quad
 \bm K^{(a)}=\bm Z^{(0)}\bm W^{(a)}_K,\quad
 \bm V^{(a)}=\bm Z^{(0)}\bm W^{(a)}_V,
 \end{equation}
-with learnable projections
-$\bm W^{(a)}_Q,\bm W^{(a)}_K,\bm W^{(a)}_V\in\mathbb{R}^{d_e\times(d_e/n_h)}$,
-and the head output is
+with learnable projections $\bm W^{(a)}_Q,\bm W^{(a)}_K,\bm W^{(a)}_V\in\mathbb{R}^{d_e\times(d_e/n_h)}$, and the head output is
 \begin{equation}
 \bm O^{(a)}=\mathrm{softmax}\!\left(\frac{\bm Q^{(a)}(\bm K^{(a)})^{\top}}
 {\sqrt{d_e/n_h}}\right)\bm V^{(a)}.
 \end{equation}
-The heads are concatenated and linearly mapped back to the $d_e$-dimensional
-space, $\bm Z^{(1)}=\mathrm{Concat}(\bm O^{(1)},\ldots,\bm O^{(n_h)})\bm W_O$
-with $\bm W_O\in\mathbb{R}^{d_e\times d_e}$. 
-\textcolor{change}{%
-After the residual connection and row-wise layer normalization,
-the representation of user $i$ is
-}
-\begin{equation}
+\textcolor{change}{For each active query, the softmax operation is restricted to active-user 
+keys by masking those with $\xi_j(t)=0$. The heads are concatenated and linearly mapped back 
+to the $d_e$-dimensional space, $\bm Z^{(1)}=\mathrm{Concat}(\bm O^{(1)},\ldots,\bm O^{(n_h)})\bm W_O$ with $\bm W_O\in\mathbb{R}^{d_e\times d_e}$. 
+After the residual connection and row-wise layer normalization, the representation of user $i$ is}
+\begin{equation}\label{eq:user_representation}
 \textcolor{change}{%
 \bm e_i(t)=
-\mathrm{LN}\!\left(
+\xi_i(t)\,\mathrm{LN}\!\left(
 \bm Z_i^{(1)}(t)+\bm Z_i^{(0)}(t)
 \right).
 }
-\label{eq:user_representation}
 \end{equation}
 \textcolor{change}{%
-Mean pooling yields the global demand representation
-$\bar{\bm e}(t)=M^{-1}\sum_{i=1}^{M}\bm e_i(t)$.
-Together with the UAV-side features, it forms
-}
-\begin{equation}
+Masked mean pooling over active users yields the global demand representation $\bar{\bm e}(t)=\frac{1}{\max\{|\mathcal{M}_{\mathrm{act}}(t)|,1\}}\sum_{i=1}^{M}\bm e_i(t)$. Together with the UAV-side features, it forms}
+\begin{equation}\label{eq:concat}
 \textcolor{change}{%
 \bm h(t)=
 [\bm z_{\mathrm{UAV}}(t),\bar{\bm e}(t)]
 \in\mathbb{R}^{6K+1+d_e}.
 }
-\label{eq:concat}
 \end{equation}
+
 \textcolor{change}{%
-The Actor retains both the user representations and the
-global context. A movement head processes $\bm h(t)$,
-whereas a shared offloading head processes
-$[\bm e_i(t),\bm h(t)]$ for each user:
-}
-\begin{equation}
+The Actor retains both the user representations and the global context. The movement head combines $\bm h(t)$ with spatial demand statistics obtained by aggregating active workloads relative to each UAV, whereas a shared offloading head processes $[\bm e_i(t),\bm h(t)]$ for each user:}
+\begin{equation}\label{eq:userwise_actor}
 \textcolor{change}{%
 \begin{aligned}
 (\bm\mu_{\mathrm{mov}},\log\bm\sigma_{\mathrm{mov}})
-&=g_{\mathrm{mov}}(\bm h(t)),\\
+&=g_{\mathrm{mov}}(\bm h(t),\bm Z_{\mathrm{UE}}(t)),\\
 (\mu_{x,i},\log\sigma_{x,i})
 &=g_{\mathrm{off}}([\bm e_i(t),\bm h(t)]).
 \end{aligned}
 }
-\label{eq:userwise_actor}
 \end{equation}
 \textcolor{change}{%
-The parameters of $g_{\mathrm{off}}$ are shared across users.
-The resulting Gaussian samples are transformed into action
-proposals using the previously defined $\tanh$ transformation
-and physical mappings.
-Thus, each offloading proposal explicitly depends on the
-corresponding user's features and the global demand context.
-}
+The parameters of $g_{\mathrm{off}}$ are shared across users. The resulting Gaussian samples are transformed into action proposals using the previously defined $\tanh$ transformation and physical mappings. Thus, each offloading proposal explicitly depends on the corresponding user's features and the global demand context.}
 
-\textcolor{change}{
-Let $\bm P\in\mathbb{R}^{M\times M}$ be a user-permutation
-matrix, and let $\bm s^{\bm P}$ denote the state obtained
-by replacing $\bm Z_{\mathrm{UE}}$ with
-$\bm P\bm Z_{\mathrm{UE}}$, while leaving
-$\bm z_{\mathrm{UAV}}$ unchanged.
-}
-\begin{equation}
-\textcolor{change}{
+\textcolor{change}{%
+Let $\bm P\in\mathbb{R}^{M\times M}$ be a user-permutation matrix, and let $\bm s^{\bm P}$ denote the state obtained by replacing $\bm Z_{\mathrm{UE}}$ with $\bm P\bm Z_{\mathrm{UE}}$, while leaving $\bm z_{\mathrm{UAV}}$ unchanged. Since self-attention is permutation-equivariant and masked mean pooling is invariant to user ordering, $\bm h(t)$ remains unchanged while the user representations permute according to $\bm P$. The spatial demand statistics are also invariant to user ordering because they are computed by symmetric aggregation over users. The shared offloading head therefore satisfies}
+\begin{equation}\label{eq:user_permutation}
+\textcolor{change}{%
 \begin{aligned}
 \bm\mu_x(\bm s^{\bm P})
 &=\bm P\bm\mu_x(\bm s),\\
@@ -1958,18 +2049,11 @@ $\bm z_{\mathrm{UAV}}$ unchanged.
 &=\bm P\bm\sigma_x(\bm s).
 \end{aligned}
 }
-\label{eq:user_permutation}
 \end{equation}
 \textcolor{change}{%
-Therefore, the movement distribution is invariant to user
-ordering, and the offloading distribution is
-permutation-equivariant. In particular, deterministic
-offloading proposals follow the same permutation as their
-corresponding users.
-}
+Therefore, the movement distribution is invariant to user ordering, and the offloading distribution is permutation-equivariant. In particular, deterministic offloading proposals follow the same permutation as their corresponding users.}
 
-
-% 
+% % 
 
 \subsection{\textcolor{change}{Two-Stage Energy Safety Layer}}
 \label{sec:energy_safety}
