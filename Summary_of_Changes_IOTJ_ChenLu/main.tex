@@ -935,63 +935,39 @@ This metric is further integrated into a carefully designed reward function, whi
 - A per-user action head or another permutation-consistent design may be more appropriate.  }
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer for this comment. 
+\indent We sincerely thank the reviewer for the valuable comments and constructive suggestions. We have revised the Actor architecture by introducing a parameter-shared per-user offloading head. Specifically, we retain each user's attention representation before masked mean pooling and combine it with the global context to generate the corresponding offloading proposal through the shared offloading head. This design captures inter-user demand correlations while preserving individual user information. We have also added a mathematical analysis in the revised manuscript to demonstrate the permutation invariance of UAV movement decisions and the permutation equivariance of user offloading decisions.\\
+\indent Furthermore, we conducted a user-order permutation test. With $K=2$ and $M=30$, we selected five independently trained DARS models, collected $100$ system states per model, and applied $20$ random user-order permutations to each state. We jointly permuted the users' positions, task sizes, and activity indicators while keeping the UAV-side state unchanged, and compared the deterministic action outputs before and after each permutation. Across all $10{,}000$ permutation tests, after applying the inverse permutation to align the outputs with their corresponding users, the mean and maximum absolute errors of the proposed offloading ratios were $6.93\times10^{-8}$ and $2.15\times10^{-6}$, respectively. Meanwhile, the maximum absolute error of the normalized UAV movement actions was $2.62\times10^{-6}$. These results confirm that, within numerical precision, user offloading proposals follow the same permutation as their corresponding users, while UAV movement decisions remain unchanged.\\
 % 
-In response, We have revised the Actor description
-to explicitly retain each user's attention representation
-before mean pooling. The pooled representation provides
-global context for UAV movement, while a parameter-shared
-offloading head takes each user's representation together
-with this context to generate the corresponding offloading
-action. Thus, user-specific information is preserved
-throughout action generation.\\
-% 
-\indent The detailed modifications are as follows (Sec.~IV.B, Task-Demand Attention Representation):\\
-\textcolor{change}{
-\indent After the residual connection and row-wise layer normalization,
-the representation of user $i$ is
-\begin{align}\label{eq:user_representation}
+\indent The detailed modifications are as follows (Sec.~IV-B, Task-Demand Attention Representation):\\
+\textcolor{change}{%
+\indent After the residual connection and row-wise layer normalization, the representation of user $i$ is
+\begin{align}
     \bm{e}_i(t)
     =
-    \mathrm{LN}\!\left(
+    \xi_i(t)\,\mathrm{LN}\!\left(
         \bm{Z}_i^{(1)}(t)+\bm{Z}_i^{(0)}(t)
     \right).
 \end{align}
-\indent Mean pooling yields the global demand representation
-$\bar{\bm{e}}(t)=M^{-1}\sum_{i=1}^{M}\bm{e}_i(t)$.
-Together with the UAV-side features, it forms
-\begin{align}\label{eq:concat}
+Masked mean pooling over active users yields the global demand representation $\bar{\bm{e}}(t)=\frac{1}{\max\{|\mathcal{M}_{\mathrm{act}}(t)|,1\}}\sum_{i=1}^{M}\bm{e}_i(t)$. Together with the UAV-side features, it forms
+\begin{align}
     \bm{h}(t)
     =
     [\bm{z}_{\mathrm{UAV}}(t),\bar{\bm{e}}(t)]
     \in\mathbb{R}^{6K+1+d_e}.
 \end{align}
-\indent The Actor retains both the user representations and the
-global context. A movement head processes $\bm{h}(t)$,
-whereas a shared offloading head processes
-$[\bm{e}_i(t),\bm{h}(t)]$ for each user:
-\begin{align}\label{eq:userwise_actor}
+\indent The Actor retains both the user representations and the global context. The movement head combines $\bm{h}(t)$ with spatial demand statistics obtained by aggregating active workloads relative to each UAV, whereas a shared offloading head processes $[\bm{e}_i(t),\bm{h}(t)]$ for each user:
+\begin{align}
     \begin{aligned}
         (\bm{\mu}_{\mathrm{mov}},
          \log\bm{\sigma}_{\mathrm{mov}})
-        &=g_{\mathrm{mov}}(\bm{h}(t)),\\
+        &=g_{\mathrm{mov}}(\bm{h}(t),\bm{Z}_{\mathrm{UE}}(t)),\\
         (\mu_{x,i},\log\sigma_{x,i})
         &=g_{\mathrm{off}}([\bm{e}_i(t),\bm{h}(t)]).
     \end{aligned}
 \end{align}
-\indent The parameters of $g_{\mathrm{off}}$ are shared across users.
-The resulting Gaussian samples are transformed into action
-proposals using the previously defined $\tanh$ transformation
-and physical mappings.
-Thus, each offloading proposal explicitly depends on the
-corresponding user's features and the global demand context.
-\\
-\indent Let $\bm{P}\in\mathbb{R}^{M\times M}$ be a
-user-permutation matrix, and let $\bm{s}^{\bm{P}}$ denote
-the state obtained by replacing $\bm{Z}_{\mathrm{UE}}$
-with $\bm{P}\bm{Z}_{\mathrm{UE}}$, while leaving
-$\bm{z}_{\mathrm{UAV}}$ unchanged.
-\begin{align}\label{eq:user_permutation}
+The parameters of $g_{\mathrm{off}}$ are shared across users. The resulting Gaussian samples are transformed into action proposals using the previously defined $\tanh$ transformation and physical mappings. Thus, each offloading proposal explicitly depends on the corresponding user's features and the global demand context.\\
+\indent Let $\bm{P}\in\mathbb{R}^{M\times M}$ be a user-permutation matrix, and let $\bm{s}^{\bm{P}}$ denote the state obtained by replacing $\bm{Z}_{\mathrm{UE}}$ with $\bm{P}\bm{Z}_{\mathrm{UE}}$, while leaving $\bm{z}_{\mathrm{UAV}}$ unchanged. Since self-attention is permutation-equivariant and masked mean pooling is invariant to user ordering, $\bm{h}(t)$ remains unchanged while the user representations permute according to $\bm{P}$. The spatial demand statistics are also invariant to user ordering because they are computed by symmetric aggregation over users. The shared offloading head therefore satisfies
+\begin{align}
     \begin{aligned}
         \bm{\mu}_x(\bm{s}^{\bm{P}})
         &=\bm{P}\bm{\mu}_x(\bm{s}),\\
@@ -999,12 +975,7 @@ $\bm{z}_{\mathrm{UAV}}$ unchanged.
         &=\bm{P}\bm{\sigma}_x(\bm{s}).
     \end{aligned}
 \end{align}
-\indent Therefore, the movement distribution is invariant to user
-ordering, and the offloading distribution is
-permutation-equivariant. In particular, deterministic
-offloading proposals follow the same permutation as their
-corresponding users.
-}
+Therefore, the movement distribution is invariant to user ordering, and the offloading distribution is permutation-equivariant. In particular, deterministic offloading proposals follow the same permutation as their corresponding users.}
 \,\\}
 
 % 3.3

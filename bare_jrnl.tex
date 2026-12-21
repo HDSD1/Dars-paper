@@ -1653,22 +1653,22 @@ The resulting executed commands may differ from the actor's
 proposals.
 The action dimension remains $3K+M$.
 }
-The agent outputs continuous actions including the flight direction,
-speed, and proposed offloading ratio:
-\begin{equation}\label{eq:action}
-  \bm{a}(t) = \bigl[
-    \cos\varphi_k(t),\, \sin\varphi_k(t),\, v_k(t),\, \hat{x}_i(t)
-  \bigr].
-\end{equation}
-where $\varphi_k(t)\in[0,2\pi)$ is the flight heading angle of $u_k$, which is
-represented by its cosine and sine components so as to avoid the discontinuity
-at $0/2\pi$; the heading is recovered by
-$\varphi_k(t)=\mathrm{atan2}\bigl(\sin\varphi_k(t),\cos\varphi_k(t)\bigr)$.
-The $\tanh$ outputs of the Actor network, denoted by $a_{v,k}\in[-1,1]$ and
-$a_{x,i}\in[-1,1]$, are linearly mapped to physically feasible proposals as
-$v_k(t)=(a_{v,k}+1)V_{\max}/2$ and
-$\hat{x}_i(t)=(a_{x,i}+1)/2$, so that
-$\dim(\mathbb{A})=3K+M$.
+% The agent outputs continuous actions including the flight direction,
+% speed, and proposed offloading ratio:
+% \begin{equation}\label{eq:action}
+%   \bm{a}(t) = \bigl[
+%     \cos\varphi_k(t),\, \sin\varphi_k(t),\, v_k(t),\, \hat{x}_i(t)
+%   \bigr].
+% \end{equation}
+% where $\varphi_k(t)\in[0,2\pi)$ is the flight heading angle of $u_k$, which is
+% represented by its cosine and sine components so as to avoid the discontinuity
+% at $0/2\pi$; the heading is recovered by
+% $\varphi_k(t)=\mathrm{atan2}\bigl(\sin\varphi_k(t),\cos\varphi_k(t)\bigr)$.
+% The $\tanh$ outputs of the Actor network, denoted by $a_{v,k}\in[-1,1]$ and
+% $a_{x,i}\in[-1,1]$, are linearly mapped to physically feasible proposals as
+% $v_k(t)=(a_{v,k}+1)V_{\max}/2$ and
+% $\hat{x}_i(t)=(a_{x,i}+1)/2$, so that
+% $\dim(\mathbb{A})=3K+M$.
 
 % \begin{equation}\label{eq:action}
 %   \bm{a}(t) = \Bigl[
