@@ -1075,12 +1075,11 @@ of the next time slot is updated as
         B_k^{\mathrm{fly}}(t)
         -E_k^{\mathrm{serv}}(t)
         +E_k^{\mathrm{in}}(t)
-    \right\}.
+    \right\},
 \end{align}
-The initial battery energy is $B_k(1)=B_{\max}$. If either
-phase-feasibility constraint is violated by any UAV, the episode
-terminates immediately.
-%
+where $B_{\max}$ denotes the battery capacity of
+each UAV, and the initial battery energy is
+$B_k(1)=B_{\max}$.
 The normalized residual battery level is
 $\beta_k(t)\triangleq B_k(t)/B_{\max}\in[0,1]$.
 }
@@ -1273,8 +1272,7 @@ Second, the binary user association variables \(a_{i,k}(t)\)
 introduce combinatorial complexity. In the worst case, the 
 association decisions over \(M\) users, \(K\) UAVs, and \(T\) 
 time slots lead to an exponentially large search space. 
-Meanwhile, the energy causality constraint~\eqref{prob:P1i} 
-couples current UAV movement, computation and 
+Meanwhile, the energy causality \textcolor{change}{constraints~\eqref{prob:P1i}--\eqref{prob:P1j} couple} current UAV movement, computation and 
 charging decisions with future feasible actions, which further 
 complicates the solution process. Third, the task arrival 
 process \(\xi_i(t)\) and user mobility are stochastic, making 

@@ -987,11 +987,10 @@ Therefore, the movement distribution is invariant to user ordering, and the offl
 - The RL environment should then be retrained using the corrected constraint.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent  We sincerely thank the reviewer for this comment. 
-%
-In response, we have revised the energy constraints to distinguish these two stages: flight must be supported by the battery energy available at the beginning of the slot, while energy harvested during hovering is included only in the service-stage energy budget. We have also updated the battery evolution accordingly. The detailed modifications are as follows(Sec. III-A (Battery Dynamics)):
-\,\\
-\textcolor{change}{
+\indent We sincerely thank the reviewer for this comment. We have revised the energy constraints to distinguish the flight and service phases: flight energy consumption must be supported by the battery energy available at the beginning of each time slot, whereas energy harvested during hovering is included only in the service-phase energy budget, and the battery evolution equation has been updated accordingly. Furthermore, we have updated the RL environment accordingly and retrained DARS and all baseline policies under the corrected phase-wise energy constraints.\\
+\indent The detailed modifications are as follows (Sec.~III-A and Sec.~III-B):\\
+(Sec.~III-A, Battery Dynamics)\\
+\textcolor{change}{%
 \indent To ensure that the UAV can complete the flight using only the energy
 available before the flight, the flight-phase feasibility constraint is
 \begin{align}\label{eq:flight_energy_feasibility}
@@ -1000,8 +999,7 @@ available before the flight, the flight-phase feasibility constraint is
 \end{align}
 where $B_k(t)$ denotes the remaining battery energy of UAV $k$ at the
 beginning of time slot $t$, and $E_k^{\mathrm{fly}}(t)$ is the flight
-energy consumption.
-\\
+energy consumption.\\
 \indent After a feasible flight, the residual battery energy is
 $B_k^{\mathrm{fly}}(t)=B_k(t)-E_k^{\mathrm{fly}}(t)$.
 The energy consumed during the hovering phase is
@@ -1016,8 +1014,7 @@ The service-phase feasibility constraint is given by
     \qquad \forall k,t.
 \end{align}
 Thus, energy harvested during hovering contributes to the service-phase
-energy budget but cannot be used to satisfy the flight-phase constraint.
-\\
+energy budget but cannot be used to satisfy the flight-phase constraint.\\
 \indent If both phases are feasible, the battery energy at the beginning
 of the next time slot is updated as
 \begin{align}\label{eq:energy}
@@ -1028,38 +1025,31 @@ of the next time slot is updated as
         B_k^{\mathrm{fly}}(t)
         -E_k^{\mathrm{serv}}(t)
         +E_k^{\mathrm{in}}(t)
-    \right\}.
+    \right\},
 \end{align}
-The initial battery energy is $B_k(1)=B_{\max}$. If either
-phase-feasibility constraint is violated by any UAV, the episode
-terminates immediately.
-%
+where $B_{\max}$ denotes the battery capacity of each UAV, and the initial
+battery energy is $B_k(1)=B_{\max}$.
 The normalized residual battery level is
-$\beta_k(t)\triangleq B_k(t)/B_{\max}\in[0,1]$.
-}
-}
-
-(Sec.~III.B)
-\begin{align*}\tag*{{(20h)}}\label{prob:P1h}
+$\beta_k(t)\triangleq B_k(t)/B_{\max}\in[0,1]$.}\\
+(Sec.~III-B)
+\begin{align}\tag{20h}\label{prob:P1h}
     \sum_{i\in\mathcal{S}_k(t)}b_{i,k}(t)\le W,\quad
     b_{i,k}(t)\ge 0,
     \qquad \forall k,t.
-\end{align*}
-\textcolor{change}{
-\begin{align*}\tag*{{(20i)}}\label{prob:P1i}
-        E_k^{\mathrm{fly}}(t)\le B_k(t),
-        \qquad \forall k,t.
-\end{align*}
-\begin{align*}\tag*{{(20j)}}\label{prob:P1j}
-        E_k^{\mathrm{serv}}(t)
-        \le B_k(t)-E_k^{\mathrm{fly}}(t)+E_k^{\mathrm{in}}(t),
-        \qquad \forall k,t.
-\end{align*}
-}
-
-Constraint~\eqref{prob:P1h} caps the total uplink
+\end{align}
+\textcolor{change}{%
+\begin{align}\tag{20i}\label{prob:P1i}
+    E_k^{\mathrm{fly}}(t)\le B_k(t),
+    \qquad \forall k,t.
+\end{align}
+\begin{align}\tag{20j}\label{prob:P1j}
+    E_k^{\mathrm{serv}}(t)
+    \le B_k(t)-E_k^{\mathrm{fly}}(t)+E_k^{\mathrm{in}}(t),
+    \qquad \forall k,t.
+\end{align}}%
+\indent Constraint~\eqref{prob:P1h} caps the total uplink
 bandwidth allocated by each UAV at $W$.
-\textcolor{change}{
+\textcolor{change}{%
 Constraint~\eqref{prob:P1i} requires the flight energy
 consumption to be no greater than the battery energy available
 at the beginning of the slot.
@@ -1067,11 +1057,12 @@ Constraint~\eqref{prob:P1j} limits the service energy consumption
 to the post-flight battery energy plus the energy harvested
 during hovering.
 Both constraints are enforced on the executed actions through
-the energy safety layer in Sec.~\ref{sec:energy_safety}.
+the energy safety layer in Sec.~IV-C.
 The low-battery penalty encourages preventive recharging,
 while the safety layer determines whether a proposed action
-can be executed.
-}
+can be executed.}\\
+\indent Meanwhile, the energy causality \textcolor{change}{constraints~\eqref{prob:P1i}--\eqref{prob:P1j} couple} current UAV movement, computation and charging decisions with future feasible actions, which further complicates the solution process.
+\,\\}
 
 % 3.4 
 \emph{\textbf{Comment 4:} Episode termination is not the same as enforcing a hard energy constraint
