@@ -2558,7 +2558,7 @@ Total training episodes $N_{\mathrm{ep}}$ & $15000$ \\
 
 \subsection{Baseline Algorithms}
 For a fair comparison, all baseline methods are evaluated under the identical environment, state/action spaces, reward function, and training budget as the proposed DARS, differing only in their policy representations and learning mechanisms.
-
+\textcolor{change}{All methods use the same Actor and Critic learning rates, discount factor, replay buffer capacity, and batch size listed in Table~\ref{tab:param}. Algorithm-specific hyperparameters are held fixed, with no additional tuning for individual baselines. Table~\ref{tab:training_cost} compares network parameter counts and offline training costs.}
 
 \begin{itemize}
 %\item \textbf{DARS} : A hybrid optimization architecture that couples a TDA-enhanced SAC policy and Dual-Priority PER for efficient continuous control with an exact closed-form analytical solution for resource scheduling.
@@ -2570,6 +2570,32 @@ mechanism and the dual-priority ranking.
 \item \textbf{TD3}~\cite{fujimoto2018td3}: Twin Delayed Deep Deterministic Policy Gradient method, employing a deterministic policy and double critics.
 \item \textbf{MADDPG}~\cite{lowe2017multi}: Multi-Agent DDPG adopting the centralized training with decentralized execution (CTDE) paradigm, where each UAV possesses an independent actor.
 \end{itemize}
+
+\begin{table}[!t]
+\centering
+\caption{\textcolor{change}{Network Parameter Counts and Offline Training Costs ($K=2$, $M=30$)}}
+\label{tab:training_cost}
+\color{change}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Algorithm & Actor & Critic & Total & Train Time (min) \\
+\midrule
+DARS     & 203,090 & 387,874 & 590,964 & $286.7 \pm 30.4$ \\
+ESAC-PER & 196,972 & 380,002 & 576,974 & $231.6 \pm 29.4$ \\
+SAC      & 196,972 & 380,002 & 576,974 & $191.7 \pm 19.3$ \\
+TD3      & 186,136 & 380,002 & 566,138 & $150.5 \pm 14.5$ \\
+MADDPG   & 208,548 & 380,002 & 588,550 & $154.2 \pm 22.6$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize
+Times are reported as mean $\pm$ standard deviation across five seeds. For this cost comparison, each timed run includes $6{,}000$ training episodes, periodic validation, and final testing.
+\end{minipage}
+\end{table}
 
 % 替换
 The experiments adopt three performance metrics: (1) \emph{Reward}, i.e., the
