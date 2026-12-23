@@ -1300,67 +1300,33 @@ and operate at different time scales. To address this issue, we propose a
 Demand-Attentive Reinforcement Scheduling framework, termed DARS, which
 decomposes the original problem into a cascaded decision-making process.
 
-Fig.~\ref{fig:framework} provides an overview of the online scheduling and training procedure of DARS. The framework consists of two coupled branches: an online decision branch and a learning update branch. In the online decision branch, the environment first outputs the current system state $s(t)$, including UAV battery and position states, user task states, WCT-related information, and time progress. The Task-Demand Attention (TDA) encoder then maps the raw state into a compact demand-aware representation $h(t)$, which highlights active users and time-varying task hotspots.
+Fig.~\ref{fig:framework} provides an overview of the online scheduling and training procedure of DARS. The framework consists of two coupled branches: an online decision branch and a learning update branch. In the online decision branch, the environment first outputs the current system state $\bm{s}(t)$, including UAV battery and position states, user task states, WCT-related information, and time progress. The Task-Demand Attention (TDA) encoder then maps the raw state into \textcolor{change}{per-user representations $\bm{e}_i(t)$ and a global demand context $\bm{h}(t)$, which highlight} active users and time-varying task hotspots.
 
-\textcolor{change}{
-Based on $h(t)$, the outer-layer SAC actor generates a proposed
-continuous action, including UAV movement commands and
-offloading ratios $\hat{x}_i(t)$.
-The movement safety filter first determines candidate UAV
-positions that satisfy the flight-energy constraint and
-provide sufficient energy for baseline hovering.
-These positions are used to perform the distance-priority
-user association described below.
-}After the UAV positions are updated, the middle layer
+\textcolor{change}{Based on the resulting representations}, the outer-layer SAC actor generates the high-level continuous
+action $\bm{a}(t)$, including UAV movement decisions and the proposed offloading
+ratios $\hat{x}_i(t)$. \textcolor{change}{Based on the predicted post-flight UAV positions}, the middle layer
 constructs all feasible active-user--UAV pairs satisfying the coverage
 constraint. These pairs are sorted in ascending order of the three-dimensional
 distance $d_{i,k}(t)$. Starting from the nearest pair, an association is
 established only if the user has not yet been associated and the candidate
 UAV has served fewer than $N_{\max}$ users. This greedy procedure continues
 until no feasible pair remains, thereby obtaining the serving set
-$\mathcal{S}_k(t)$ of each UAV. 
-\textcolor{change}{
-After association, the offloading proposals of users assigned
-to UAV $k$ are uniformly scaled by a factor
-$\eta_k(t)\in[0,1]$ whenever required by its computation-energy
-budget.
-The effective offloading ratio is therefore
-}
-\begin{equation}
-\textcolor{change}{
-    x_i(t)
-    =
-    \hat{x}_i(t)
-    \sum_{k=1}^{K} a_{i,k}(t)\eta_k(t).
-}
-\label{eq:effective_offloading}
+$\mathcal{S}_k(t)$ of each UAV. For an associated user, \textcolor{change}{its candidate
+offloading ratio $\tilde{x}_i(t)\in[0,1]$} is retained, whereas an unassociated user executes its task
+entirely locally. Accordingly, the effective offloading ratio is
+\begin{equation}\label{eq:effective_offloading}
+x_i(t)
+=
+\textcolor{change}{\tilde{x}_i(t)}
+\sum_{k\in\mathcal{K}}a_{i,k}(t),
 \end{equation}
-
-\textcolor{change}{
-The scaling factors are determined by the energy safety layer
-in Sec.~\ref{sec:energy_safety}.
-The closed-form CPU and bandwidth allocations are evaluated
-using the effective offloading ratios.
-The resulting movement, offloading, and resource-allocation
-decisions are executed only after the final energy-feasibility
-checks are satisfied.
-}
-% For an associated user, its proposed
-% offloading ratio is retained, whereas an unassociated user executes its task
-% entirely locally. Accordingly, the effective offloading ratio is
-% \begin{equation}\label{eq:effective_offloading}
-% x_i(t)
-% =
-% \hat{x}_i(t)
-% \sum_{k\in\mathcal{K}}a_{i,k}(t).
-% \end{equation}
-
+\textcolor{change}{where $\tilde{x}_i(t)=\hat{x}_i(t)$ for the original proposal and takes the adjusted value when feasibility modification is applied.}
 The inner layer then derives the closed-form CPU frequency allocation
 $f_{i,k}(t)$ and bandwidth allocation $b_{i,k}(t)$ for the associated
-offloading users.
-The cascaded decisions are executed in the environment, which produces the latency-reduction reward $r(t)$, the next state $s(t+1)$, and the termination signal $d(t)$.
+offloading users. \textcolor{change}{Before physical execution, the energy safety layer in Sec.~\ref{sec:energy_safety} evaluates and, when necessary, modifies the proposed decisions.}
+The cascaded decisions are executed in the environment, which produces the latency-reduction reward $r(t)$, the next state $\bm{s}(t+1)$, and the termination signal $d(t)$.
 
-In the learning update branch, each transition $(s(t),a(t),r(t),s(t+1),d(t))$ is stored in the dual-priority replay buffer. Mini-batches are sampled according to both value-estimation errors and reward-surprise signals, so that energy-critical states and demand-shift transitions can be replayed more frequently. The sampled transitions are used to update the twin critics and the actor network, \textcolor{change}{
+In the learning update branch, each transition $(\bm{s}(t),\bm{a}(t),r(t),\bm{s}(t+1),d(t))$ is stored in the dual-priority replay buffer. Mini-batches are sampled according to both value-estimation errors and reward-surprise signals, so that energy-critical states and demand-shift transitions can be replayed more frequently. The sampled transitions are used to update the twin critics and the actor network, \textcolor{change}{
 and the updated Actor is used for subsequent simulation
 interactions during offline training.
 }Through this two-branch design, DARS separates long-term mobility and offloading learning from instantaneous resource allocation, while improving the training efficiency under dynamic task demands and battery-constrained UAV operation.
@@ -1739,17 +1705,7 @@ $\beta_{\mathrm{th}}\in(0,1)$ and encourages timely recharging.
 % terminates immediately, forfeiting all future rewards. Together, the
 % low-battery penalty and the terminal energy-feasibility check guide the agent
 % to learn a balanced service-recharging cycle.
-\textcolor{change}{
-For an executed slot, the SLRR reward is evaluated using the
-corrected movement, effective offloading ratios, and resulting
-resource allocations.
-The low-battery penalty encourages preventive recharging and
-does not provide the hard-feasibility guarantee.
-That guarantee is supplied by the energy safety layer.
-If no verified feasible action is obtained, the simulation
-terminates before executing the proposed operation, with
-zero immediate reward and no battery-state update.
-}
+
 
 The policy objective is to maximize the expected
 discounted cumulative return:
@@ -2051,149 +2007,25 @@ Let $\bm P\in\mathbb{R}^{M\times M}$ be a user-permutation matrix, and let $\bm 
 \textcolor{change}{%
 Therefore, the movement distribution is invariant to user ordering, and the offloading distribution is permutation-equivariant. In particular, deterministic offloading proposals follow the same permutation as their corresponding users.}
 
-% % 
-
-\subsection{\textcolor{change}{Two-Stage Energy Safety Layer}}
+\subsection{\textcolor{change}{Energy Safety Layer}}
 \label{sec:energy_safety}
 
-\textcolor{change}{
-An energy safety layer corrects the proposed decisions before
-physical execution. For a candidate joint movement
-$\mathbf{m}=\{v_k,\varphi_k\}_{k=1}^{K}$, the harvested energy
-$E_k^{\mathrm{in}}(\mathbf{m})$ is evaluated at the
-boundary-reflected candidate positions under the shared
-WCT power limits.
-}
+\textcolor{change}{%
+To enforce energy causality during UAV operation, DARS incorporates a pre-execution energy safety layer that imposes the phase-wise energy constraints~\eqref{prob:P1i} and~\eqref{prob:P1j} on executed actions. The safety layer evaluates every action proposal prior to execution and modifies it whenever necessary.}
 
-\textcolor{change}{
-\textbf{1) Movement Feasibility Filtering:}
-A candidate movement is admitted only if
-}
-\begin{equation}
-\textcolor{change}{
-\begin{aligned}
-E_k^{\mathrm{fly}}(\mathbf{m})
-&\le B_k(t),\\
-E_k^{\mathrm{hov}}(t)
-&\le B_k(t)-E_k^{\mathrm{fly}}(\mathbf{m})
-     +E_k^{\mathrm{in}}(\mathbf{m}),
-\qquad \forall k.
-\end{aligned}
-}
-\label{eq:safety_movement_conditions}
+\textcolor{change}{%
+Given the normalized action proposal $\bm{a}(t)$ from the Actor, the safety layer first checks whether each UAV satisfies the flight-phase energy constraint~\eqref{prob:P1i}. For a flight-feasible action, distance-priority user association and the closed-form resource allocations in Sec.~\ref{subsec:closed_form} are evaluated at the predicted post-flight UAV positions. The resulting hovering energy, computation energy, and harvested wireless energy are then used to verify the service-phase energy constraint~\eqref{prob:P1j}.}
+
+\textcolor{change}{%
+If the original action proposal satisfies the feasibility requirements, it is executed directly. Otherwise, the safety layer constructs a finite candidate action set through two types of adjustments: (i) preserving the proposed movement while proportionally scaling down user offloading proposals to reduce computation energy; and (ii) jointly adjusting flight headings (including the direction toward the nearest WCT), flight speeds, and offloading ratios to balance flight energy consumption and wireless charging opportunities. Let $\mathcal{F}(t)$ denote the set of candidate actions passing the complete feasibility check. When $\mathcal{F}(t)\neq\varnothing$, the safety layer executes the candidate with the minimum Euclidean distance to the original proposal in the normalized action space:}
+\begin{equation}\label{eq:safety_projection}
+\textcolor{change}{%
+\bm{a}^{\mathrm{sel}}(t)\in\arg\min_{\bm{a}'\in\mathcal{F}(t)}\left\|\bm{a}'-\bm{a}(t)\right\|_2^2.}
 \end{equation}
-\textcolor{change}{
-A flight-infeasible speed is first replaced by the nearest
-feasible sampled speed. If hovering remains infeasible,
-a bounded coordinate search over prescribed speed and heading
-candidates, including directions toward the WCTs, is performed
-to reduce the aggregate hovering-energy deficit.
-The shared charging quantities are recomputed for each candidate.
-If no verified movement is found, the episode terminates
-before physical execution.
-}
+\textcolor{change}{%
+This mechanism preserves the original policy intent as closely as possible while ensuring feasibility. If $\mathcal{F}(t)=\varnothing$, physical execution is rejected and the current episode terminates with UAV positions and battery levels unchanged. Since only actions passing both phase-wise checks are permitted to execute, all executed actions satisfy the phase-wise energy constraints~\eqref{prob:P1i}--\eqref{prob:P1j} at every executed time slot.}
 
-\textcolor{change}{
-\textbf{2) Offloading Correction:}
-For an admitted movement, the computation-energy budget is
-$\Delta_k(t)\triangleq
-B_k(t)-E_k^{\mathrm{fly}}(\mathbf{m})
-+E_k^{\mathrm{in}}(\mathbf{m})-E_k^{\mathrm{hov}}(t)\ge0$.
-After user association, define
-$x_i^0(t)=\xi_i(t)\hat{x}_i(t)\sum_{k=1}^{K}a_{i,k}(t)$
-and
-$\mathcal{I}_k^0(t)=
-\{i:a_{i,k}(t)=1,\ x_i^0(t)>0\}$.
-The initial computation energy is
-$E_k^0(t)=
-\sum_{i\in\mathcal{I}_k^0(t)}
-\kappa\bigl(f_{i,k}^{0}(t)\bigr)^2x_i^0(t)C_i(t)$,
-where $f_{i,k}^{0}(t)$ follows \eqref{eq:opt_f}.
-For users associated with UAV $k$, set
-$x_i(t)=\eta_k^*(t)x_i^0(t)$, where
-}
-\begin{equation}
-\textcolor{change}{
-\eta_k^*(t)=
-\begin{cases}
-1, & E_k^0(t)\le\Delta_k(t),\\[1mm]
-\dfrac{\Delta_k(t)}{E_k^0(t)},
-& E_k^0(t)>\Delta_k(t).
-\end{cases}
-}
-\label{eq:safety_scaling_factor}
-\end{equation}
-\textcolor{change}{
-CPU and bandwidth allocations are then recomputed using
-the corrected ratios; users with $x_i(t)=0$ receive no
-offloading resources.
-}
 
-\textcolor{change}{
-\noindent\textbf{Proposition 1 (Feasibility of Offloading Correction):}
-\emph{For fixed candidate positions, user associations, and
-task workloads satisfying \eqref{eq:safety_movement_conditions},
-the ideal rule \eqref{eq:safety_scaling_factor} ensures both
-phase-wise energy constraints. For each UAV $k$, it also
-minimizes $\|\eta\mathbf{x}_k^0-\mathbf{x}_k^0\|_2$
-over feasible uniform scalings $0\le\eta\le1$, where
-$\mathbf{x}_k^0=(x_i^0)_{i\in\mathcal{I}_k^0}$.}
-}
-
-\textcolor{change}{
-\noindent\emph{Proof:}
-Suppress the slot index and let $\omega_i^0=x_i^0C_i$.
-For $\mathcal{I}_k^0\ne\varnothing$ and $0<\eta\le1$,
-\eqref{eq:opt_f} gives
-}
-\begin{equation}
-\textcolor{change}{
-\begin{aligned}
-f_{i,k}^{*}(\eta\mathbf{x}_k^0)
-&=
-F_{\mathrm{UAV}}
-\frac{\sqrt{\eta\omega_i^0}}
-{\sum_{j\in\mathcal{I}_k^0}\sqrt{\eta\omega_j^0}}
-=f_{i,k}^{0},\\
-E_k^{\mathrm{comp}}(\eta\mathbf{x}_k^0)
-&=\eta E_k^0.
-\end{aligned}
-}
-\label{eq:safety_homogeneity}
-\end{equation}
-\textcolor{change}{
-At $\eta=0$, computation energy is zero.
-Thus, \eqref{eq:safety_scaling_factor} selects the largest
-$\eta\in[0,1]$ satisfying $\eta E_k^0\le\Delta_k$,
-which ensures service feasibility while preserving
-flight feasibility.
-Since
-$\|\eta\mathbf{x}_k^0-\mathbf{x}_k^0\|_2
-=(1-\eta)\|\mathbf{x}_k^0\|_2$,
-this choice minimizes the correction distance along the
-specified ray. The zero-proposal case is immediate.
-Positive uniform scaling also preserves the bandwidth
-allocation in \eqref{eq:opt_b}.
-\hfill$\square$
-}
-
-\textcolor{change}{
-\noindent\emph{Remark (Implementation and Scope):}
-The minimum-distance result applies to the ideal scaling rule.
-Numerically, a conservative margin and ratio thresholding
-are followed by resource recomputation. If service feasibility
-is lost, offloading is set to zero for the affected UAVs
-and resources are recomputed.
-Only decisions passing both final energy checks within
-the prescribed numerical tolerance are executed;
-otherwise, the episode terminates without updating
-UAV positions or battery energy.
-Energy feasibility is therefore enforced as an execution
-constraint. This does not establish global optimality
-of the joint problem or recursive feasibility.
-Failure of the finite movement search does not establish
-infeasibility over the continuous action space.
-}
 \subsection{Training Mechanisms}\label{subsec:training}
 Although the attention-enhanced MDP provides a compact state representation,
 training an effective policy remains challenging. The reason is that critical
@@ -2606,6 +2438,9 @@ frozen-policy inference and scheduling operations onboard.
 
 \section{Simulation Results}\label{sec:experiment}
 In our simulation, the task area is $500 \times 500 \,\text{m}^2$, comprising $K=2$ UAVs equipped with MEC servers, $M=30$ ground users, and $N_w =4$ wireless charging towers (WCTs). The UAVs fly at a fixed altitude of $H=100\,\text{m}$, and the WCTs are installed at a height of $70\,\text{m}$. In each time slot, every UAV jointly determines its flight direction, flight speed, and user offloading ratios. The total service horizon is divided into $50$ time slots, with each slot lasting $8\,\text{s}$. Within a time slot, the UAV flies for $1\,\text{s}$ and utilizes the remaining $7\,\text{s}$ to hover, provide offloading services, and receive wireless charging. The users are distributed according to a hotspot cluster model, where the hotspots rotate across different stages to simulate the spatio-temporal migration of task demands in urban areas. The main simulation parameters are listed in Table~\ref{tab:param}.
+
+\textcolor{change}{%
+In the energy safety layer, offloading-only candidates use scaling factors $\{0.75,0.5,0.25,0\}$, while joint candidates combine five headings (the proposed heading, the direction toward the nearest WCT, and offsets of $\pm\pi/2$ and $\pi$), five speed ratios $\{0,0.25,0.5,0.75,1\}$, and three offloading scales $\{1,0.5,0\}$. Including the original action proposal, at most $80$ feasibility checks are performed during the candidate search in each slot.}
 
 \textcolor{change}{
 The reference signaling format requires 5,266 bytes per

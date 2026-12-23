@@ -1072,28 +1072,21 @@ can be executed.}\\
 - A constrained-MDP, action projection, or equivalent approach would make the formulation stronger.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer's careful reading. 
-% 
-In response, we introduce an energy safety layer
-that checks and corrects the proposed decisions before execution.
-%
-Energy feasibility is therefore imposed as a hard requirement
-on executed actions under the adopted phase-based energy model,
-while the low-battery penalty encourages preventive recharging.\\
-% 
-\indent The detailed modifications are as follows (Sec.~V.C):
-
-(Sec.~IV)
-\textcolor{change}{
-Based on $h(t)$, the outer-layer SAC actor generates a proposed
-continuous action, including UAV movement commands and
-offloading ratios $\hat{x}_i(t)$.
-The movement safety filter first determines candidate UAV
-positions that satisfy the flight-energy constraint and
-provide sufficient energy for baseline hovering.
-These positions are used to perform the distance-priority
-user association described below.
-}
+\indent We sincerely thank the reviewer for this valuable comment. Energy feasibility is explicitly enforced as a hard constraint on executed actions, whereas the low-battery penalty serves to guide UAVs toward preventive energy replenishment.\\
+\indent Following the reviewer's suggestion, we have introduced an energy safety layer in Sec.~IV-C. Prior to execution at each time slot, the safety layer evaluates the feasibility of the Actor's action proposal across both the flight and service phases. If the original proposal is infeasible, the safety layer selects the feasible action with the minimum Euclidean distance to the original proposal in the normalized action space from a finite candidate set constructed by scaling down offloading ratios or jointly adjusting flight headings, flight speeds, and offloading ratios. If no feasible candidate action is found, physical execution is rejected and the current episode terminates with UAV positions and battery levels unchanged, ensuring that no action violating the phase-wise energy constraints is executed. Both DARS and all baseline models are trained and evaluated in the same environment incorporating this safety layer.\\
+\indent The detailed modifications are as follows (Sec.~IV-C and Sec.~V):\\
+(Sec.~IV-C, Energy Safety Layer)\\
+\textcolor{change}{%
+\indent To enforce energy causality during UAV operation, DARS incorporates a pre-execution energy safety layer that imposes the phase-wise energy constraints~\eqref{prob:P1i} and~\eqref{prob:P1j} on executed actions. The safety layer evaluates every action proposal prior to execution and modifies it whenever necessary.\\
+\indent Given the normalized action proposal $\bm{a}(t)$ from the Actor, the safety layer first checks whether each UAV satisfies the flight-phase energy constraint~\eqref{prob:P1i}. For a flight-feasible action, distance-priority user association and the closed-form resource allocations in Sec.~IV-A are evaluated at the predicted post-flight UAV positions. The resulting hovering energy, computation energy, and harvested wireless energy are then used to verify the service-phase energy constraint~\eqref{prob:P1j}.\\
+\indent If the original action proposal satisfies the feasibility requirements, it is executed directly. Otherwise, the safety layer constructs a finite candidate action set through two types of adjustments: (i) preserving the proposed movement while proportionally scaling down user offloading proposals to reduce computation energy; and (ii) jointly adjusting flight headings (including the direction toward the nearest WCT), flight speeds, and offloading ratios to balance flight energy consumption and wireless charging opportunities. Let $\mathcal{F}(t)$ denote the set of candidate actions passing the complete feasibility check. When $\mathcal{F}(t)\neq\varnothing$, the safety layer executes the candidate with the minimum Euclidean distance to the original proposal in the normalized action space:
+\begin{align}
+    \bm{a}^{\mathrm{sel}}(t)\in\arg\min_{\bm{a}'\in\mathcal{F}(t)}\left\|\bm{a}'-\bm{a}(t)\right\|_2^2.
+\end{align}
+This mechanism preserves the original policy intent as closely as possible while ensuring feasibility. If $\mathcal{F}(t)=\varnothing$, physical execution is rejected and the current episode terminates with UAV positions and battery levels unchanged. Since only actions passing both phase-wise checks are permitted to execute, all executed actions satisfy the phase-wise energy constraints~\eqref{prob:P1i}--\eqref{prob:P1j} at every executed time slot.}\\
+(Sec.~V)\\
+\textcolor{change}{%
+\indent In the energy safety layer, offloading-only candidates use scaling factors $\{0.75,0.5,0.25,0\}$, while joint candidates combine five headings (the proposed heading, the direction toward the nearest WCT, and offsets of $\pm\pi/2$ and $\pi$), five speed ratios $\{0,0.25,0.5,0.75,1\}$, and three offloading scales $\{1,0.5,0\}$. Including the original action proposal, at most $80$ feasibility checks are performed during the candidate search in each slot.}
 \,\\}
 
 \emph{\textbf{Comment 5:} Long-term energy sustainability is not sufficiently demonstrated
