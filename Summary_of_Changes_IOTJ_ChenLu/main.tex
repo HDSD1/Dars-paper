@@ -317,47 +317,19 @@ interactions during offline training.
 % 
 % 
 % 
-\emph{\textbf{Comment 4:}  The DARS framework consists of an online decision branch and a learning update branch. Have the authors considered the potentially substantial signaling overhead associated with this framework?}
+\emph{\textbf{Comment 4:} Is the DARS framework intended to run onboard the UAVs? If so, can its computational complexity support onboard execution?}
 
-% 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer's careful reading.
-%
-In response, We have added the online complexity analysis in Sec.~IV.
-For fixed UAV and WCT counts, network widths, and
-safety-search settings, the complexity is
-$\mathcal{O}(M^2)$ with respect to the number of users.
-The evaluated Actor contains 352,702 parameters,
-requiring approximately 1.35 MiB of FP32 weight storage.
-The compact model and bounded scheduling operations
-support the intended onboard implementation for the
-considered system size.\\
-% 
-\indent The detailed modifications are as follows (Sec.~V.E):\\
-% 
-\textcolor{change}{
-\indent For fixed network widths, Actor inference requires
-$\mathcal{O}(M^2+MK)$ operations, greedy association
-requires $\mathcal{O}(MK\log(MK))$, and closed-form
-allocation and offloading correction require
-$\mathcal{O}(MK)$.
-Let $C_{\mathrm{mov}}$ denote the bounded movement-safety
-search cost. The per-UAV online complexity is therefore
-}
-\textcolor{change}{
+\indent We sincerely thank the reviewer for this valuable comment. In the DARS framework, network training and parameter updates are conducted entirely offline in a simulator; during online deployment, each UAV only executes forward inference of the frozen Actor network together with the cascaded scheduling operations including the energy safety layer onboard (see Sec.~III-A and Sec.~IV-E). We have updated the complete online computational complexity analysis in Sec.~IV-E. For fixed UAV count $K$, WCT count $N_w$, network widths, and safety-layer candidate-check bound $L_{\mathrm{cand}}$, the per-slot online computational complexity scales as $\mathcal{O}(M^2)$ with respect to the number of users $M$. Under the default setting ($K=2$, $M=30$, $L_{\mathrm{cand}}=80$), the deployed onboard Actor network contains only $203{,}090$ parameters (approximately $0.77$~MiB of FP32 weight storage), without requiring the Twin Critics or replay buffer onboard; the measured mean per-slot online decision time on CPU is $3.33\pm0.16$~ms, accounting for $0.042\%$ of the $8$-s time slot. The modest model storage overhead and bounded per-slot decision latency indicate that DARS is feasible for real-time onboard deployment at the considered system scale.\\
+\indent The detailed modifications are as follows (Sec.~IV-E):\\
+\textcolor{change}{%
+\indent Network training and parameter updates are performed offline, leaving only frozen-policy inference and cascaded scheduling operations onboard. For fixed network widths, Actor forward inference requires $\mathcal{O}(M^2+MK)$ operations per slot. In the energy safety layer, at most $L_{\mathrm{cand}}$ candidate actions are evaluated for feasibility in each slot, including the original action proposal. Each check involves distance-priority greedy user association in $\mathcal{O}(MK\log(MK))$, closed-form resource allocation and energy accounting in $\mathcal{O}(MK)$, and wireless charging power evaluation in $\mathcal{O}(KN_w)$. Therefore, the per-UAV online computational complexity per slot is
 \begin{align}
     \mathcal{O}\!\left(
-        M^2+MK\log(MK)+C_{\mathrm{mov}}
+        M^2 + L_{\mathrm{cand}}\bigl[MK\log(MK) + MK + KN_w\bigr]
     \right).
 \end{align}
-}
-\textcolor{change}{
-\indent For fixed UAV and WCT counts and safety-search settings,
-$C_{\mathrm{mov}}$ is independent of $M$, giving
-$\mathcal{O}(M^2)$ complexity with respect to user count.
-Network updates are performed offline, leaving only
-frozen-policy inference and scheduling operations onboard.
-}
+For fixed UAV count $K$, WCT count $N_w$, and candidate budget $L_{\mathrm{cand}}$, the online computational complexity scales as $\mathcal{O}(M^2)$ with respect to the user count $M$.}
 \,\\}
 
 \emph{\textbf{Comment 5:}  The DARS framework consists of an online decision branch and a learning update branch. Have the authors considered the potentially substantial signaling overhead associated with this framework?}

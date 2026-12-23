@@ -2354,29 +2354,16 @@ This is particularly beneficial for accelerating the backpropagation
 of causal relationships between current service decisions
 and future recharging necessity.
 \textcolor{change}{\subsection{Overall Algorithm and Complexity}\label{subsec:algorithm}}
-\textcolor{change}{
-For fixed network widths, Actor inference requires
-$\mathcal{O}(M^2+MK)$ operations, greedy association
-requires $\mathcal{O}(MK\log(MK))$, and closed-form
-allocation and offloading correction require
-$\mathcal{O}(MK)$.
-Let $C_{\mathrm{mov}}$ denote the bounded movement-safety
-search cost. The per-UAV online complexity is therefore
-}
+\textcolor{change}{%
+Network training and parameter updates are performed offline, leaving only frozen-policy inference and cascaded scheduling operations onboard. For fixed network widths, Actor forward inference requires $\mathcal{O}(M^2+MK)$ operations per slot. In the energy safety layer, at most $L_{\mathrm{cand}}$ candidate actions are evaluated for feasibility in each slot, including the original action proposal. Each check involves distance-priority greedy user association in $\mathcal{O}(MK\log(MK))$, closed-form resource allocation and energy accounting in $\mathcal{O}(MK)$, and wireless charging power evaluation in $\mathcal{O}(KN_w)$. Therefore, the per-UAV online computational complexity per slot is}
 \begin{equation}
-\textcolor{change}{
+\textcolor{change}{%
 \mathcal{O}\!\left(
-M^2+MK\log(MK)+C_{\mathrm{mov}}
-\right).
-}
+M^2 + L_{\mathrm{cand}}\bigl[MK\log(MK) + MK + KN_w\bigr]
+\right).}
 \end{equation}
-\textcolor{change}{
-For fixed UAV and WCT counts and safety-search settings,
-$C_{\mathrm{mov}}$ is independent of $M$, giving
-$\mathcal{O}(M^2)$ complexity with respect to user count.
-Network updates are performed offline, leaving only
-frozen-policy inference and scheduling operations onboard.
-}
+\textcolor{change}{%
+For fixed UAV count $K$, WCT count $N_w$, and candidate budget $L_{\mathrm{cand}}$, the online computational complexity scales as $\mathcal{O}(M^2)$ with respect to the user count $M$.}
 
 
 
