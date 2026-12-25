@@ -564,7 +564,7 @@ In this part, we have updated the comparison results to include the newly added 
         Since QMIX is only applicable to discrete action spaces, we discretize the action space in our experiments to make it compatible with our system.
         }
 \end{itemize}
-
+%
 \indent The updated versions of the comparison results are presented in Fig.~\ref{fig:comparisons}
 \,\\}
 
@@ -582,7 +582,6 @@ Moreover, for the energy consumption model, we have considered the impact of env
 Based on this, we have further refined Eq.~(1) and formulated an energy consumption model for rotary-wing UAVs in the presence of wind following the approach in \cite{windmodel}.\\
 \indent The detailed modifications are as follows (Sec.~VI.D):\\
 % 
-
 \,\\}
 
 \emph{\textbf{Comment 3:}  Although the introduction section and the work talks about WPT and trajectories, its indication in the contribution points is not visible. The authors should clarify if the work involves trajectory planning and WPT consideration, and if so it should be mentioned in the contributions also without making the contribution points too long and overwhelming.}
@@ -881,7 +880,7 @@ Similarly, this emergency strategy can also be applied to cases of WCTs failure 
 - User association \(a_{i,k}(t)\) is included as an optimization variable in P1.
 - In the actual DARS algorithm, association is performed using a distance-based greedy rule.
 - Therefore, association is not actually learned or jointly optimized by the proposed RL policy.
-- Please make the formulation and implementation consistent.}
+- Please make the formulation and implementation consistent.- Please also evaluate whether the greedy rule can select a worse UAV in terms of latency, computation resources, bandwidth, or battery condition.}
 
 \cb{\textbf{RESPONSE:}\\
 \indent We sincerely thank the reviewer for this comment. 
@@ -1161,30 +1160,27 @@ In response, we have corrected writing errors in the paper such as the misspelli
 In response, we have corrected writing errors in the paper such as the misspelling of “Specifilly,” and ensured overall consistency and accuracy in language and formatting.
 %
 \,\\}
-
-\noindent\begin{minipage}{\linewidth}
-\setlength{\parindent}{1.4em}
 \emph{\textbf{Comment 11:} Baseline fairness should be made clearer
 - The paper states that the baselines use the same environment, state/action spaces, reward, and training budget.
 - Please report the network size/parameter count and training cost of DARS and the baselines.
 - Please also clarify whether baseline hyperparameters were independently tuned.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer for this valuable comment. Section~V-A now compares the network parameter counts and offline training costs of DARS and the baselines. We have also clarified the hyperparameter settings.\\
-\indent In the default scenario ($K=2$, $M=30$), the Actor and Critic networks of DARS have a combined parameter count of $590{,}964$, exceeding those of the baselines by $0.41\%$--$4.39\%$. All methods use the same simulation environment, state and action spaces, reward function, number of training episodes, and maximum number of slots per episode. We trained each method with five independent random seeds. Table~III reports the parameter counts and mean wall-clock times for all five methods.\\
-\indent We used identical values for the shared training hyperparameters and retained each algorithm's specific settings. We did not conduct additional hyperparameter searches for individual baselines in this comparison. For each run, we selected the best checkpoint using the same validation set and selection criterion across all methods. We then evaluated the selected checkpoints on a separate test set.\\
-\indent The following changes appear in Sec.~V-A (Baseline Algorithms).\\
+\indent We sincerely thank the reviewer for this valuable comment. We have added a comparison of the network parameter counts and offline training costs of DARS and the baseline algorithms in Sec.~V-A, and further clarified the hyperparameter settings.\\
+\indent Under the default scenario ($K=2$, $M=30$), the Actor and Critic networks of DARS contain $590{,}964$ parameters in total, representing an increase of only $0.41\%$--$4.39\%$ compared with the total network parameter counts of the baseline algorithms. All algorithms use the same simulation environment, state and action spaces, reward function, number of training episodes, and maximum number of slots per episode, and are trained across five independent random seeds. We further report the network parameter counts and offline training times of all methods in Table~III.\\
+\indent Regarding hyperparameter settings, all algorithms share identical common training hyperparameters while retaining their respective algorithm-specific configurations, without additional hyperparameter search for individual baselines in this comparison. Furthermore, all algorithms use the same independent validation set and model selection criterion to determine the best checkpoint, and final evaluation is performed on a separate test set disjoint from the validation set.\\
+\indent The detailed modifications are as follows (Sec.~V-A, Baseline Algorithms):\\
 \textcolor{change}{%
-\indent All methods use the same Actor and Critic learning rates, discount factor, replay buffer capacity, and batch size listed in Table~II. Algorithm-specific hyperparameters are held fixed, with no additional tuning for individual baselines. Table~III compares network parameter counts and offline training costs.}}
+\indent All methods share the common training hyperparameters listed in Table~II, while algorithm-specific hyperparameters are kept fixed without additional tuning for individual baselines. Table~III compares the network parameter counts and offline training costs.}
+\,\\}
 
 \begin{center}
-\begin{minipage}{0.76\linewidth}
-\color{change}
-\centering
+{\color{change}%
 \textbf{TABLE III}\\
 \textsc{Network Parameter Counts and Offline Training Costs ($K=2$, $M=30$)}\par\smallskip
+\footnotesize
 \renewcommand{\arraystretch}{1.12}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\begin{tabular}{lrrrr}
 \toprule
 Algorithm & Actor & Critic & Total & Train Time (min) \\
 \midrule
@@ -1194,16 +1190,9 @@ SAC      & 196,972 & 380,002 & 576,974 & $191.7 \pm 19.3$ \\
 TD3      & 186,136 & 380,002 & 566,138 & $150.5 \pm 14.5$ \\
 MADDPG   & 208,548 & 380,002 & 588,550 & $154.2 \pm 22.6$ \\
 \bottomrule
-\end{tabular*}
-\par\smallskip
-\begin{minipage}{\linewidth}
-\footnotesize
-Times are reported as mean $\pm$ standard deviation across five seeds. For this cost comparison, each timed run includes $6{,}000$ training episodes, periodic validation, and final testing.
-\end{minipage}
-\end{minipage}
+\end{tabular}\par\smallskip
+\parbox{0.78\linewidth}{\footnotesize Times are reported as mean $\pm$ standard deviation across five independent seeds.}}
 \end{center}
-\end{minipage}
-
 \bibliographystyle{IEEEtran}
 \bibliography{reference}
 

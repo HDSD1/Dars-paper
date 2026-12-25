@@ -2557,8 +2557,7 @@ Total training episodes $N_{\mathrm{ep}}$ & $15000$ \\
 
 
 \subsection{Baseline Algorithms}
-For a fair comparison, all baseline methods are evaluated under the identical environment, state/action spaces, reward function, and training budget as the proposed DARS, differing only in their policy representations and learning mechanisms.
-\textcolor{change}{All methods use the same Actor and Critic learning rates, discount factor, replay buffer capacity, and batch size listed in Table~\ref{tab:param}. Algorithm-specific hyperparameters are held fixed, with no additional tuning for individual baselines. Table~\ref{tab:training_cost} compares network parameter counts and offline training costs.}
+For a fair comparison, all baseline methods are evaluated under the identical environment, state/action spaces, reward function, and training budget as the proposed DARS, differing only in their policy representations and learning mechanisms. \textcolor{change}{All methods share the common training hyperparameters listed in Table~\ref{tab:param}, while algorithm-specific hyperparameters are kept fixed without additional tuning for individual baselines. Table~\ref{tab:training_cost} compares the network parameter counts and offline training costs.}
 
 \begin{itemize}
 %\item \textbf{DARS} : A hybrid optimization architecture that couples a TDA-enhanced SAC policy and Dual-Priority PER for efficient continuous control with an exact closed-form analytical solution for resource scheduling.
@@ -2575,9 +2574,9 @@ mechanism and the dual-priority ranking.
 \centering
 \caption{\textcolor{change}{Network Parameter Counts and Offline Training Costs ($K=2$, $M=30$)}}
 \label{tab:training_cost}
-\color{change}
+{\color{change}%
 \footnotesize
-\setlength{\tabcolsep}{2pt}
+\setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.12}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
@@ -2593,8 +2592,8 @@ MADDPG   & 208,548 & 380,002 & 588,550 & $154.2 \pm 22.6$ \\
 \par\smallskip
 \begin{minipage}{\linewidth}
 \footnotesize
-Times are reported as mean $\pm$ standard deviation across five seeds. For this cost comparison, each timed run includes $6{,}000$ training episodes, periodic validation, and final testing.
-\end{minipage}
+% Times are reported as mean $\pm$ standard deviation across five independent seeds ($6{,}000$ training episodes, including periodic validation and final evaluation).
+\end{minipage}}
 \end{table}
 
 % 替换
