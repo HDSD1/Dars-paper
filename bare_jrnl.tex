@@ -789,7 +789,7 @@ reduction performance.
 \textcolor{change}{
 To clearly highlight these differences, Table \ref{table:related_works} provides a detailed comparison between our contributions and the state-of-the-art related works.
 % 
-In summary, this paper develops a task-demand-aware, three-layer DRL framework that jointly coordinates multi-UAV movement, task offloading, user association, and resource allocation to maximize SLRR with wireless UAV replenishment and phase-wise energy constraints.
+In summary, this paper develops a task-demand-aware, three-layer scheduling framework that combines DRL-based multi-UAV movement and task offloading control, distance-priority user association, and closed-form resource allocation to maximize SLRR with wireless UAV replenishment and phase-wise energy constraints.
 }
 
 
@@ -1278,8 +1278,7 @@ complicates the solution process. Third, the task arrival
 process \(\xi_i(t)\) and user mobility are stochastic, making 
 future system states unavailable in advance. Therefore, offline 
 deterministic optimization methods are difficult to apply 
-directly, which motivates the use of a learning-based sequential 
-decision-making framework.
+directly, which motivates \textcolor{change}{a hierarchical decision-making framework for approximately solving \textbf{P1} by combining DRL-based sequential control with low-complexity per-slot user association and resource allocation}.
 
 
 % ============================================================
@@ -1332,13 +1331,11 @@ interactions during offline training.
 }Through this two-branch design, DARS separates long-term mobility and offloading learning from instantaneous resource allocation, while improving the training efficiency under dynamic task demands and battery-constrained UAV operation.
 
 
-The design of DARS follows two principles. First, long-term sequential
+The design of DARS follows \textcolor{change}{three} principles. First, long-term sequential
 decisions, such as UAV movement and task offloading, are handled by DRL
 because they depend on future task arrivals, battery evolution, and charging
-opportunities. Second, instantaneous resource allocation is separated from
-the DRL action space and solved analytically, because it has a tractable
-convex structure once trajectories, associations, and offloading ratios are
-fixed. This decomposition reduces the action dimension of DRL while keeping
+opportunities. \textcolor{change}{Second, the discrete user association variables $\bm{A}$ are excluded from the DRL action space and determined in the middle layer by the deterministic distance-priority greedy rule subject to~\eqref{prob:P1d}--\eqref{prob:P1f}. This design avoids a hybrid discrete--continuous action space while allowing the outer-layer policy to indirectly influence the serving sets $\mathcal{S}_k(t)$ through UAV positioning. Third, given the UAV positions, user association, and offloading ratios,} instantaneous resource allocation is separated from
+the DRL action space \textcolor{change}{and obtained by solving two auxiliary convex subproblems with closed-form solutions}. This decomposition reduces the action dimension of DRL while keeping
 the resource scheduling efficient and interpretable.
 
 
