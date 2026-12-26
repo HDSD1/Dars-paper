@@ -1067,23 +1067,42 @@ This mechanism preserves the original policy intent as closely as possible while
 - Please report survival probability and minimum battery level over multiple runs.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent  We sincerely thank the reviewer for this comment. 
-%
-In response, we have added a comparison of the worst-case user throughput between WUTF and LTCC-UDUA to further validate the fairness performance of our approach, as shown in Fig.~\ref{fig:worst_user}.
-\\
-% 
-\indent The detailed modifications are as follows (Sec. V.C):\\
-% 
-\textcolor{change}{
-Moreover, Fig.~\ref{fig:worst_user} presents the worst-case user throughput under different numbers of UAVs. 
-% 
-It can be observed that in LTCC-UDUA the worst-case user throughput is nearly zero.
-% 
-This is also because LTCC-UDUA tends to keep UAVs in high-density user regions to maximize overall throughput.
-% 
-In contrast, WUTF focuses on fairness, ensuring that even the worst-case users have the opportunity to communicate with UAVs.}
-% 
+\indent We thank the reviewer for pointing out the limitation of the original energy sustainability evaluation. In the revised manuscript, we have added a more challenging energy-constrained evaluation. Specifically, we reduce the initial battery energy and battery capacity of each UAV from $40$~kJ to $26$~kJ, extend the service horizon from $50$ to $80$ time slots, reduce the number of WCTs from $4$ to $2$ diagonally deployed towers, and lower the maximum received charging power per UAV from $200$~W to $180$~W. Furthermore, we train each method across $5$ independent seeds and evaluate each trained model over $50$ test episodes to report the survival probability and minimum residual battery level.\\
+\indent The experimental results (summarized in the table below) show that under this energy-constrained two-WCT setting, DARS achieves a survival probability of $99.6\%$ with an average minimum residual battery level of $8.22$~kJ and an $80$-slot horizon-average SLRR of $32.02\%$, whereas the baseline algorithms achieve survival probabilities ranging from $0\%$ to $40\%$ and horizon-average SLRRs of only $9.74\%$--$17.23\%$. These results confirm the capability of DARS to sustain continuous operation and superior offloading service under constrained energy supply and extended service horizons.}
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrr}
+\toprule
+Algorithm & Survival (\%) & Min. Battery (kJ) & Horizon-Avg. SLRR (\%) & Episode Reward \\
+\midrule
+DARS     & $99.6 \pm 0.9$  & $8.22 \pm 1.02$ & $32.02 \pm 0.77$  & $765.91 \pm 18.77$ \\
+ESAC-PER & $0.0 \pm 0.0$   & $0.56 \pm 0.13$ & $9.74 \pm 0.19$   & $167.42 \pm 4.19$ \\
+SAC      & $40.0 \pm 54.8$ & $5.13 \pm 6.42$ & $17.23 \pm 10.03$ & $373.04 \pm 277.60$ \\
+TD3      & $0.0 \pm 0.0$   & $0.34 \pm 0.11$ & $9.79 \pm 0.22$   & $166.38 \pm 6.09$ \\
+MADDPG   & $40.0 \pm 54.8$ & $4.90 \pm 6.22$ & $16.77 \pm 10.03$ & $361.31 \pm 278.34$ \\
+\bottomrule
+\end{tabular}\par\smallskip
+\parbox{0.88\linewidth}{\footnotesize Results are reported as mean $\pm$ standard deviation across $5$ seeds ($50$ test episodes per seed; $K=2$, $M=30$, $N_w=2$, $B_{\max}=26$~kJ, $T=80$ slots, $P_{\mathrm{th}}=180$~W). Unserved slots following early termination fall back to local execution ($\rho=0$).}
+\end{center}
+
+\cb{\indent The detailed modifications are as follows (Sec.~V-C and Sec.~V-F):\\
+(Sec.~V-C, Ablation Study)\\
+\indent All variants complete the entire 50-slot horizon without battery depletion; therefore, the energy-survival dimension is saturated and does not distinguish the three variants\textcolor{change}{, whereas stricter energy-constrained settings are evaluated in Sec.~V-F}.\\
+(Sec.~V-F, Energy Sustainability Analysis)\\
+\textcolor{change}{%
+\indent To further evaluate the long-term operational capability of DARS under energy-constrained conditions, we reduce the initial battery energy and battery capacity of each UAV from $40$~kJ to $26$~kJ, extend the service horizon from $50$ to $80$ time slots, reduce the number of WCTs from $4$ to $2$ diagonally deployed towers, and lower the maximum received charging power per UAV from $200$~W to $180$~W (with a rated output power budget of $180$~W per WCT, i.e., $360$~W in total).\\
+\indent Each algorithm is trained across five independent random seeds, and each trained model is evaluated over $50$ test episodes. The survival probability is defined as the fraction of test episodes in which all UAVs complete the entire service horizon. The minimum residual battery level is defined as the minimum battery energy recorded across all UAVs at slot boundaries as well as at the end of the flight and service phases within an episode, averaged over all test episodes.\\
+\indent As shown in Fig.~\ref{fig:lowbat_stress_reb}, under this two-WCT energy-constrained setting, DARS achieves a survival probability of $99.6\%$ with an average minimum residual battery level of $8.22$~kJ. In contrast, both SAC and MADDPG achieve a survival probability of $40\%$, whereas neither ESAC-PER nor TD3 completes the full service horizon. Evaluating the horizon-average SLRR across all $80$ slots (where unserved slots after early termination fall back to local execution with zero latency reduction), DARS attains $32.02\%$, outperforming SAC ($17.23\%$), MADDPG ($16.77\%$), TD3 ($9.79\%$), and ESAC-PER ($9.74\%$) by $1.86\times$--$3.29\times$. Moreover, the survival probability of DARS remains between $98\%$ and $100\%$ across all training seeds, demonstrating stable long-horizon operation and sustained offloading performance under constrained energy supply.}
 \,\\}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{fig/fig_lowbat_stress_1x4.pdf}
+    \caption{\textcolor{change}{Energy sustainability comparison under constrained battery capacity, extended service horizon, reduced charging power, and two diagonal WCTs ($B_{\max}=26$~kJ, $T=80$ slots, $N_w=2$, $P_{\mathrm{th}}=180$~W).}}
+    \label{fig:lowbat_stress_reb}
+\end{figure*}
 
 % 3.6
 \emph{\textbf{Comment 6:} The hotspot model is highly structured

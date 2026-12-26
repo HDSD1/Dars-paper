@@ -2609,7 +2609,7 @@ representation and the replay mechanism.
 \subsection{Ablation Study}
 To quantify the contribution of the proposed components, we construct two variants by independently removing the Task-Demand Attention  module and the dual-priority replay mechanism while keeping all other settings unchanged. The results are averaged over the final 500 training episodes across three independent seeds. As shown in Fig.~\ref{fig:ablation_curves}, the complete DARS achieves a steady-state reward of 
 $710.46\pm11.19$, an SLRR of $0.4740\pm0.0077$, and an average delay of $7.5809\pm0.1108$~s. Compared with DARS without TDA, the complete model improves the reward by 15.56\%, increases the SLRR by 6.36 percentage points, and reduces the average delay by 10.79\%. These results confirm that TDA is primarily responsible for extracting demand-dependent spatial and temporal features. Compared with DARS without dual-priority replay, the complete model improves the reward by 2.22\% and reduces the delay by 1.76\%. Moreover, removing dual-priority replay increases the reward deviation from 11.19 to 22.25, indicating that prioritizing demand-shift and energy-critical transitions improves post-convergence stability.
-Fig.~\ref{fig:radar} provides a complementary visualization based on the final 50 evaluation episodes. All variants complete the entire 50-slot horizon without battery depletion; therefore, the energy-survival dimension is saturated and does not distinguish the three variants.
+Fig.~\ref{fig:radar} provides a complementary visualization based on the final 50 evaluation episodes. All variants complete the entire 50-slot horizon without battery depletion; therefore, the energy-survival dimension is saturated and does not distinguish the three variants\textcolor{change}{, whereas stricter energy-constrained settings are evaluated in Sec.~\ref{subsec:energy_sustainability}}.
 \subsection{Scalability Analysis}
 
 
@@ -2868,6 +2868,26 @@ qualitative interpretation of how TDA captures time-varying demand
 patterns and adjusts the policy representation accordingly. The
 performance benefit of TDA is further supported by the quantitative
 ablation results in Fig.~\ref{fig:ablation_curves}.
+
+
+\subsection{\textcolor{change}{Energy Sustainability Analysis}}
+\label{subsec:energy_sustainability}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{fig/fig_lowbat_stress_1x4.pdf}
+    \caption{\textcolor{change}{Energy sustainability comparison under constrained battery capacity, extended service horizon, reduced charging power, and two diagonal WCTs ($B_{\max}=26$~kJ, $T=80$ slots, $N_w=2$, $P_{\mathrm{th}}=180$~W).}}
+    \label{fig:lowbat_stress}
+\end{figure*}
+
+\textcolor{change}{%
+To further evaluate the long-term operational capability of DARS under energy-constrained conditions, we reduce the initial battery energy and battery capacity of each UAV from $40$~kJ to $26$~kJ, extend the service horizon from $50$ to $80$ time slots, reduce the number of WCTs from $4$ to $2$ diagonally deployed towers, and lower the maximum received charging power per UAV from $200$~W to $180$~W (with a rated output power budget of $180$~W per WCT, i.e., $360$~W in total).}
+
+\textcolor{change}{%
+Each algorithm is trained across five independent random seeds, and each trained model is evaluated over $50$ test episodes. The survival probability is defined as the fraction of test episodes in which all UAVs complete the entire service horizon. The minimum residual battery level is defined as the minimum battery energy recorded across all UAVs at slot boundaries as well as at the end of the flight and service phases within an episode, averaged over all test episodes.}
+
+\textcolor{change}{%
+As shown in Fig.~\ref{fig:lowbat_stress}, under this two-WCT energy-constrained setting, DARS achieves a survival probability of $99.6\%$ with an average minimum residual battery level of $8.22$~kJ. In contrast, both SAC and MADDPG achieve a survival probability of $40\%$, whereas neither ESAC-PER nor TD3 completes the full service horizon. Evaluating the horizon-average SLRR across all $80$ slots (where unserved slots after early termination fall back to local execution with zero latency reduction), DARS attains $32.02\%$, outperforming SAC ($17.23\%$), MADDPG ($16.77\%$), TD3 ($9.79\%$), and ESAC-PER ($9.74\%$) by $1.86\times$--$3.29\times$. Moreover, the survival probability of DARS remains between $98\%$ and $100\%$ across all training seeds, demonstrating stable long-horizon operation and sustained offloading performance under constrained energy supply.}
 
 
 \subsection{\textcolor{change}{Discussion}}
