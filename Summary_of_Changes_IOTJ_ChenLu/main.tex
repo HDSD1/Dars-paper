@@ -332,92 +332,31 @@ interactions during offline training.
 For fixed UAV count $K$, WCT count $N_w$, and candidate budget $L_{\mathrm{cand}}$, the online computational complexity scales as $\mathcal{O}(M^2)$ with respect to the user count $M$.}
 \,\\}
 
-\emph{\textbf{Comment 5:}  The DARS framework consists of an online decision branch and a learning update branch. Have the authors considered the potentially substantial signaling overhead associated with this framework?}
+\emph{\textbf{Comment 5:} In the middle layer, user association is performed greedily according to distance priority, starting from the nearest feasible active-user--UAV pair. Is there room for further optimization of this strategy?}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer's careful reading.
-%
-In response, We agree that distance-priority greedy association leaves
-room for further optimization.
-We have added a comparison with two literature-inspired
-alternatives, Matching and Swap, considering both total SLRR
-and execution time (Sec.~V.F).
-Across three training seeds, Matching provides negligible
-SLRR improvement, whereas Swap improves the mean per-slot
-total SLRR by 1.77\%, 2.13\%, and 5.06\% under nominal,
-high-load, and low-battery conditions, respectively.
-The corresponding mean execution times are 4.99--8.29~ms
-for Swap and 0.28--0.34~ms for Greedy in our CPU measurements.
-These paired-state results clarify the performance--runtime
-tradeoff: Greedy remains our default low-overhead choice,
-while Swap offers additional improvement when the
-computational budget permits.\\
-\indent The detailed modifications are as follows (Sec.~V.F):\\
-% 
-\textcolor{change}{
-\indent The distance-priority association provides a computationally
-efficient solution but does not explicitly account for the
-latency impact of resource sharing among associated users.
-Therefore, further improvement may be possible.
-To examine this tradeoff, we compare the proposed greedy
-association with two literature-inspired alternatives:
-}
+\indent We sincerely thank the reviewer for this valuable comment. We have added a comparative evaluation of user association strategies in the revised manuscript. Specifically, building upon the original distance-priority greedy association (\textbf{Greedy}), we introduce two local-search refinement strategies: single-user reassignment (\textbf{Greedy + Transfer}) and joint single-user reassignment and pairwise user exchange (\textbf{Greedy + Transfer + Swap}). Holding the system state, UAV movement decisions, task offloading ratios, and the set of associated users fixed, we evaluate the performance gains and computational overhead of these association strategies across different numbers of UAVs.\\
+\indent Experimental results show that in the default setting ($K=2, M=30$), \textbf{Greedy + Transfer} and \textbf{Greedy + Transfer + Swap} yield average per-slot total SLRR gains of $0.55\%$ and $0.56\%$ over \textbf{Greedy}, respectively. As the number of UAVs increases to $K=6$, the corresponding gains rise to $4.35\%$ and $4.40\%$. These results indicate that further optimization over distance-priority greedy association offers limited gain in the default scenario, whereas the potential benefit of association refinement grows with the number of UAVs due to increased coverage overlap. Meanwhile, the two local-search strategies incur $2.62\times$--$17.23\times$ and $3.03\times$--$41.90\times$ the evaluation time of \textbf{Greedy}, respectively. Considering both scheduling performance and computational efficiency, DARS retains distance-priority greedy association as the default strategy. We have added the corresponding experimental results and discussion in the revised manuscript.\\
+\indent The detailed modifications are as follows (Sec.~V-G, Impact of User Association Strategies):\\
+\textcolor{change}{%
+\indent In the middle layer, DARS adopts a distance-priority greedy association strategy (\textbf{Greedy}) to determine user associations satisfying the coverage and capacity constraints with low computational overhead. However, this strategy does not explicitly account for resource-load differences across UAVs or the impact of inter-user resource sharing on task completion latency. To evaluate the room for further optimization and the associated computational cost, we consider two local-search-based refinement strategies:}
 \begin{itemize}
-    \item \textcolor{change}{
-    \textbf{Matching:}
-    Following the many-to-one matching mechanism in
-    \cite{sun2024twotimescale}, users request their preferred
-    UAVs, while each UAV retains its preferred applicants
-    subject to its association capacity.
-    We replace the pricing-based preferences in the reference
-    with estimated SLRR gains under nominal CPU and bandwidth
-    allocations of $F_{\mathrm{UAV}}/N_{\max}$ and $W/N_{\max}$.
-    Users without an acceptable match execute locally.
-    }
-    \item \textcolor{change}{
-    \textbf{Swap:}
-    Following the two-phase matching strategy in
-    \cite{wang2025matching}, an initial association is
-    constructed through distance- and rate-based matching.
-    Feasible user transfers and pairwise exchanges are then
-    evaluated using the original SLRR objective.
-    Each candidate undergoes resource allocation and energy
-    correction, and only improvements are accepted.
-    The search terminates when no improving candidate remains
-    or the prescribed computational budget is exhausted.
-    }
+    \item \textcolor{change}{%
+    \textbf{Greedy + Transfer:} Inspired by~\cite{wong2018distributed}, starting from the Greedy association, each iteration evaluates the change in per-slot total SLRR resulting from reassigning a single offloading user to another feasible UAV satisfying the coverage and capacity constraints, and selects the feasible transfer yielding the largest positive gain.}
+    \item \textcolor{change}{%
+    \textbf{Greedy + Transfer + Swap:} Building upon single-user transfer, we further incorporate the pairwise user-exchange mechanism in~\cite{wang2025matching}, allowing two offloading users associated with different UAVs under mutual coverage to swap their serving UAVs. In each iteration, both single-user transfers and pairwise exchanges are jointly evaluated, and the feasible operation that maximizes the total SLRR improvement is selected.}
 \end{itemize}
-\textcolor{change}{
-\indent The comparison uses three independently trained DARS policies
-under nominal(original experiment), high-load($P_{hot}=0.95,P_{cold}=0.4$), low-battery($B_{max}=30$) conditions.
-At each sampled state, all methods share the same UAV positions
-and initial offloading proposals.
-The alternatives are evaluated without changing subsequent
-states.
-}
-\textcolor{change}{
-\indent Fig.~\ref{fig:association_comparison} shows that Matching
-provides negligible improvement, whereas Swap increases
-the mean per-slot total SLRR by 0.1015, 0.1333, and 0.2293
-under nominal, high-load, and low-battery conditions,
-respectively, at 14.9--24.2 times the runtime of Greedy.
-Thus, Greedy is retained for its low computational cost,
-while Swap offers additional gains at higher search cost.
-}
+\textcolor{change}{%
+\indent For both refinement strategies, each candidate association recomputes the closed-form CPU frequency and bandwidth allocations in Sec.~IV-A and undergoes phase-wise feasibility verification. The search terminates when no improving feasible operation remains or the prescribed search budget is reached.\\
+\indent For a fair comparison, we fix $M=30$, vary the number of UAVs $K$ from $2$ to $6$, and perform paired evaluations across five independently trained DARS models under each setting. At every sampled slot, all strategies share the same system state, UAV movement decisions, task offloading ratios, and set of associated users. Alternative associations are evaluated solely for the current slot without altering subsequent state transitions.\\
+\indent As shown in Fig.~\ref{fig:association_comparison}(a), when $K=2$, Greedy + Transfer and Greedy + Transfer + Swap yield average per-slot total SLRR gains of $0.55\%$ and $0.56\%$ over Greedy, respectively, and the gains remain below $1.5\%$ at $K=3$. As the number of UAVs increases, the room for association optimization grows, reaching $4.35\%$ and $4.40\%$ at $K=6$ for Greedy + Transfer and Greedy + Transfer + Swap, respectively. Notably, across all tested fleet sizes, incorporating pairwise user exchanges contributes less than $0.05$ percentage points of additional gain beyond single-user transfer, indicating that single-user transfer already captures most of the local optimization benefit.\\
+\indent As shown in Fig.~\ref{fig:association_comparison}(b), the additional computational overhead of both refinement strategies increases with $K$. At $K=6$, the per-slot evaluation time rises from $0.07$~ms for Greedy to $1.14$~ms for Greedy + Transfer and $2.77$~ms for Greedy + Transfer + Swap (corresponding to additional runtimes of $1.07$~ms and $2.71$~ms, respectively). Considering the limited performance gain in small-scale multi-UAV settings alongside computational efficiency, DARS retains distance-priority greedy association as its default strategy. For networks with larger UAV fleets, developing association mechanisms that jointly balance resource load and computational efficiency remains a promising direction.}
 \,\\}
 
 \begin{figure*}[!t]
     \centering
-    \subfloat[Total SLRR gain.]{
-        \includegraphics[width=0.47\linewidth]
-    {fig/association_slrr_gain_absolute.pdf}}
-    \hfill
-    \subfloat[Runtime.]{
-        \includegraphics[width=0.47\linewidth]
-        {fig/association_runtime.pdf}}
-    \caption{\textcolor{change}{
-    Association performance--runtime tradeoff.
-    }}
+    \includegraphics[width=0.88\textwidth]{fig/fig_r3_1_association_1x2.pdf}
+    \caption{\textcolor{change}{Performance and runtime comparison of user association strategies across different numbers of UAVs ($M=30$, $B_{\max}=40$~kJ, five seeds): (a) relative per-slot total SLRR gain over Greedy; (b) single-thread CPU evaluation time for user association and resource allocation.}}
     \label{fig:association_comparison}
 \end{figure*}
 

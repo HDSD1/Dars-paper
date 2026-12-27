@@ -2890,6 +2890,37 @@ Each algorithm is trained across five independent random seeds, and each trained
 As shown in Fig.~\ref{fig:lowbat_stress}, under this two-WCT energy-constrained setting, DARS achieves a survival probability of $99.6\%$ with an average minimum residual battery level of $8.22$~kJ. In contrast, both SAC and MADDPG achieve a survival probability of $40\%$, whereas neither ESAC-PER nor TD3 completes the full service horizon. Evaluating the horizon-average SLRR across all $80$ slots (where unserved slots after early termination fall back to local execution with zero latency reduction), DARS attains $32.02\%$, outperforming SAC ($17.23\%$), MADDPG ($16.77\%$), TD3 ($9.79\%$), and ESAC-PER ($9.74\%$) by $1.86\times$--$3.29\times$. Moreover, the survival probability of DARS remains between $98\%$ and $100\%$ across all training seeds, demonstrating stable long-horizon operation and sustained offloading performance under constrained energy supply.}
 
 
+\subsection{\textcolor{change}{Impact of User Association Strategies}}
+\label{subsec:association_discussion}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.88\textwidth]{fig/fig_r3_1_association_1x2.pdf}
+    \caption{\textcolor{change}{Performance and runtime comparison of user association strategies across different numbers of UAVs ($M=30$, $B_{\max}=40$~kJ, five seeds): (a) relative per-slot total SLRR gain over Greedy; (b) single-thread CPU evaluation time for user association and resource allocation.}}
+    \label{fig:association_comparison}
+\end{figure*}
+
+\textcolor{change}{%
+In the middle layer, DARS adopts a distance-priority greedy association strategy (\textbf{Greedy}) to determine user associations satisfying the coverage and capacity constraints with low computational overhead. However, this strategy does not explicitly account for resource-load differences across UAVs or the impact of inter-user resource sharing on task completion latency. To evaluate the room for further optimization and the associated computational cost, we consider two local-search-based refinement strategies:}
+\begin{itemize}
+    \item \textcolor{change}{%
+    \textbf{Greedy + Transfer:} Inspired by~\cite{wong2018distributed}, starting from the Greedy association, each iteration evaluates the change in per-slot total SLRR resulting from reassigning a single offloading user to another feasible UAV satisfying the coverage and capacity constraints, and selects the feasible transfer yielding the largest positive gain.}
+    \item \textcolor{change}{%
+    \textbf{Greedy + Transfer + Swap:} Building upon single-user transfer, we further incorporate the pairwise user-exchange mechanism in~\cite{wang2025matching}, allowing two offloading users associated with different UAVs under mutual coverage to swap their serving UAVs. In each iteration, both single-user transfers and pairwise exchanges are jointly evaluated, and the feasible operation that maximizes the total SLRR improvement is selected.}
+\end{itemize}
+\textcolor{change}{%
+For both refinement strategies, each candidate association recomputes the closed-form CPU frequency and bandwidth allocations in Sec.~\ref{subsec:closed_form} and undergoes phase-wise feasibility verification. The search terminates when no improving feasible operation remains or the prescribed search budget is reached.}
+
+\textcolor{change}{%
+For a fair comparison, we fix $M=30$, vary the number of UAVs $K$ from $2$ to $6$, and perform paired evaluations across five independently trained DARS models under each setting. At every sampled slot, all strategies share the same system state, UAV movement decisions, task offloading ratios, and set of associated users. Alternative associations are evaluated solely for the current slot without altering subsequent state transitions.}
+
+\textcolor{change}{%
+As shown in Fig.~\ref{fig:association_comparison}(a), when $K=2$, Greedy + Transfer and Greedy + Transfer + Swap yield average per-slot total SLRR gains of $0.55\%$ and $0.56\%$ over Greedy, respectively, and the gains remain below $1.5\%$ at $K=3$. As the number of UAVs increases, the room for association optimization grows, reaching $4.35\%$ and $4.40\%$ at $K=6$ for Greedy + Transfer and Greedy + Transfer + Swap, respectively. Notably, across all tested fleet sizes, incorporating pairwise user exchanges contributes less than $0.05$ percentage points of additional gain beyond single-user transfer, indicating that single-user transfer already captures most of the local optimization benefit.}
+
+\textcolor{change}{%
+As shown in Fig.~\ref{fig:association_comparison}(b), the additional computational overhead of both refinement strategies increases with $K$. At $K=6$, the per-slot evaluation time rises from $0.07$~ms for Greedy to $1.14$~ms for Greedy + Transfer and $2.77$~ms for Greedy + Transfer + Swap (corresponding to additional runtimes of $1.07$~ms and $2.71$~ms, respectively). Considering the limited performance gain in small-scale multi-UAV settings alongside computational efficiency, DARS retains distance-priority greedy association as its default strategy. For networks with larger UAV fleets, developing association mechanisms that jointly balance resource load and computational efficiency remains a promising direction.}
+
+
 \section{Conclusion}
 
 This paper investigates the joint optimization of UAV trajectories, task offloading, and resource allocation to maximize the service latency reduction ratio in multi-UAV-assisted MEC systems with WCT-enabled wireless charging. To tackle the sparse reward dilemma induced by energy depletion, we propose a hierarchical task-demand-aware reinforcement learning framework, called DARS. In the outer layer, a SAC policy embedded with multi-head self-attention jointly determines the continuous trajectories and offloading ratios. In the inner layer, square-root proportional closed-form solutions for computation frequency and bandwidth allocation are derived via the KKT conditions. Furthermore, dual-priority PER and $n$-step returns are combined to reinforce the learning of critical terminal transitions. Simulation results demonstrate that DARS outperforms existing baselines in
