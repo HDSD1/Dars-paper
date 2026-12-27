@@ -880,21 +880,22 @@ Similarly, this emergency strategy can also be applied to cases of WCTs failure 
 - User association \(a_{i,k}(t)\) is included as an optimization variable in P1.
 - In the actual DARS algorithm, association is performed using a distance-based greedy rule.
 - Therefore, association is not actually learned or jointly optimized by the proposed RL policy.
-- Please make the formulation and implementation consistent.- Please also evaluate whether the greedy rule can select a worse UAV in terms of latency, computation resources, bandwidth, or battery condition.}
+- Please make the formulation and implementation consistent.
+- Please also evaluate whether the greedy rule can select a worse UAV in terms of latency, computation resources, bandwidth, or battery condition.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer for this comment. 
-% 
-In response, we have revised the description of the contribution of ``communication value'' in Sec.I to clarify its role and distinguish it from conventional reward shaping.\\
-\indent The detailed modifications are as follows (Sec.~I):\\
-% 
-In the proposed WUTF algorithm, we present a novel metric called \textit{communication value}, which quantifies the contribution of UAV-BSs to regional communication fairness. 
-% 
-\textcolor{change}{
-Unlike conventional reward shaping that only provides auxiliary signals to accelerate convergence, communication value is a problem-driven metric and a key element of the optimization objective.  
-% 
-This metric is further integrated into a carefully designed reward function, which balances long-term communication fairness, total system throughput, and communication efficiency.
-}
+\indent We sincerely thank the reviewer for the valuable comments. We have revised the relevant descriptions in Sec.~II, Sec.~III-B, and Sec.~IV to further clarify the relationship between the original joint optimization problem and the hierarchical solution framework of DARS.\\
+\indent Specifically, the user association matrix $\bm{A}$ is a decision variable in the original joint optimization problem \textbf{P1}. To reduce computational complexity, DARS adopts a hierarchical decision-making framework to approximately solve \textbf{P1}. In this framework, the outer-layer DRL policy determines UAV movement and task offloading decisions; the middle layer determines user association based on the predicted post-flight UAV positions via a deterministic distance-priority greedy rule satisfying constraints (20d)--(20f); and the inner layer obtains closed-form resource allocations by solving two auxiliary convex subproblems. This design avoids a hybrid discrete--continuous action space while allowing the outer-layer policy to indirectly influence user association through UAV positioning.\\
+\indent Furthermore, we evaluated the quality of user association decisions during the actual operation of DARS. Holding the system state, UAV movement decisions, and task offloading ratios fixed, we recomputed the corresponding resource allocations and task completion latencies under alternative feasible UAV associations for each associated offloading user.\\
+\indent In the default setting ($K=2$, $M=30$), we evaluated five independently trained DARS models over $5$ test episodes each ($1{,}250$ executed time slots in total). Across all $12{,}845$ user association decisions with positive offloading, an alternative feasible UAV could provide lower task completion latency, more computation resources, more bandwidth resources, and higher post-flight residual battery energy in $1.63\%$, $2.51\%$, $2.83\%$, and $2.06\%$ of cases, respectively. Decisions in which an alternative feasible UAV simultaneously improved all four metrics accounted for only $0.73\%$.\\
+\indent The detailed modifications are as follows (Sec.~II, Sec.~III-B, and Sec.~IV):\\
+(Sec.~II, Related Work)\\
+\textcolor{change}{%
+\indent In summary, this paper develops a task-demand-aware, three-layer scheduling framework that combines DRL-based multi-UAV movement and task offloading control, distance-priority user association, and closed-form resource allocation to maximize SLRR with wireless UAV replenishment and phase-wise energy constraints.}\\
+(Sec.~III-B, Problem Formulation)\\
+\indent Therefore, offline deterministic optimization methods are difficult to apply directly, which motivates \textcolor{change}{a hierarchical decision-making framework for approximately solving \textbf{P1} by combining DRL-based sequential control with low-complexity per-slot user association and resource allocation}.\\
+(Sec.~IV, Proposed DARS Framework)\\
+\indent The design of DARS follows \textcolor{change}{three} principles. First, long-term sequential decisions, such as UAV movement and task offloading, are handled by DRL because they depend on future task arrivals, battery evolution, and charging opportunities. \textcolor{change}{Second, the discrete user association variables $\bm{A}$ are excluded from the DRL action space and determined in the middle layer by the deterministic distance-priority greedy rule subject to (20d)--(20f). This design avoids a hybrid discrete--continuous action space while allowing the outer-layer policy to indirectly influence the serving sets $\mathcal{S}_k(t)$ through UAV positioning. Third, given the UAV positions, user association, and offloading ratios,} instantaneous resource allocation is separated from the DRL action space \textcolor{change}{and obtained by solving two auxiliary convex subproblems with closed-form solutions}. This decomposition reduces the action dimension of DRL while keeping the resource scheduling efficient and interpretable.
 \,\\}
 
 %3.2
