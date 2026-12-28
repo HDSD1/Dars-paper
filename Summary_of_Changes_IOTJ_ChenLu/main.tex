@@ -504,20 +504,16 @@ A task-demand attention encoder preserves user-specific representations alongsid
 To reduce the learned action space, the cascaded design determines user association by a distance-priority greedy rule and computes CPU and bandwidth allocations through closed-form solutions to auxiliary edge-delay subproblems.}
 \,\\}
 
-\emph{\textbf{Comment 2:} The current challenges are defined in the 3rd and 4th paragraph of the introduction section seems generalised and missing connection. However, exact novelty of the work need to be clarified and clearly defined such as: what were the characteristics/properties that previous works considered, what they did not consider , what are their drawbacks, etc. Then in the next paragraph, the authors should address those limitations and linking DARS  and its solutions to the drawbacks which will make it more clearer.}
+\emph{\textbf{Comment 2:} The introduction section mentions 4 contributions where the first 3 points focus only on DARS. I would request the authors to make the first point as framing of the problem with the novel contributions(what parameters are considered for novelty), after which 2nd and 3rd point can mention about the proposed work DARS and its contributions.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer's careful reading.
-%
-In response, we have refined both the charging and energy consumption models to address these concerns.
-% 
-In this part, for the charging model, inspired by \cite{charger1}, we have discussed the practical limitations of additive power from multiple WCTs and incorporated the effect of wave interference in overlapping charging zones to address potential interference when multiple WCTs charge a UAV simultaneously.
-%
-Moreover, for the energy consumption model, we have considered the impact of environmental factors, particularly wind speed, which significantly affects the propulsion energy of rotary-wing UAVs.
-% 
-Based on this, we have further refined Eq.~(1) and formulated an energy consumption model for rotary-wing UAVs in the presence of wind following the approach in \cite{windmodel}.\\
-\indent The detailed modifications are as follows (Sec.~VI.D):\\
-% 
+\indent We sincerely thank the reviewer for this valuable suggestion. We have reorganized the main contributions in the Introduction (Sec.~I) accordingly. Specifically, the first contribution now focuses on formulating the joint optimization problem for multi-UAV MEC with wireless replenishment from fixed wireless charging towers (WCTs), explicitly highlighting key modeling factors including migrating task hotspots, position-dependent wireless charging during hovering, phase-wise energy constraints, and the total SLRR objective. The second and third contributions then present the core designs of the proposed DARS framework, covering the three-layer cascaded scheduling architecture with closed-form resource allocation and the phase-wise energy safety layer, as well as the task-demand attention encoder, dual-priority experience replay, and $n$-step returns. Finally, the fourth contribution summarizes the comparative evaluations against representative DRL baselines across different system scales and performance metrics.\\
+\indent The detailed modifications are as follows (Sec.~I):\\
+\textcolor{change}{%
+\indent $\bullet$ We formulate a joint trajectory, offloading, association, and resource-allocation problem for multi-UAV MEC with wireless replenishment from fixed WCTs. The formulation combines migrating task hotspots, position-dependent charging during hovering, and separate flight- and service-phase energy constraints to maximize total SLRR. It captures how UAV positioning couples current service gains with energy availability for subsequent service.\\
+\indent $\bullet$ We develop DARS to combine learned UAV movement and offloading decisions, distance-priority greedy association, and closed-form CPU and bandwidth allocation. The closed-form solutions are optimal for the auxiliary edge-delay subproblems, while an energy safety layer enforces both phase-wise energy constraints on executed actions.\\
+\indent $\bullet$ We design a task-demand attention encoder that retains user-specific information alongside a permutation-invariant global context to generate permutation-equivariant offloading decisions. Dual-priority replay combines TD error with reward deviations, while $n$-step returns propagate the consequences of service and energy decisions across time.\\
+\indent $\bullet$ We evaluate DARS against stochastic, deterministic, and multi-agent DRL baselines under different user densities, hotspot intensities, and UAV fleet sizes, considering cumulative reward, task completion latency, energy--delay efficiency, and training efficiency.}
 \,\\}
 
 \emph{\textbf{Comment 3:}  Although the introduction section and the work talks about WPT and trajectories, its indication in the contribution points is not visible. The authors should clarify if the work involves trajectory planning and WPT consideration, and if so it should be mentioned in the contributions also without making the contribution points too long and overwhelming.}
