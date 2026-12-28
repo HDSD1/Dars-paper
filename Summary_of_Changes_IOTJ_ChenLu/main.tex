@@ -482,29 +482,26 @@ presented in Fig. \ref{fig:trajectory}.
 \emph{\textbf{Comment 1:} The current challenges are defined in the 3rd and 4th paragraph of the introduction section seems generalised and missing connection. However, exact novelty of the work need to be clarified and clearly defined such as: what were the characteristics/properties that previous works considered, what they did not consider , what are their drawbacks, etc. Then in the next paragraph, the authors should address those limitations and linking DARS  and its solutions to the drawbacks which will make it more clearer.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer for this comment. 
-%
-In response, we have added two state-of-the-art DRL-based UAV trajectory planning algorithms, MADDPG \cite{maddpg} and QMIX \cite{qmix}, as additional baselines in our experiments to further validate the superiority of our proposed WUTF algorithm.
-% 
-In this part, we have updated the comparison results to include the newly added algorithms and provided a more comprehensive evaluation under different parameter settings.\\
-% 
-\indent The detailed modifications are as follows (Sec.~V.C):
-% 
-% (1)~New Baselines:
-\begin{itemize}
-    \item \textcolor{change}{MADDPG \cite{maddpg}}:
-        \textcolor{change}{It is a multi-agent extension of the DDPG algorithm, designed to address the challenges of continuous action spaces in multi-agent environments.
-        % 
-        MADDPG adopts a deterministic policy, where each actor directly outputs corresponding actions instead of sampling from a probability distribution.
-        }
-    \item \textcolor{change}{QMIX \cite{qmix}}:
-        \textcolor{change}{It is a value-based multi-agent reinforcement learning algorithm that extends the deep Q-learning to cooperative multi-agent settings.
-        % 
-        Since QMIX is only applicable to discrete action spaces, we discretize the action space in our experiments to make it compatible with our system.
-        }
-\end{itemize}
-%
-\indent The updated versions of the comparison results are presented in Fig.~\ref{fig:comparisons}
+\indent We sincerely thank the reviewer for this insightful comment. We have reorganized the discussion of research motivation, limitations of existing studies, and key challenges in the Introduction (Sec.~I) to more clearly distinguish our work from prior studies. Specifically, we clarify the limitations of existing works from three perspectives, namely the coupling between UAV service and wireless energy replenishment, demand awareness under dynamic task hotspots, and the joint optimization of heterogeneous scheduling decisions, and further explain the corresponding mechanisms in DARS and their design motivations.\\
+\indent The detailed modifications are as follows (Sec.~I):\\
+\textcolor{change}{%
+\indent Existing studies address several aspects of UAV service and energy management.
+First, Wang et al.~\cite{wang2024joint} jointly optimized trajectory, association, offloading, and resources to reduce system energy consumption, without incorporating in-mission energy replenishment.
+Wireless-powered MEC studies have considered energy transfer from access points or UAVs to ground computing devices~\cite{huang2020drl_wpmec,zhou2024decomposition}.
+For UAV-side replenishment, Song et al.~\cite{song2024energy} considered laser charging from a high-altitude platform, whereas Chu et al.~\cite{chu2023speed_replenishment} and Arribas et al.~\cite{arribas2021recharge} studied replenishment scheduling for data collection and persistent communication coverage, respectively.
+These settings differ from jointly scheduling partial computation offloading and hovering-based charging within the coverage of fixed WCTs.
+Second, stochastic computation arrivals have been considered in UAV-MEC scheduling~\cite{zhang2018stochastic}.
+Wang et al.~\cite{wang2023dynamic_charging} further combined dynamic hotspot demands with UAV recharging, but used prescribed service durations rather than completion delays determined by partial offloading and shared CPU and bandwidth resources.
+Third, attention-based DRL has been applied to offloading and resource allocation~\cite{chen2024attention_offloading}, while standard prioritized replay ranks transitions by TD error~\cite{schaul2016per}.
+For the considered setting, demand-sensitive user representations and replay priorities that additionally account for reward deviations motivate the proposed design.\\
+\indent These considerations give rise to three coupled challenges.
+First, UAV hovering positions determine both service opportunities and the energy harvested from fixed WCTs, requiring a balance between immediate latency reduction and the energy available for subsequent service.
+Second, migrating task hotspots change favorable service positions and resource competition among users, requiring scheduling decisions to adapt to spatial demand shifts while accounting for access to WCTs.
+Third, continuous UAV movement and offloading ratios, discrete user association, and computation and bandwidth allocation interact through service latency and energy constraints; learning all these decisions directly enlarges the action space.\\
+\indent To address these challenges, we propose DARS to maximize total service latency reduction ratio (SLRR).
+A soft actor-critic outer layer learns UAV headings, speeds, and offloading ratios using demand, position, and battery information, while an energy safety layer enforces flight-phase and service-phase energy feasibility on executed actions.
+A task-demand attention encoder preserves user-specific representations alongside global demand context, and dual-priority replay combines TD error with reward deviations associated with changes in service demand or energy conditions.
+To reduce the learned action space, the cascaded design determines user association by a distance-priority greedy rule and computes CPU and bandwidth allocations through closed-form solutions to auxiliary edge-delay subproblems.}
 \,\\}
 
 \emph{\textbf{Comment 2:} The current challenges are defined in the 3rd and 4th paragraph of the introduction section seems generalised and missing connection. However, exact novelty of the work need to be clarified and clearly defined such as: what were the characteristics/properties that previous works considered, what they did not consider , what are their drawbacks, etc. Then in the next paragraph, the authors should address those limitations and linking DARS  and its solutions to the drawbacks which will make it more clearer.}
