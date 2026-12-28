@@ -1079,18 +1079,26 @@ In response, we have corrected writing errors in the paper such as the misspelli
 
 \emph{\textbf{Comment 8:} Closed-form allocation is not the same as solving the original latency objective
 - The final completion latency is based on
-\[
+\begin{align*}
 T_i(t)=\max\{T_i^{loc}(t),T_i^{edge}(t)\}.
-\]
+\end{align*}
 - The closed-form resource allocation solves separate edge-side subproblems rather than directly minimizing this original max-latency objective.
 - Please quantify the gap between the proposed decomposition and direct optimization of the original latency objective.
 - The claim of optimality should be limited to the specific subproblems P2 and P3.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent  We sincerely thank the reviewer for this comment.  
-% 
-In response, we have corrected writing errors in the paper such as the misspelling of “Specifilly,” and ensured overall consistency and accuracy in language and formatting.
-%
+\indent We sincerely thank the reviewer for this valuable comment. We have revised the relevant descriptions in Sec.~I, Sec.~IV, and Sec.~IV-A to clarify that the optimality of the closed-form solutions applies specifically to the two auxiliary subproblems \textbf{S1} and \textbf{S2}, which minimize the edge computation and transmission delay components, respectively, whereas the final task completion latency and SLRR are evaluated according to the original max-latency model in \textbf{P1}.\\
+\indent To quantitatively evaluate the performance loss introduced by this decomposition, we compared the closed-form resource allocation against direct optimization of the original objective while holding the DARS-generated UAV trajectories, user associations, and task offloading ratios fixed. Specifically, by introducing auxiliary variables $\tau_i(t)$ satisfying $\tau_i(t)\ge T_i^{\mathrm{loc}}(t)$ and $\tau_i(t)\ge T_i^{\mathrm{edge}}(t)$, we jointly optimized the CPU frequency and bandwidth allocations to maximize the cumulative SLRR in \textbf{P1}. The resulting resource allocations were verified through slot-by-slot battery evolution to satisfy all phase-wise energy constraints.\\
+\indent In the default setting ($K=2$, $M=30$, $T=50$), we evaluated five independently trained DARS models over $5$ test episodes each ($25$ episodes and $1{,}250$ slots in total). The mean cumulative SLRRs achieved by the closed-form resource allocation and direct optimization are $309.99\pm17.52$ and $311.82\pm17.46$, respectively. Taking direct optimization as the reference, the mean relative performance gap of the closed-form allocation is $0.59\%\pm0.21\%$. These results indicate that, in the tested scenario, the closed-form resource allocation avoids online iterative optimization while incurring only a minor performance loss.\\
+\indent The detailed modifications are as follows (Sec.~I, Sec.~IV, and Sec.~IV-A):\\
+(Sec.~I, Introduction)\\
+\textcolor{change}{%
+\indent $\bullet$ We develop DARS to combine learned UAV movement and offloading decisions, distance-priority greedy association, and closed-form CPU and bandwidth allocation. The closed-form solutions are optimal for the auxiliary edge-delay subproblems, while an energy safety layer enforces both phase-wise energy constraints on executed actions.}\\
+(Sec.~IV, Proposed DARS Framework)\\
+\indent \textcolor{change}{Third, given the UAV positions, user association, and offloading ratios,} instantaneous resource allocation is separated from the DRL action space \textcolor{change}{and obtained by solving two auxiliary convex subproblems with closed-form solutions}.\\
+(Sec.~IV-A, Inner-Layer Closed-Form Resource Allocation)\\
+\textcolor{change}{%
+\indent Given the UAV positions and offloading ratios determined by the outer layer and the user association obtained by the middle layer, we introduce two auxiliary resource-allocation subproblems: computation allocation, denoted by \textbf{S1}, and bandwidth allocation, denoted by \textbf{S2}. They minimize the computation and transmission delay components of the edge-offloading branch, respectively, and are formulated in the following two subsections. The resulting closed-form solutions are optimal for these auxiliary subproblems, while task completion latency and SLRR are evaluated using the original max-latency model in \textbf{P1}.}
 \,\\}
 
 
