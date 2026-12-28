@@ -595,38 +595,20 @@ In summary, this paper develops a task-demand-aware, three-layer DRL framework t
 \emph{\textbf{Comment 5:}  The system model defines the channel model based on the LoS links. The authors need to clarify that are all the ground to air and air to ground assumed to be always LoS or why there is no NLoS links. }
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer's careful reading for pointing out this ambiguity.
-%
-In response, We have revised the description to make this explicit. The user--UAV communication model incorporates both LoS and
-NLoS propagation, rather than assuming that all links are
-always LoS.
-Specifically, the NLoS probability is
-$P^{\mathrm{NLoS}}_{i,k}(t)=1-P^{\mathrm{LoS}}_{i,k}(t)$,
-and both probabilities and their respective attenuation
-factors are included in the effective channel gain.\\
-\indent The detailed modifications are as follows (Sec.~III.A):\,\\}
-\textcolor{change}{
-\indent We adopt a probabilistic LoS/NLoS propagation model for
-user--UAV communication~\cite{alhourani2014optimal,azari2018uav_los},
-rather than assuming that all links are always LoS.
-Both propagation conditions are incorporated through their
-elevation-dependent probabilities and additional attenuation
-factors.
-}
-\\
+\indent We sincerely thank the reviewer for the careful reading and for pointing out this inaccuracy in our wording. This ambiguity arose from an imprecise phrasing in the original manuscript: our channel model already incorporates both LoS and NLoS propagation rather than assuming that all links are always LoS. Specifically, the NLoS probability is $P^{\mathrm{NLoS}}_{i,k}(t)=1-P^{\mathrm{LoS}}_{i,k}(t)$, and both propagation probabilities along with their respective additional attenuation factors are included in the expected channel gain. We have corrected the description in Sec.~III-A accordingly to state the probabilistic LoS/NLoS model explicitly.\\
+\indent The detailed modifications are as follows (Sec.~III-A):\\
+\textcolor{change}{%
+\indent We adopt a probabilistic LoS/NLoS propagation model for user--UAV communication~\cite{alhourani2014optimal,azari2018uav_los}, rather than assuming that all links are always LoS. Both propagation conditions are incorporated through their elevation-dependent probabilities and additional attenuation factors.}\\
 \indent The three-dimensional distance between $u_k$ and $m_i$ is
-\begin{align}\label{eq:dist_uav_gu}
+\begin{align}\label{eq:dist_uav_gu_reb}
     d_{i,k}(t)
     =
     \sqrt{
         \left\|\bm{q}_k(t)-\bm{p}_i(t)\right\|_2^{2}+H^{2}
     },
 \end{align}
-and the corresponding elevation angle is
-$\vartheta_{i,k}(t)
-=\frac{180}{\pi}\arcsin\!\left(H/d_{i,k}(t)\right)$
-in degrees. The probability of establishing an LoS link is given by
-\begin{align}\label{eq:losprob}
+and the corresponding elevation angle is $\vartheta_{i,k}(t)=\frac{180}{\pi}\arcsin\!\left(H/d_{i,k}(t)\right)$ in degrees. The probability of establishing an LoS link is given by
+\begin{align}\label{eq:losprob_reb}
     P_{i,k}^{\mathrm{LoS}}(t)
     =
     \frac{1}{
@@ -636,7 +618,7 @@ in degrees. The probability of establishing an LoS link is given by
     }.
 \end{align}
 \indent The expected channel gain is expressed as
-\begin{align}\label{eq:channel}
+\begin{align}\label{eq:channel_reb}
     g_{i,k}(t)
     =
     K_0^{-1}d_{i,k}^{-\alpha_{\mathrm{pl}}}(t)
@@ -646,21 +628,13 @@ in degrees. The probability of establishing an LoS link is given by
         P_{i,k}^{\mathrm{NLoS}}(t)\mu_{\mathrm{NLoS}}
     \bigr)^{-1},
 \end{align}
-where $K_0=(4\pi f_c/c)^{2}$ is the reference path loss at
-unit distance, with $f_c$ the carrier frequency and $c$ the
-speed of light; $\alpha_{\mathrm{pl}}$ is the path loss
-exponent; $a_e$ and $b_e$ are environment-dependent constants
-determined by the building density and height distribution;
-$P_{i,k}^{\mathrm{NLoS}}(t)=1-P_{i,k}^{\mathrm{LoS}}(t)$;
-and $\mu_{\mathrm{NLoS}}>\mu_{\mathrm{LoS}}\ge 1$ are the
-additional attenuation factors of the LoS and NLoS links,
-respectively.\\
+where $K_0=(4\pi f_c/c)^{2}$ is the reference path loss at unit distance, with $f_c$ the carrier frequency and $c$ the speed of light; $\alpha_{\mathrm{pl}}$ is the path loss exponent; $a_e$ and $b_e$ are environment-dependent constants determined by the building density and height distribution; $P_{i,k}^{\mathrm{NLoS}}(t)=1-P_{i,k}^{\mathrm{LoS}}(t)$; and $\mu_{\mathrm{NLoS}}>\mu_{\mathrm{LoS}}\ge 1$ are the additional attenuation factors of the LoS and NLoS links, respectively.
+\,\\}
 % 2.6
 \emph{\textbf{Comment 6:}  The subproblems in the proposed solution are mentioned as P2 and P3 before formally defining it or providing details about where it is discussed. Also naming it P2, P3 creates confusion as the main problem is P1 whereas P2 and P3 are the solution defined subproblems and not the main subproblems. The authors are advised to consider changing the convention to S1, S2 and define it properly or provide the context where the first usage appears.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer's careful reading.
-%
+\indent We sincerely thank the reviewer for the careful reading.
 In response, we have renamed \textbf{P2} and \textbf{P3} as \textbf{S1}
 and \textbf{S2}, respectively, and updated their occurrences
 throughout the manuscript.
@@ -679,6 +653,9 @@ and bandwidth allocation, denoted by \textbf{S2}.
 They minimize the computation and transmission delay components
 of the edge-offloading branch, respectively, and are formulated
 in the following two subsections.
+The resulting closed-form solutions are optimal for these
+auxiliary subproblems, while task completion latency and SLRR
+are evaluated using the original max-latency model in \textbf{P1}.
 }
 
 \emph{\textbf{Comment 7:}  The results in 6b, 6c and 7b, 7c depict the avg delay and the delay reduction ratio which might be interrelated and redundant. The authors are advised to depict some more 2-3 metrics such as energy consumption, avg. time taken for per slot decision or total time taken or some tradeoffs in comparison to other works. Further the abstract should highlight the technical improvements in \% also which is currently missing.}
