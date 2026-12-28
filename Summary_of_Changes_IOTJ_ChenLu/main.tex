@@ -1070,11 +1070,50 @@ In response, we have added the index terms after the abstract.\\
 - This would provide stronger evidence that the method actually scales to multi-UAV deployments.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent  We sincerely thank the reviewer for this comment.  
-% 
-In response, we have corrected writing errors in the paper such as the misspelling of “Specifilly,” and ensured overall consistency and accuracy in language and formatting.
-%
+\indent We sincerely thank the reviewer for this valuable comment. Following the reviewer's suggestion, we have added a multi-UAV scalability evaluation under different numbers of UAVs in Sec.~V-D (Fig.~8 in the revised manuscript; see Fig.~\ref{fig:sens_K_reb}).\\
+\indent Specifically, while keeping the number of users $M=30$, the number of WCTs $N_w=4$, and all other environmental parameters unchanged, we vary the number of UAVs $K$ from $2$ to $6$, expanding the continuous action-space dimension from $36$ to $48$. Under each UAV fleet size, DARS and all baseline algorithms are trained across five independent random seeds, and each trained model is evaluated over $50$ test episodes.\\
+\indent Experimental results show that as the number of UAVs increases from $2$ to $6$, the mean episode reward of DARS rises monotonically from $618.02$ to $931.13$ (with the average SLRR increasing from $41.36\%$ to $65.76\%$), while the mean task completion delay decreases monotonically from $8.45$~s to $4.93$~s. Across all five fleet sizes, DARS consistently achieves the best performance, improving the average SLRR by $2.49\%$--$6.99\%$ and reducing the average completion delay by $3.84\%$--$8.61\%$ relative to the strongest baseline at each scale.\\
+\indent The detailed modifications are as follows (Sec.~V-D, Impact of the Number of UAVs):\\
+\textcolor{change}{%
+\indent Fig.~\ref{fig:sens_K_reb} evaluates fleet sizes from $K=2$ to $6$ with $M=30$ and $B_{\max}=40$~kJ across five independent seeds, where the continuous action dimension $3K+M$ expands from $36$ to $48$.\\
+\indent \textit{a) Episode reward:} As $K$ increases from $2$ to $6$, additional UAVs share computation workloads and expand spatial coverage, raising the mean episode reward of DARS monotonically from $618.02$ to $931.13$ (with average SLRR increasing from $0.4136$ to $0.6576$) and outperforming ESAC-PER, SAC, TD3, and MADDPG by $4.96\%$, $9.06\%$, $15.04\%$, and $12.24\%$ on average, respectively.\\
+\indent \textit{b) Average delay:} DARS monotonically reduces the mean completion delay from $8.45$~s at $K=2$ to $4.93$~s at $K=6$, achieving average reductions of $6.17\%$, $9.27\%$, $13.80\%$, and $11.81\%$ relative to the four baselines, respectively.\\
+\indent \textit{c) Energy--delay efficiency:} DARS attains the highest mean efficiency of $0.879~\mathrm{Mb/(kJ\cdot s)}$, exceeding the four baselines by $10.05\%$, $16.25\%$, $27.41\%$, and $22.26\%$, respectively; the efficiency peaks at $K=3$ and decreases moderately thereafter as a fixed ground workload is served by more hovering UAVs.\\
+\indent \textit{d) Training sample efficiency:} Despite the expanding action space, DARS improves $\mathrm{AUC}\;\rho$ by $7.30\%$, $8.04\%$, $14.51\%$, and $14.08\%$ over the four baselines, respectively, demonstrating scalable multi-UAV coordination.}
 \,\\}
+
+\begin{figure*}[!t]
+    \centering
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_sens_K_reward_bar.pdf}
+        \caption{Episode reward}
+        \label{fig:sens_K_reward_reb}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_sens_K_delay_bar.pdf}
+        \caption{Average delay}
+        \label{fig:sens_K_delay_reb}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_sens_K_ede_bar.pdf}
+        \caption{Energy--delay efficiency}
+        \label{fig:sens_K_ede_reb}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_sens_K_train_auc_bar.pdf}
+        \caption{Training sample efficiency}
+        \label{fig:sens_K_auc_reb}
+    \end{subfigure}
+    \caption{\textcolor{change}{Performance comparison under different numbers of UAVs.}}
+    \label{fig:sens_K_reb}
+\end{figure*}
 
 
 \emph{\textbf{Comment 8:} Closed-form allocation is not the same as solving the original latency objective
