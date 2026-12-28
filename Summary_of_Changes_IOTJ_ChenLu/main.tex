@@ -531,11 +531,11 @@ To reduce the learned action space, the cascaded design determines user associat
     \resizebox{\linewidth}{!}{
         \begin{tabular}{c|c|c|c|c|c|c|c|c|c|c}
             \hline
-             & \cite{hao2024priority}
-             & \cite{lee2024multiagent}
-             & \cite{song2024wireless}
+             & \cite{hao2024joint_tmc}
+             & \cite{lee2024marl}
+             & \cite{song2024energy}
              & \cite{tang2024multi}
-             & \cite{liu2024heterogeneous}
+             & \cite{chen2024attention_offloading}
              & \cite{zhao2024safe}
              & \cite{zhou2024decomposition}
              & \cite{wang2025airground}
@@ -555,7 +555,7 @@ To reduce the learned action space, the cascaded design determines user associat
             \rowcolor{gray!20}
             Artificial Intelligence-Driven Approach
             & $\surd$ & $\surd$ & $\surd$ & $\surd$ &
-            & $\surd$ & $\surd$ & $\surd$ & & $\surd$ \\
+            $\surd$ & $\surd$ & $\surd$ & $\surd$ & & $\surd$ \\
             %
             Multi-layer Control-Oriented Resource Allocation
             & & & & $\surd$ &
@@ -564,7 +564,7 @@ To reduce the learned action space, the cascaded design determines user associat
             \rowcolor{gray!20}
             Latency-Oriented Optimization
             & $\surd$ & & & $\surd$ &
-            & & & & $\surd$ & $\surd$ \\
+            $\surd$ & & & & $\surd$ & $\surd$ \\
             %
             Energy-Safe Learning-Based Control
             & & & & &
@@ -577,17 +577,11 @@ To reduce the learned action space, the cascaded design determines user associat
 \emph{\textbf{Comment 4:}  A comparative study table based on recent works and their consideration of metrics/factors, objectives, drawbacks under the literature survey section would help in enhancing the clarity and the contributions.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer's careful reading.
-%
-In response, we have added a comprehensive comparison Table~\ref{table:related_works} that summarizes the key considerations and contributions of our work in contrast to the state-of-the-art studies\\
-% 
-\indent The detailed modifications are as follows (Sec.~II):\\
-% 
-\textcolor{change}{
-To clearly highlight these differences, Table \ref{table:related_works} provides a detailed comparison between our contributions and the state-of-the-art related works.
-% 
-In summary, this paper develops a task-demand-aware, three-layer DRL framework that jointly coordinates multi-UAV movement, task offloading, user association, and resource allocation to maximize SLRR with wireless UAV replenishment and phase-wise energy constraints.
-}\,\\}
+\indent We sincerely thank the reviewer for this constructive suggestion. We have added Table~\ref{table:related_works} in Sec.~II to compare our work with representative recent studies across six key design factors, accompanied by a concise synthesis of their optimization objectives and limitations relative to the proposed framework.\\
+\indent The detailed modifications are as follows (Sec.~II, Related Work):\\
+\textcolor{change}{%
+\indent To clearly highlight these differences, Table~\ref{table:related_works} compares representative recent studies with our work across six key dimensions. Specifically, non-learning optimization designs minimize task latency in single-UAV air--ground MEC via iterative convex approximation~\cite{hu2026latency}, lacking online multi-UAV adaptation and in-mission UAV replenishment. Learning-based MEC schemes optimize delay--energy tradeoffs with multi-UAV trajectory control~\cite{hao2024joint_tmc,tang2024multi} or attention-based offloading without trajectory control~\cite{chen2024attention_offloading}, minimize system energy consumption~\cite{lee2024marl}, or maximize completed task throughput~\cite{zhou2024decomposition} (with~\cite{tang2024multi} adopting multi-layer resource scheduling), yet none incorporates UAV-side wireless replenishment or explicit energy-safety guarantees. Meanwhile, wireless-replenished or safe-RL studies focus on single-UAV energy efficiency under aerial/laser charging~\cite{song2024energy,wang2025airground} or single-UAV AoI minimization under CMDP constraints~\cite{zhao2024safe}, rather than latency-oriented multi-UAV partial offloading under dynamic hotspots and fixed WCTs. In summary, this paper develops a task-demand-aware, three-layer scheduling framework that combines DRL-based multi-UAV movement and task offloading control, distance-priority user association, and closed-form resource allocation to maximize SLRR with wireless UAV replenishment and phase-wise energy constraints.}
+\,\\}
 
 
 
