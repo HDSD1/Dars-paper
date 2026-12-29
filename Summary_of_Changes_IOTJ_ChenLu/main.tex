@@ -284,33 +284,20 @@ Therefore, the movement distribution is invariant to user ordering, and the offl
 \emph{\textbf{Comment 3:} The DARS framework consists of an online decision branch and a learning update branch. Have the authors considered the potentially substantial signaling overhead associated with this framework?}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer for this comment.
-%
-In response, Online signaling consists of user-state reports, inter-UAV state exchange, and scheduling grants to users.
-For the considered 30-user, two-UAV system, the reference
-message format requires 5,266 bytes per slot, including
-IPv4/UDP headers. 
-At an assumed effective control-link
-rate of 1 Mbit/s, the serialized communication service time
-is 42.128 ms, corresponding to 0.527\% of the 8-s slot.\\
-\indent The detailed modifications are as follows (Sec.~III.A):\\
-\textcolor{change}{
-\indent DARS is trained offline in a simulator.
-During deployment, users report their positions and task
-states to preassigned reporting UAVs, which exchange these
-reports together with their own positions and battery levels.
-We assume pre-established control links covering the
-considered area, separately from the task-service coverage
-constraint. Each UAV reconstructs the global state and
-deterministically executes the same frozen policy and
-scheduling procedure, applying its own scheduling decisions.
-The learning update branch is not executed during deployment.
-}\\
-(Sec.~IV)\\
-\textcolor{change}{
-\indent and the updated Actor is used for subsequent simulation
-interactions during offline training.
-}
+\indent We sincerely thank the reviewer for this valuable comment. We have clarified the training-and-deployment architecture of DARS in the revised manuscript and analyze its online signaling overhead as follows.\\
+\indent First, DARS adopts an offline centralized training and online onboard inference paradigm. Experience replay, gradient computation, and network parameter updates in the learning update branch are all performed offline in a simulator. During online deployment, each UAV executes the same frozen Actor network together with the deterministic cascaded scheduling procedure. Therefore, apart from initial model deployment, the learning update branch incurs no per-slot online signaling overhead.\\
+\indent Second, online signaling during deployment arises primarily from user-state reporting, inter-UAV state exchange, and user scheduling decision delivery. Each user reports its position, task data size, and task activation status to a preassigned reporting UAV. Subsequently, the UAVs exchange the collected user states together with their own positions and residual battery levels to reconstruct a consistent global state. Since WCT locations are known a priori, the corresponding distance and direction features are computed locally onboard. Moreover, the TDA module extracts dynamic task-demand features directly from the user states, without requiring extra transmission of hotspot locations or user cluster labels.\\
+\indent Under the considered aggregated unicast exchange mechanism, let $B_{\mathrm{GU}}$, $B_{\mathrm{UAV}}$, and $B_{\mathrm{dec}}$ denote the payload sizes of a single user state, a single UAV state, and a single user scheduling decision, respectively. Combining user reporting ($M B_{\mathrm{GU}}$), inter-UAV forwarding of collected user states ($(K-1)M B_{\mathrm{GU}}$) and UAV states ($K(K-1)B_{\mathrm{UAV}}$), and scheduling decision delivery ($M B_{\mathrm{dec}}$), the total per-slot control signaling payload is
+\begin{align}
+    C_{\mathrm{sig}} = M B_{\mathrm{GU}} + (K-1)M B_{\mathrm{GU}} + K(K-1)B_{\mathrm{UAV}} + M B_{\mathrm{dec}} = K M B_{\mathrm{GU}} + K(K-1)B_{\mathrm{UAV}} + M B_{\mathrm{dec}}.
+\end{align}
+Under fixed message record lengths, the online signaling overhead scales as $\mathcal{O}(KM + K^2)$ with respect to the system size, and grows linearly with the number of users $M$ for a fixed number of UAVs $K$. Meanwhile, we recognize that in larger-scale UAV swarms, global state synchronization may introduce higher communication overhead; hierarchical cooperative scheduling and localized information-sharing mechanisms are therefore promising directions for future work.\\
+\indent The detailed modifications are as follows (Sec.~III-A):\\
+\textcolor{change}{%
+\indent DARS is trained offline in a simulator. During deployment, users report their positions and task states to UAVs, which exchange these reports together with their own positions and battery levels. We assume pre-established control links covering the considered area, separately from the task-service coverage constraint. Each UAV reconstructs the global state and deterministically executes the same frozen policy and scheduling procedure, applying its own scheduling decisions. The learning update branch is not executed during deployment.}\\
+(Sec.~IV):\\
+\textcolor{change}{%
+\indent and the updated Actor is used for subsequent simulation interactions during offline training.}
 \,\\}
 % 
 % 

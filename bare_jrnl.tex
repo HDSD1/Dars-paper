@@ -2419,19 +2419,6 @@ In our simulation, the task area is $500 \times 500 \,\text{m}^2$, comprising $K
 \textcolor{change}{%
 In the energy safety layer, offloading-only candidates use scaling factors $\{0.75,0.5,0.25,0\}$, while joint candidates combine five headings (the proposed heading, the direction toward the nearest WCT, and offsets of $\pm\pi/2$ and $\pi$), five speed ratios $\{0,0.25,0.5,0.75,1\}$, and three offloading scales $\{1,0.5,0\}$. Including the original action proposal, at most $80$ feasibility checks are performed during the candidate search in each slot.}
 
-\textcolor{change}{
-The reference signaling format requires 5,266 bytes per
-slot, including user reports, inter-UAV state exchange,
-user grants, and IPv4/UDP headers.
-For an equal effective rate $R_{\mathrm{ctrl}}$ across
-the three sequential communication stages, the service-time
-budget is $T_{\mathrm{ctrl}}=8\times5266/R_{\mathrm{ctrl}}$.
-At 0.1, 1, and 10 Mbit/s, this corresponds to 5.266\%,
-0.527\%, and 0.053\% of the 8-s slot, respectively.
-These are conditional communication budgets rather than
-measured wireless end-to-end delays.
-}
-
 \begin{table}[htbp]
 \centering
 \caption{\textsc{System Parameter Settings}}
