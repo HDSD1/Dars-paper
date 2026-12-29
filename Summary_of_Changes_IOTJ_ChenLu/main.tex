@@ -138,7 +138,7 @@ In this revised version, we have made modifications mainly according to the comm
 \begin{itemize}
   \setlength{\itemsep}{2.5pt}
   \setlength{\parsep}{2pt}
-  \item We have updated the Abstract to incorporate the pre-execution energy safety layer and report quantitative performance gains across different network scales.
+  \item We have updated the Abstract to report specific quantitative performance gains across different user densities, hotspot intensities, and UAV fleet sizes.
   \item We have reorganized the research motivation, limitations of prior studies, technical challenges, and main contributions in Sec.~I (Introduction).
   \item We have added Table~I and expanded the comparative discussion across six technical dimensions to clarify the positioning of our work in Sec.~II (Related Work).
   \item We have clarified the probabilistic LoS/NLoS air-to-ground channel model and its elevation-dependent path-loss parameters in Sec.~III-A (System Model).
@@ -920,12 +920,12 @@ MADDPG   & $40.0 \pm 54.8$ & $4.90 \pm 6.22$ & $16.77 \pm 10.03$ & $361.31 \pm 2
 \indent We sincerely thank the reviewer for this valuable comment. To verify that DARS genuinely learns to adapt to dynamic spatial task demands, we added an evaluation on unseen hotspot patterns in Sec.~V-E.\\
 \indent Specifically, we train DARS under randomized hotspot phases and evaluate the frozen policy zero-shot on unseen hotspot schedules. As illustrated in Fig.~\ref{fig:r3_6_ccw_reb}, under the unseen counterclockwise two-phase migration $\{\mathcal{C}_0,\mathcal{C}_1\}\to\{\mathcal{C}_0,\mathcal{C}_3\}$, UAV~2 continues serving $\mathcal{C}_0$, whereas UAV~1 executes a direct diagonal redeployment from $\mathcal{C}_1$ to $\mathcal{C}_3$ after the hotspot switch while coordinating wireless recharging at nearby WCTs. Across $50$ test episodes, DARS achieves a $100\%$ survival rate ($50/50$), $90.76\%$ hotspot coverage, and an SLRR of $0.6231\pm0.0102$. These results demonstrate that when trained with diverse hotspot transitions, DARS learns a general demand-driven adaptive scheduling policy.}
 
-\begin{figure*}[!t]
+\begin{figure}[!t]
     \centering
-    \includegraphics[width=0.86\textwidth]{fig/fig_r3_6_ccw_1x2.pdf}
-    \caption{\textcolor{change}{Zero-shot UAV trajectories and battery evolution of DARS trained with randomized hotspot phases when evaluated on the unseen counterclockwise two-phase migration $\{\mathcal{C}_0,\mathcal{C}_1\}\to\{\mathcal{C}_0,\mathcal{C}_3\}$.}}
+    \includegraphics[width=0.62\textwidth]{fig/fig_r3_6_ccw_1x2.pdf}
+    \caption{\textcolor{change}{Zero-shot generalization to an unseen hotspot pattern.}}
     \label{fig:r3_6_ccw_reb}
-\end{figure*}
+\end{figure}
 
 \cb{\indent The detailed modifications are as follows (Sec.~V-E, Generalization to Unseen Hotspot Patterns):\\
 \textcolor{change}{%
