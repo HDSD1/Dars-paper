@@ -136,49 +136,14 @@
 In this revised version, we have made modifications mainly according to the comments of reviewers. The major revisions are listed as follows.
 
 \begin{itemize}
-  \item We have added the corresponding index terms after the Abstract and clarified the contribution of “com\-munication value” in Sec.~I (Introduction).
-  % 
-  % \item We have clarified the contribution of “communication value”.
-  % 
-  % \item We have added 3 new references in the first part and the third part in Sec. II (Related Work).
-  % 
-  \item We have added a table of comparison between our work's key considerations and contributions in Sec. II.
-  % 
-  % \item We have clarified that the charging range of each WCT is modeled as a spherical region.
-  %
-  \item We have adjusted the visualizations of the designed flight paths to enhance clarity and interpretability.
-  % 
-  \item We have added 2 state-of-the-art UAV trajectory planning methods, MADDPG and QMIX, as additional baselines to further validate the superiority of our proposed method.
-  % 
-  \item We have refined the WCT modeling in Sec.~III.A~(UAV Charging Model) to indicate that a single WCT cannot charge unlimited UAVs at the same time and clarified that the charging range of each WCT is modeled as a spherical region.
-  % 
-  \item We have introduced a weighting coefficient to ensure that the propulsion and hovering energy costs are comparable to the communication energy cost in Sec.~IV.A (Reward Function).
-  % 
-  \item We have added the theorem of the computational cost of centralized training in Sec.~IV.B.
-  % 
-  \item We have refined the learning curves in Sec.~V.B by adding the shaded area and the moving average curve.
-  %
-  \item We have conducted an experiment to compare the worst user throughput to further validate the fairness performance of our approach.
-  % 
-  \item We have conducted additional large-scale experiments with 12 UAVs to evaluate the scalability and robustness of the proposed WUTF algorithm.
-  % 
-  \item We have added Sec.~VI.A (Experience Buffer Sampling Efficiency) to discuss potential solutions of the sampling efficiency of the stored transitions.
-  % 
-  \item We have added Sec.~VI.B (Reward Sparsity and Exploration Challenges) to address the reward sparsity and exploration inefficiency in a large action space.
-  % 
-  \item We have added Sec.~VI.C (Potential Inter-UAV Communication) to discuss the potential inter-UAV communi\-cation mechanism.
-  % 
-  \item We have refined the charging model to address the potential interference of overlapping charging zones by incorporating the effect of wave interference into simultaneous WCT charging in Sec.~VI.D.
-  % 
-  \item We have refined the energy consumption model to account for the effects of wind in Sec.~VI.D.
-  % 
-  \item We have refined the channel model by incorporating both small-scale and large-scale fading effects in Sec.~VI.D.
-  % 
-  \item We have used a real-world map and dataset collected in Shanghai as an alternative approach to simulate real-world experiments and validate the proposed framework under dynamic conditions in Sec.~VI.E.
-  % 
-  \item We have corrected the spelling errors including “Specifilly” and modified the index notation for clarity, where users use the index $j$ and WCTs use the index $k$.
-  % 
-  % \item We have corrected the spelling errors including “Specifilly” in the paper.
+  \item We have reorganized the research motivation, prior-work limitations, key challenges, and main contributions in Sec.~I (Introduction), added quantitative percentage improvements and the pre-execution energy safety layer in the Abstract, and added a six-dimension comparative summary (\textrm{Table~I}) together with a synthesized related-work discussion in Sec.~II.
+  \item We have clarified the probabilistic LoS/NLoS air-to-ground channel model, the three-level per-slot stochasticity of the multi-stage hot--cold cluster rotation model, and the offline centralized training with online onboard inference architecture in Sec.~III-A.
+  \item We have reformulated the UAV energy-causality constraints phase by phase (separating flight-phase and hovering/service-phase energy budgets) in Sec.~III-A and Problem~\textbf{P1} (Sec.~III-B), and clarified the hierarchical approximate-solution relationship among outer-layer DRL control, middle-layer distance-priority user association, and inner-layer auxiliary subproblems \textbf{S1} and \textbf{S2} in Sec.~I, Sec.~III-B, Sec.~IV, and Sec.~IV-A.
+  \item We have redesigned the Actor--Critic architecture with a parameter-shared per-user offloading head and user--action pair Critic aggregation, established movement permutation invariance and offloading permutation equivariance, and verified them via a $10{,}000$-trial user-order permutation test in Sec.~IV-B.
+  \item We have introduced the pre-execution phase-wise energy safety layer in Sec.~IV-C, updated the compact training procedure in Algorithm~1 (Sec.~IV-D), and established the bounded per-slot onboard computational complexity in Sec.~IV-E.
+  \item We have retrained and re-evaluated DARS and all baseline algorithms across five independent random seeds under the phase-wise energy constraints; added network parameter counts and offline training costs (\textrm{Table~III}, Sec.~V-A), updated five-seed convergence and ablation analyses (\textrm{Figs.~3--4}, Sec.~V-B and Sec.~V-C), and expanded scalability evaluations across user densities ($M=15$--$35$), hotspot intensities ($p_{\mathrm{hot}}=0.6$--$1.0$), and UAV fleet sizes ($K=2$--$6$) using four complementary metrics (\textrm{Figs.~5--7}, Sec.~V-D) with enlarged figure fonts.
+  \item We have replaced single-episode demonstrations with multi-run trajectory and spatial-attention density analyses reporting $95\%$ confidence intervals (\textrm{Figs.~8--9}, Sec.~V-E), and added zero-shot generalization experiments under unseen counterclockwise hotspot migrations (\textrm{Fig.~10}, Sec.~V-E).
+  \item We have added long-horizon energy-constrained sustainability evaluations (\textrm{Fig.~11}, Sec.~V-F), local-search user-association refinement comparisons (\textrm{Table~IV}, Sec.~V-G), and restructured Sec.~VI (Conclusion) to summarize quantitative findings, design insights, current scale limitations, and future directions.
 \end{itemize}
 
 The detailed response to the comments is as follows.
@@ -334,103 +299,62 @@ For fixed UAV count $K$, WCT count $N_w$, and candidate budget $L_{\mathrm{cand}
 \textcolor{change}{%
 \indent For both refinement strategies, each candidate association recomputes the closed-form CPU frequency and bandwidth allocations in Sec.~IV-A and undergoes phase-wise feasibility verification. The search terminates when no improving feasible operation remains or the prescribed search budget is reached.\\
 \indent For a fair comparison, we fix $M=30$, vary the number of UAVs $K$ from $2$ to $6$, and perform paired evaluations across five independently trained DARS models under each setting. At every sampled slot, all strategies share the same system state, UAV movement decisions, task offloading ratios, and set of associated users. Alternative associations are evaluated solely for the current slot without altering subsequent state transitions.\\
-\indent As shown in Fig.~\ref{fig:association_comparison}(a), when $K=2$, Greedy + Transfer and Greedy + Transfer + Swap yield average per-slot total SLRR gains of $0.55\%$ and $0.56\%$ over Greedy, respectively, and the gains remain below $1.5\%$ at $K=3$. As the number of UAVs increases, the room for association optimization grows, reaching $4.35\%$ and $4.40\%$ at $K=6$ for Greedy + Transfer and Greedy + Transfer + Swap, respectively. Notably, across all tested fleet sizes, incorporating pairwise user exchanges contributes less than $0.05$ percentage points of additional gain beyond single-user transfer, indicating that single-user transfer already captures most of the local optimization benefit.\\
-\indent As shown in Fig.~\ref{fig:association_comparison}(b), the additional computational overhead of both refinement strategies increases with $K$. At $K=6$, the per-slot evaluation time rises from $0.07$~ms for Greedy to $1.14$~ms for Greedy + Transfer and $2.77$~ms for Greedy + Transfer + Swap (corresponding to additional runtimes of $1.07$~ms and $2.71$~ms, respectively). Considering the limited performance gain in small-scale multi-UAV settings alongside computational efficiency, DARS retains distance-priority greedy association as its default strategy. For networks with larger UAV fleets, developing association mechanisms that jointly balance resource load and computational efficiency remains a promising direction.}
+\indent As shown in Table~IV, when $K=2$, Greedy + Transfer and Greedy + Transfer + Swap yield average per-slot total SLRR gains of $0.55\%$ and $0.56\%$ over Greedy, respectively, and the gains remain below $1.5\%$ at $K=3$. As the number of UAVs increases, the room for association optimization grows, reaching $4.35\%$ and $4.40\%$ at $K=6$ for Greedy + Transfer and Greedy + Transfer + Swap, respectively. Notably, across all tested fleet sizes, incorporating pairwise user exchanges contributes less than $0.05$ percentage points of additional gain beyond single-user transfer, indicating that single-user transfer already captures most of the local optimization benefit.\\
+\indent Also shown in Table~IV, the additional computational overhead of both refinement strategies increases with $K$. At $K=6$, the per-slot evaluation time rises from $0.07$~ms for Greedy to $1.14$~ms for Greedy + Transfer and $2.77$~ms for Greedy + Transfer + Swap (corresponding to additional runtimes of $1.07$~ms and $2.71$~ms, respectively). Considering the limited performance gain in small-scale multi-UAV settings alongside computational efficiency, DARS retains distance-priority greedy association as its default strategy. For networks with larger UAV fleets, developing association mechanisms that jointly balance resource load and computational efficiency remains a promising direction.}
 \,\\}
 
-\begin{figure*}[!t]
-    \centering
-    \includegraphics[width=0.88\textwidth]{fig/fig_r3_1_association_1x2.pdf}
-    \caption{\textcolor{change}{Performance and runtime comparison of user association strategies across different numbers of UAVs ($M=30$, $B_{\max}=40$~kJ, five seeds): (a) relative per-slot total SLRR gain over Greedy; (b) single-thread CPU evaluation time for user association and resource allocation.}}
-    \label{fig:association_comparison}
-\end{figure*}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{crrrrr}
+\toprule
+\multirow{2}{*}{$K$} & \multicolumn{2}{c}{SLRR Gain (\%)} & \multicolumn{3}{c}{Eval. Time (ms)} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+ & Transfer & Trans.+Swap & Greedy & Transfer & Trans.+Swap \\
+\midrule
+2 & $0.55 \pm 0.13$ & $0.56 \pm 0.13$ & $0.04$ & $0.09$ & $0.11$ \\
+3 & $1.46 \pm 0.44$ & $1.47 \pm 0.45$ & $0.05$ & $0.21$ & $0.36$ \\
+4 & $2.79 \pm 0.45$ & $2.82 \pm 0.46$ & $0.05$ & $0.57$ & $1.47$ \\
+5 & $3.71 \pm 0.53$ & $3.75 \pm 0.54$ & $0.06$ & $0.80$ & $1.88$ \\
+6 & $4.35 \pm 0.84$ & $4.40 \pm 0.85$ & $0.07$ & $1.14$ & $2.77$ \\
+\bottomrule
+\end{tabular}\par\smallskip
+\parbox{0.82\linewidth}{\footnotesize Results are reported across $5$ independently trained DARS models ($M=30$, $B_{\max}=40$~kJ). SLRR gain values are mean $\pm$ standard deviation relative to Greedy; evaluation times denote single-thread CPU time per slot for user association and resource allocation.}
+\end{center}
 
-\emph{\textbf{Comment 6:}  The DARS framework consists of an online decision branch and a learning update branch. Have the authors considered the potentially substantial signaling overhead associated with this framework?}
+\emph{\textbf{Comment 6:} The simulation scenario considers two UAV-MEC servers but deploys four WCTs. This is clearly a scenario with a relatively abundant energy supply. However, we also have to consider scenarios where the number of WCTs is significantly smaller than the number of UAV-MEC servers, which may have a critical impact on the scalability of the proposed method. How do the authors consider this issue?}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer's careful reading.
-%
-In response, we have added the discussion in Sec.~VI to address the reward sparsity and exploration inefficiency in a large action space.
-% 
-In this part, we adopt a reward shaping technique inspired by \cite{R1} to mitigate the issue of reward sparsity and exploration inefficiency.\\
-% 
-\indent The detailed modifications are as follows (Sec.~VI.B):\\
-% 
-\textcolor{change}{
-\indent Although the proposed reward function can generally guide UAVs toward effective cooperative strategies in most practical scenarios, exploration inefficiency may still occur in scenarios with sparsely distributed users or WCTs.
-% 
-In such cases, UAVs may struggle to reach users or recharge during training, resulting in long periods without positive feedback and reduced exploration efficiency.\\
-}
-%%%%
-\textcolor{change}{
-\indent To address this initial exploration inefficiency, a potential solution is to adopt reward shaping technique \cite{R1}.
-% 
-Based on the original reward function,  
-% in Eq.~(\ref{eq:reward})
-three additional feedback components are introduced to provide more informative learning signals.
-% 
-Firstly, two direction-aware components are added to address sparse rewards, preventing UAVs from failing to serve users or neglecting to move toward WCTs when energy is low. 
-% 
-Specifically, for UAV $f_i$, its velocity direction vector is defined as $\vec{\psi}_t^{f_i}=(\cos\psi_t^{f_i},\sin\psi_t^{f_i})$, while the direction vector from its position $\bm{q_t^{f_i}}=(X_t^{f_i},Y_t^{f_i})$ towards the centroid of the user set $\mathcal{U}$ with coordinate $\bm{q_\Bbbk}$ is given by $(\bm{q_\Bbbk-q_t^{f_i}})/||\bm{q_\Bbbk-q_t^{f_i}}||$.
-% 
-Therefore, the first direction-aware reward is formulated as the inner product of these two vectors:
-\begin{align}    
-    \varpi_{f_i}^\Bbbk(t)=\vec{\psi}_t^{f_i}\cdot\frac{\bm{q_\Bbbk-q_t^{f_i}}}{||\bm{q_\Bbbk-q_t^{f_i}}||}.
-\end{align}
-% 
-Moreover, the current battery level of UAV at timeslot $t$ is denoted by $B_t^{f_i}$.
-% 
-The nearest WCT to UAV $f_i$ is expressed as $q_t^{c_{f_i}^{\star}}=argmin_{c_j\in\mathcal{C}}||q_t^{f_i}-q_t^{c_j}||$.
-% 
-When the UAV’s energy falls below the threshold, i.e., $B_t^{f_i}\le B_{th}$, a direction-aware charging penalty is triggered.
-% 
-The corresponding penalty component is formulated as:
-\begin{align}
-    \varpi_{f_i}^{c_{f_i}^{\star}}(t)=\vec{\psi}_t^{f_i}\cdot\frac{\bm{q_t^{c_{f_i}^{\star}}-q_t^{f_i}}}{||\bm{q_t^{c_{f_i}^{\star}}-q_t^{f_i}}||}.
-\end{align}
-% 
-Besides, to encourage communication efficiency, an additional throughput-aware reward component is introduced, which is given by:
-\begin{align}
-    \Gamma_{u_j}(t)=F_tP_t^{u_j}.
-\end{align}
-% 
-Then, the original sparse reward can be reformulated as Eq.~(\ref{eq:sprase_reward}), where $p_c$ denotes the penalty when a UAV runs out of energy, $p_o$ is the penalty when a UAV files outside the map boundary, and the indicator function $\mathds{1}_{(\cdot)}$ is defined to describe whether a constraint is violated, i.e., $\mathds{1}_{(\cdot)}=1$ if so, and $\mathds{1}_{(\cdot)}=0$ otherwise.
-% 
-In addition, the logarithmic function is adopted to stabilize the training process by smoothing the reward scale. Therefore, in scenarios where users are sparsely distributed or WCTs are deployed sparsely, reward shaping based on the redefined reward function Eq.~(\ref{eq:sprase_reward}) can be employed to enhance the training efficiency.
-}
-% 
-\resizebox{0.9\textwidth}{!}{%
-\begin{minipage}{\textwidth}
-\begin{equation}
-\textcolor{change}{
-r_t =
-\begin{cases}
-  \dfrac{1}{M}\sum_{i=1}^{M}\!\left(
-      \varpi_{f_i}^{\Bbbk}(t)
-      +\varpi_{f_i}^{c_{f_i}^{\star}}(t)\mathds{1}_{(B_t^{f_i}\ge B_{th})}
-  \right)
-  +\log_{2}\!\!\left(
-      1+\tfrac{F_t}{M}\sum_{i=1}^{M}\tfrac{\varphi_t^{f_i}}{E_t^{f_i}}
-  \right)
-  +\log_{2}\!\!\left(
-      1+\tfrac{1}{N}\sum_{j=1}^{N}\Gamma_{u_j}(t)
-  \right), & \text{Constraints Met,}\\[4pt]
-  -\!\big[p_c\mathds{1}_{(23a)}+p_o\mathds{1}_{(23f,23g)}\big], & \text{Otherwise.}
-\end{cases}
-}
-\label{eq:sprase_reward}
-\end{equation}
-\end{minipage}
-}
-\,\\}
+\indent We sincerely thank the reviewer for pointing out this critical issue. When the number of wireless charging towers (WCTs) is smaller than the number of UAVs ($N_w < K$), the system faces two coupled challenges: (i) multiple UAVs recharging within the same WCT's coverage must proportionally share its rated total output power budget $P_{\max}^{\mathrm{WCT}}$ (Sec.~III-A, Eqs.~(13)--(14)); and (ii) hotspot regions without local WCT coverage require UAVs to coordinate staggered remote offloading service and return-to-charge trips. By jointly encoding residual battery levels and relative distances/directions to the nearest WCT, propagating delayed energy consequences via dual-priority experience replay and $n$-step returns, and enforcing phase-wise feasibility through the pre-execution energy safety layer (Sec.~IV-C), DARS coordinates sustained operation and service performance under constrained charging infrastructure. We further verify this capability through two five-seed evaluations ($50$ test episodes per seed):\\
+\indent \textbf{1) UAV fleet size exceeding WCT count:} Keeping $N_w=4$ and $M=30$ fixed while increasing the fleet size to $K=5$ and $K=6$, intensified recharging competition reduces the test survival rates of TD3 and MADDPG to $86.4\% / 67.6\%$ and $82.0\% / 91.2\%$, respectively. In contrast, DARS maintains survival rates of $98.8\%\pm1.8\%$ and $100.0\%\pm0.0\%$ at $K=5$ and $K=6$, achieving the highest average SLRRs of $62.21\%\pm1.36\%$ and $65.76\%\pm0.64\%$, respectively.\\
+\indent \textbf{2) Two UAVs sharing a single center WCT ($N_w=1 < K=2$):} Under the strict energy-constrained setting ($B_{\max}=26$~kJ, $T=80$ slots, $P_{\mathrm{th}}=180$~W), we further reduce the charging infrastructure to a single WCT located at the region center ($N_w=1$, rated output power limit $360$~W), with results summarized in the table below. TD3 and MADDPG exhibit high average minimum residual battery levels of $15.61$~kJ and $15.72$~kJ, respectively, whereas their horizon-average SLRRs are only $18.36\%$ and $19.53\%$. In contrast, DARS maintains a $99.6\%\pm0.9\%$ survival rate (with an average minimum residual battery level of $6.81\pm0.36$~kJ) while achieving the highest horizon-average SLRR of $24.77\%\pm0.36\%$, outperforming the strongest baselines SAC ($21.90\%$) and ESAC-PER ($21.88\%$) by $13.11\%$ and $13.21\%$, respectively.}
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrr}
+\toprule
+Algorithm & Survival (\%) & Min. Battery (kJ) & Horizon-Avg. SLRR (\%) & Episode Reward \\
+\midrule
+DARS     & $99.6 \pm 0.9$  & $6.81 \pm 0.36$  & $24.77 \pm 0.36$ & $588.33 \pm 7.10$ \\
+SAC      & $100.0 \pm 0.0$ & $6.68 \pm 0.97$  & $21.90 \pm 0.56$ & $516.30 \pm 15.51$ \\
+ESAC-PER & $100.0 \pm 0.0$ & $8.04 \pm 1.13$  & $21.88 \pm 0.60$ & $523.50 \pm 13.63$ \\
+MADDPG   & $100.0 \pm 0.0$ & $15.72 \pm 3.26$ & $19.53 \pm 0.65$ & $468.52 \pm 15.63$ \\
+TD3      & $100.0 \pm 0.0$ & $15.61 \pm 2.95$ & $18.36 \pm 0.50$ & $440.68 \pm 12.08$ \\
+\bottomrule
+\end{tabular}\par\smallskip
+\parbox{0.88\linewidth}{\footnotesize Results are reported as mean $\pm$ standard deviation across five independent seeds ($50$ test episodes per seed; $K=2$, $M=30$, $N_w=1$, $B_{\max}=26$~kJ, $T=80$ slots, $P_{\mathrm{th}}=180$~W, $P_{\max}^{\mathrm{WCT}}=360$~W).}
+\end{center}
+
+\cb{\indent The corresponding mechanisms and multi-UAV evaluation appear in Sec.~III-A, Sec.~IV-C, and Sec.~V-D (Impact of the Number of UAVs, Fig.~7, reproduced in our response to Reviewer~3, Comment~7).\,\\}
 
 \emph{\textbf{Comment 7:} The scale of the simulation scenario is much smaller than I expected. I remain concerned about the applicability of the proposed method to future large-scale UAV swarms.}
 
 \cb{\textbf{RESPONSE:}\\
 \indent We sincerely thank the reviewer for this insightful comment. This work focuses on cooperative multi-UAV mobile edge computing within a bounded geographical region. In the considered $500\times500\,\mathrm{m}^2$ ($0.25\,\mathrm{km}^2$) service area, each UAV has a horizontal service coverage radius of $150$~m; the nominal two-UAV setting therefore corresponds to a deployment density of $8$~UAVs/$\mathrm{km}^2$.\\
-\indent To further evaluate the scalability of the proposed method, we added a multi-UAV comparison across different fleet sizes in Sec.~V-D (Fig.~8 in the revised manuscript). Keeping the service area, user count ($M=30$), and WCT count ($N_w=4$) unchanged, we increase the number of UAVs from $K=2$ to $K=6$, raising the deployment density from $8$~UAVs/$\mathrm{km}^2$ to $24$~UAVs/$\mathrm{km}^2$ (while expanding the continuous action dimension from $36$ to $48$). Across all five fleet sizes, DARS consistently achieves the highest average SLRR (increasing from $41.36\%$ to $65.76\%$ and outperforming the strongest baseline at each scale by $2.49\%$--$6.99\%$). Moreover, DARS incorporates several architectural designs that facilitate scaling: (i) the three-layer decomposition removes discrete user association and instantaneous CPU/bandwidth allocation from the DRL action space, avoiding combinatorial explosion in a hybrid action space; (ii) the TDA encoder and parameter-shared per-user offloading head keep the offloading-branch parameter count independent of the user count $M$; and (iii) the per-slot online inference and cascaded scheduling complexity is analytically bounded (Sec.~IV-E), requiring only millisecond-level CPU execution time at the evaluated scale.\\
+\indent To further evaluate the scalability of the proposed method, we added a multi-UAV comparison across different fleet sizes in Sec.~V-D (Fig.~7 in the revised manuscript). Keeping the service area, user count ($M=30$), and WCT count ($N_w=4$) unchanged, we increase the number of UAVs from $K=2$ to $K=6$, raising the deployment density from $8$~UAVs/$\mathrm{km}^2$ to $24$~UAVs/$\mathrm{km}^2$ (while expanding the continuous action dimension from $36$ to $48$). Across all five fleet sizes, DARS consistently achieves the highest average SLRR (increasing from $41.36\%$ to $65.76\%$ and outperforming the strongest baseline at each scale by $2.49\%$--$6.99\%$). Moreover, DARS incorporates several architectural designs that facilitate scaling: (i) the three-layer decomposition removes discrete user association and instantaneous CPU/bandwidth allocation from the DRL action space, avoiding combinatorial explosion in a hybrid action space; (ii) the TDA encoder and parameter-shared per-user offloading head keep the offloading-branch parameter count independent of the user count $M$; and (iii) the per-slot online inference and cascaded scheduling complexity is analytically bounded (Sec.~IV-E), requiring only millisecond-level CPU execution time at the evaluated scale.\\
 \indent At the same time, we recognize that the current DARS design primarily targets small-to-medium cooperative multi-UAV deployments. When the fleet scales further to dozens or hundreds of UAVs, centralized global state synchronization incurs $\mathcal{O}(KM+K^2)$ signaling overhead and the linear growth of the joint movement action dimension with $K$ increases policy-learning difficulty. Future work will investigate spatial-partitioning and distributed cooperative scheduling mechanisms to enhance the applicability of DARS to large-scale UAV swarms.\\
-\indent The corresponding revisions appear in Sec.~IV-E (online complexity analysis, reproduced in our response to Comment~4), Sec.~V-D (Impact of the Number of UAVs, Fig.~8, reproduced in our response to Reviewer~3, Comment~7), and Sec.~VI (Conclusion, reproduced in our response to Comment~8).
+\indent The corresponding revisions appear in Sec.~IV-E (online complexity analysis, reproduced in our response to Comment~4), Sec.~V-D (Impact of the Number of UAVs, Fig.~7, reproduced in our response to Reviewer~3, Comment~7), and Sec.~VI (Conclusion, reproduced in our response to Comment~8).
 \,\\}
 
 \emph{\textbf{Comment 8:}  The Abstract and Conclusion are essentially similar in content. The authors need to restructure the Conclusion section.}
@@ -630,72 +554,96 @@ are evaluated using the original max-latency model in \textbf{P1}.
 \emph{\textbf{Comment 7:}  The results in 6b, 6c and 7b, 7c depict the avg delay and the delay reduction ratio which might be interrelated and redundant. The authors are advised to depict some more 2-3 metrics such as energy consumption, avg. time taken for per slot decision or total time taken or some tradeoffs in comparison to other works. Further the abstract should highlight the technical improvements in \% also which is currently missing.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer's careful reading.
-%
-In response, we have conducted the training experiments under different numbers of exploration threads (4 and 8) to evaluate the effect of parallelization on training efficiency and convergence speed.
-% 
-The updated results, presented in Fig.~\ref{fig:train}, show that increasing the number of parallel exploration threads significantly accelerates convergence while maintaining stable learning performance.
-% 
-For instance, taking the episode reward of $500$ as a reference, convergence is achieved within approximately $600$ episodes when using $8$ exploration threads, whereas about $1,300$ episodes are required under $4$ exploration threads.
-% 
-In addition, we have analyzed the computational cost of the centralized training process based on \cite{train1,train2}.\\
-% 
-\indent The detailed modifications are as follows (Sec.~V.B and Sec.~IV.B):\\
-% 
-(Sec.~V.B)\\
-\indent We first show the change of accumulated reward (see Fig.~\ref{fig:train-1}), total task time (see Fig.~\ref{fig:train-2}), and average communication frequency (see Fig.~\ref{fig:train-3}) over time during training \textcolor{change}{under different exploration threads}.
-% 
-In this simulation, we set the number of UAVs $N=2$, the maximum communication range $R_{\text{max}}=120~\text{m}$, and the minimum communication range $R_{\text{th}}=60~\text{m}$.
-% 
-\textcolor{change}{Each experiment is repeated with 3 random seeds, and the curves represent the mean values, while the shaded areas denote the standard deviations.}
-%%%%
-\\
-\indent As shown in Fig.~\ref{fig:train-1}, we observe that the accumulated reward increases very quickly at the beginning.
-% 
-This is because each UAV continually explores the area at the beginning and gradually improves its actor network by the sequential update scheme, which enhances the overall system collaboration and performance.
-% 
-\textcolor{change}{
-Moreover, it can be observed that using more exploration threads accelerates the convergence speed.
-% 
-Taking the episode reward reaching $500$ as a reference, convergence is achieved within about $600$ episodes under $8$ exploration threads, while it requires approximately $1300$ episodes under $4$ exploration threads.
-}
-%%%%
-\\
-\indent In Fig.~\ref{fig:train-2}, we can see that the total task time often fail to reach 500 timeslots (the specified task duration) at the beginning.
-% 
-This is due to the incomplete optimization of UAV's policies, which results in UAVs running out of energy and prematurely terminating the task, i.e., total task time $T<500$.
-% 
-However, as training progresses, the UAVs quickly learn how to effectively utilize WCTs to maintain their energy levels.
-% 
-\textcolor{change}{
-With 4 exploration threads, for example, after $300$ episodes, the UAVs have mastered energy scheduling and the total task time stabilizes around $500$ timeslots, which significantly improves task completion rates and system stability.
-% 
-In emergency scenarios, even before the reward fully converges, the UAVs are already able to operate until the specified task duration. 
-% 
-Accordingly, the learned policies may be temporarily deployed to provide preliminary task support.}\\
-%%%%
-(Sec.~IV.B)\\
-\textcolor{change}{\textbf{Theorem 1}: The computational complexity of our model during the training phase is
-\begin{align}
-    O(M|\theta_A| + |\phi_C| + N^{\text{eps}}T|\theta_A| + N^{\text{eps}}T\xi + K(M|\theta_A| + |\phi_C|)),
-    \notag
-\end{align}
-where $M$ is the number of UAVs, $K$ is the update frequency, and the other notations are defined in Section~IV.B.
-%
-\\\\ \emph{Proof: }
-    Specifically, we can divide the training phase into four parts \cite{train2}.
-    % 
-    First, the complexity of \textit{Network Initialization} is \(O(M|\theta_A| + |\phi_C|)\), where \(|\theta_A|\) and \(|\phi_C|\) represent the number of parameters in the actor and critic networks, respectively.
-    % 
-    Second, the complexity of \textit{Action Sampling} is \(O(N^{\text{eps}}T|\theta_A|)\), where \(N^{\text{eps}}\) is the total number of training episodes.
-    % 
-    The third part is \textit{Replay Buffer Collection}, and its complexity is \(O(N^{\text{eps}}T\xi)\), where \(\xi\) represents the complexity of interacting with the environment.
-    % 
-    Finally, the network parameters are updated \(K\) times.  
-    % 
-    Thus, the complexity of \textit{Parameters Update} is \(O(K(M|\theta_A| + |\phi_C|))\).
-}
+\indent We sincerely thank the reviewer for this constructive suggestion. In the revised manuscript, we have replaced the redundant average-delay and delay-reduction-ratio subplot pairs across all scalability evaluations (revised Figs.~5--7) with four complementary metrics: \emph{Episode Reward}, \emph{Average Delay}, \emph{Energy--Delay Efficiency} ($\mathrm{Mb/(kJ\cdot s)}$, quantifying the offloaded workload processed per unit energy consumption and completion delay to capture the energy--latency tradeoff), and \emph{Training Efficiency} ($\mathrm{AUC}\;\rho$, measuring the mean SLRR over the training horizon). In addition, we report total offline training times in Table~III (Sec.~V-A), per-slot online decision latency in Sec.~IV-E ($3.33\pm0.16$~ms on CPU under $K=2, M=30$), and per-slot user-association and resource-allocation evaluation times in Table~IV (Sec.~V-G). Furthermore, we have updated the concluding sentence of the Abstract to explicitly highlight the percentage improvements over the baseline algorithms: $4.96\%$--$16.42\%$ in episode reward, $4.84\%$--$13.80\%$ in average task completion latency, and $7.57\%$--$27.41\%$ in energy--delay efficiency.\\
+\indent The detailed modifications are as follows (Abstract, Sec.~V-A, and Sec.~V-D):\\
+(Abstract)\\
+\textcolor{change}{%
+\indent Simulation results across varying user densities, hotspot intensities, and UAV fleet sizes show that DARS improves the episode reward by $4.96\%$--$16.42\%$, reduces the average task completion latency by $4.84\%$--$13.80\%$, and enhances the energy--delay efficiency by $7.57\%$--$27.41\%$ over representative deep reinforcement learning benchmarks.}\\
+(Sec.~V-A, Baseline Algorithms)\\
+\textcolor{change}{%
+\indent To avoid metric redundancy and capture both energy--latency tradeoffs and learning efficiency, the scalability evaluations adopt four performance metrics: (1) \emph{Episode Reward}; (2) \emph{Average Delay}, i.e., the mean task completion latency of active users; (3) \emph{Energy--Delay Efficiency}, defined as the offloaded data volume processed per kilojoule of total UAV energy consumption and per second of average completion delay ($\mathrm{Mb/(kJ\cdot s)}$); and (4) \emph{Training Efficiency}, measured by the mean SLRR across all training episodes ($\mathrm{AUC}\;\rho$), while \emph{Average SLRR} $\rho$ is additionally reported in the convergence and ablation analyses.}\\
+(Sec.~V-D, Impact of the Number of Users; see Fig.~\ref{fig:sens_M_reb})\\
+\textcolor{change}{%
+\indent Fig.~\ref{fig:sens_M_reb} evaluates user densities from $M=15$ to $35$ with $K=2$, $p_{\mathrm{hot}}=0.9$, and $p_{\mathrm{cold}}=0.1$ across five independent training seeds per algorithm.\\
+\indent \textit{a) Episode reward:} DARS increases the mean episode reward from $407.05$ at $M=15$ to $688.72$ at $M=35$, outperforming ESAC-PER, SAC, TD3, and MADDPG by $8.53\%$, $7.66\%$, $16.42\%$, and $15.28\%$ on average, respectively, as more active users contribute to offloading gains.\\
+\indent \textit{b) Average delay:} Completion delay increases with $M$ for all methods due to intensified competition for finite computation and bandwidth resources. DARS maintains the lowest delay throughout ($6.58$--$8.74$~s), reducing the average delay by $5.87\%$, $5.18\%$, $9.87\%$, and $9.71\%$ relative to the four baselines, respectively.\\
+\indent \textit{c) Energy--delay efficiency:} DARS achieves an average efficiency of $0.829~\mathrm{Mb/(kJ\cdot s)}$, exceeding the four baselines by $9.56\%$, $7.57\%$, $16.41\%$, and $16.99\%$, respectively, with a wider margin under heavier loads ($M=30$--$35$).\\
+\indent \textit{d) Training efficiency:} DARS improves $\mathrm{AUC}\;\rho$ by $8.93\%$, $6.17\%$, $16.69\%$, and $16.52\%$ over the four baselines, respectively, confirming stable learning efficiency as user state and offloading action dimensions grow with $M$.}\\
+(Sec.~V-D, Impact of Hotspot Intensity; see Fig.~\ref{fig:hot_bar_reb})\\
+\textcolor{change}{%
+\indent Fig.~\ref{fig:hot_bar_reb} varies $p_{\mathrm{hot}}$ from $0.6$ to $1.0$ with $K=2$, $M=30$, and $p_{\mathrm{cold}}=1-p_{\mathrm{hot}}$ across five independent seeds, keeping the expected total task arrival rate constant while increasing spatial demand concentration.\\
+\indent \textit{a) Evaluation reward:} The mean reward of DARS increases from $554.62$ at $p_{\mathrm{hot}}=0.6$ to $671.43$ at $p_{\mathrm{hot}}=1.0$, outperforming ESAC-PER, SAC, TD3, and MADDPG by $10.70\%$, $8.10\%$, $14.88\%$, and $12.43\%$ on average, respectively, because spatially concentrated workloads can be served more efficiently.\\
+\indent \textit{b) Average delay:} DARS reduces the average completion delay from $9.06$~s to $7.96$~s, achieving average reductions of $6.27\%$, $4.84\%$, $8.10\%$, and $6.92\%$ relative to the four baselines, respectively, and maintaining the lowest delay across all hotspot intensities.\\
+\indent \textit{c) Energy--delay efficiency:} DARS attains an average efficiency of $0.850~\mathrm{Mb/(kJ\cdot s)}$, improving upon the four baselines by $12.77\%$, $8.71\%$, $15.59\%$, and $12.40\%$, respectively.\\
+\indent \textit{d) Training efficiency:} DARS improves $\mathrm{AUC}\;\rho$ by $11.36\%$, $8.03\%$, $15.73\%$, and $14.69\%$ over the four baselines, respectively, confirming consistent adaptation across different levels of spatial demand skewness.}\\
+\indent (The multi-UAV scalability evaluation, Sec.~V-D, \textit{3) Impact of the Number of UAVs}, revised Fig.~7, is reproduced in our response to Reviewer~3, Comment~7.)
 \,\\}
+
+\begin{figure*}[!t]
+    \centering
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_sens_M_reward.pdf}
+        \caption{Episode reward}
+        \label{fig:sens_M_reward_reb}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_sens_M_delay.pdf}
+        \caption{Average delay}
+        \label{fig:sens_M_delay_reb}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_sens_M_ede_bar.pdf}
+        \caption{Energy--delay efficiency}
+        \label{fig:sens_M_ede_reb}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_sens_M_train_auc_bar.pdf}
+        \caption{Training efficiency}
+        \label{fig:sens_M_auc_reb}
+    \end{subfigure}
+    \caption{\textcolor{change}{Performance comparison under different user densities.}}
+    \label{fig:sens_M_reb}
+\end{figure*}
+
+\begin{figure*}[!t]
+    \centering
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_hot_bar_reward.pdf}
+        \caption{Evaluation reward}
+        \label{fig:hot_bar_reward_reb}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_hot_bar_delay.pdf}
+        \caption{Average delay}
+        \label{fig:hot_bar_delay_reb}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_hot_bar_ede.pdf}
+        \caption{Energy--delay efficiency}
+        \label{fig:hot_bar_ede_reb}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_hot_bar_train_auc.pdf}
+        \caption{Training efficiency}
+        \label{fig:hot_bar_auc_reb}
+    \end{subfigure}
+    \caption{\textcolor{change}{Performance comparison under different hotspot intensities.}}
+    \label{fig:hot_bar_reb}
+\end{figure*}
 
 \emph{\textbf{Comment 8:}  The result figure labels, ticks and legend font sizes need to be increased for better readability.}
 
@@ -977,7 +925,7 @@ MADDPG   & $40.0 \pm 54.8$ & $4.90 \pm 6.22$ & $16.77 \pm 10.03$ & $361.31 \pm 2
 - This would provide stronger evidence that the method actually scales to multi-UAV deployments.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer for this valuable comment. Following the reviewer's suggestion, we have added a multi-UAV scalability evaluation under different numbers of UAVs in Sec.~V-D (Fig.~8 in the revised manuscript; see Fig.~\ref{fig:sens_K_reb}).\\
+\indent We sincerely thank the reviewer for this valuable comment. Following the reviewer's suggestion, we have added a multi-UAV scalability evaluation under different numbers of UAVs in Sec.~V-D (Fig.~7 in the revised manuscript; see Fig.~\ref{fig:sens_K_reb}).\\
 \indent Specifically, while keeping the number of users $M=30$, the number of WCTs $N_w=4$, and all other environmental parameters unchanged, we vary the number of UAVs $K$ from $2$ to $6$, expanding the continuous action-space dimension from $36$ to $48$. Under each UAV fleet size, DARS and all baseline algorithms are trained across five independent random seeds, and each trained model is evaluated over $50$ test episodes.\\
 \indent Experimental results show that as the number of UAVs increases from $2$ to $6$, the mean episode reward of DARS rises monotonically from $618.02$ to $931.13$ (with the average SLRR increasing from $41.36\%$ to $65.76\%$), while the mean task completion delay decreases monotonically from $8.45$~s to $4.93$~s. Across all five fleet sizes, DARS consistently achieves the best performance, improving the average SLRR by $2.49\%$--$6.99\%$ and reducing the average completion delay by $3.84\%$--$8.61\%$ relative to the strongest baseline at each scale.\\
 \indent The detailed modifications are as follows (Sec.~V-D, Impact of the Number of UAVs):\\
@@ -986,7 +934,7 @@ MADDPG   & $40.0 \pm 54.8$ & $4.90 \pm 6.22$ & $16.77 \pm 10.03$ & $361.31 \pm 2
 \indent \textit{a) Episode reward:} As $K$ increases from $2$ to $6$, additional UAVs share computation workloads and expand spatial coverage, raising the mean episode reward of DARS monotonically from $618.02$ to $931.13$ (with average SLRR increasing from $0.4136$ to $0.6576$) and outperforming ESAC-PER, SAC, TD3, and MADDPG by $4.96\%$, $9.06\%$, $15.04\%$, and $12.24\%$ on average, respectively.\\
 \indent \textit{b) Average delay:} DARS monotonically reduces the mean completion delay from $8.45$~s at $K=2$ to $4.93$~s at $K=6$, achieving average reductions of $6.17\%$, $9.27\%$, $13.80\%$, and $11.81\%$ relative to the four baselines, respectively.\\
 \indent \textit{c) Energy--delay efficiency:} DARS attains the highest mean efficiency of $0.879~\mathrm{Mb/(kJ\cdot s)}$, exceeding the four baselines by $10.05\%$, $16.25\%$, $27.41\%$, and $22.26\%$, respectively; the efficiency peaks at $K=3$ and decreases moderately thereafter as a fixed ground workload is served by more hovering UAVs.\\
-\indent \textit{d) Training sample efficiency:} Despite the expanding action space, DARS improves $\mathrm{AUC}\;\rho$ by $7.30\%$, $8.04\%$, $14.51\%$, and $14.08\%$ over the four baselines, respectively, demonstrating scalable multi-UAV coordination.}
+\indent \textit{d) Training efficiency:} Despite the expanding action space, DARS improves $\mathrm{AUC}\;\rho$ by $7.30\%$, $8.04\%$, $14.51\%$, and $14.08\%$ over the four baselines, respectively, demonstrating scalable multi-UAV coordination.}
 \,\\}
 
 \begin{figure*}[!t]
@@ -1015,7 +963,7 @@ MADDPG   & $40.0 \pm 54.8$ & $4.90 \pm 6.22$ & $16.77 \pm 10.03$ & $361.31 \pm 2
     \begin{subfigure}[b]{0.24\textwidth}
         \centering
         \includegraphics[width=\textwidth]{fig/fig_sens_K_train_auc_bar.pdf}
-        \caption{Training sample efficiency}
+        \caption{Training efficiency}
         \label{fig:sens_K_auc_reb}
     \end{subfigure}
     \caption{\textcolor{change}{Performance comparison under different numbers of UAVs.}}
@@ -1068,11 +1016,105 @@ T_i(t)=\max\{T_i^{loc}(t),T_i^{edge}(t)\}.
 - Please provide more independent runs for the main results and report confidence intervals consistently.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent  We sincerely thank the reviewer for this comment.  
-% 
-In response, we have corrected writing errors in the paper such as the misspelling of “Specifilly,” and ensured overall consistency and accuracy in language and formatting.
-%
+\indent We sincerely thank the reviewer for pointing out the insufficient statistical support in the original manuscript. Accordingly, we have expanded the number of independent training runs for the main quantitative experiments and added multi-run trajectory and attention analyses.\\
+\indent For the main quantitative results (including convergence, ablation, and scalability analyses), we adopt $5$ independent training seeds ($42$--$46$), with each trained model evaluated over $50$ test episodes. In statistical aggregation, we first compute the per-seed test mean and then treat the five independent seed means as samples to report the overall mean and two-sided $95\%$ Student-$t$ confidence intervals ($t_{0.975,4}\cdot s/\sqrt{5}$; summarized for the default benchmark comparison and ablation study in the table below), updating the corresponding result figures and tables accordingly.\\
+\indent For the trajectory and attention analyses, we use $3$ independently trained DARS models (seeds $42$--$44$), evaluating each model over $50$ test episodes. The trajectory figure displays $10$ complete episode trajectories sampled at uniform intervals across the three runs, while the attention-density figure aggregates the spatial attention observations over all $150$ test episodes and reports the mean and $95\%$ confidence interval of each cluster's attention share in each phase. The results show that the attention distribution shifts consistently as the hotspot pair migrates from $\{\mathcal{C}_0,\mathcal{C}_1\}$ to $\{\mathcal{C}_1,\mathcal{C}_2\}$ and then to $\{\mathcal{C}_2,\mathcal{C}_3\}$.\\
+\indent These revisions strengthen the multi-seed statistical evidence for the main quantitative results and extend the trajectory and attention demonstrations from a single episode to multiple independent runs. The detailed modifications are as follows (Sec.~V-B to Sec.~V-E):}
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrrr}
+\toprule
+Method / Variant & Reward & SLRR (\%) & Delay (s) & EDE ($\mathrm{Mb/(kJ\cdot s)}$) & Train Eff. ($\mathrm{AUC}\;\rho$) \\
+\midrule
+\multicolumn{6}{l}{\textit{Default Benchmark Comparison ($K=2$, $M=30$, $p_{\mathrm{hot}}=0.9$)}} \\
+DARS     & $618.02 \pm 50.47$ & $41.36 \pm 3.42$ & $8.45 \pm 0.49$ & $0.870 \pm 0.116$ & $0.367 \pm 0.023$ \\
+ESAC-PER & $580.85 \pm 17.74$ & $38.82 \pm 1.02$ & $8.82 \pm 0.15$ & $0.807 \pm 0.033$ & $0.336 \pm 0.016$ \\
+SAC      & $583.67 \pm 16.19$ & $39.01 \pm 1.05$ & $8.79 \pm 0.15$ & $0.818 \pm 0.038$ & $0.339 \pm 0.007$ \\
+TD3      & $527.47 \pm 43.85$ & $35.89 \pm 2.23$ & $9.24 \pm 0.32$ & $0.745 \pm 0.073$ & $0.300 \pm 0.013$ \\
+MADDPG   & $542.77 \pm 35.65$ & $36.19 \pm 2.37$ & $9.20 \pm 0.34$ & $0.745 \pm 0.074$ & $0.309 \pm 0.016$ \\
+\midrule
+\multicolumn{6}{l}{\textit{Five-Seed Ablation Study ($K=2$, $M=30$, $p_{\mathrm{hot}}=0.9$)}} \\
+DARS (Full)       & $642.33 \pm 20.47$ & $42.97 \pm 1.14$ & $8.22 \pm 0.17$ & $0.916 \pm 0.045$ & $0.373 \pm 0.007$ \\
+w/o Dual-Priority & $620.77 \pm 48.36$ & $41.39 \pm 3.23$ & $8.45 \pm 0.46$ & $0.865 \pm 0.122$ & $0.362 \pm 0.014$ \\
+w/o TDA           & $562.71 \pm 40.86$ & $37.52 \pm 2.73$ & $9.00 \pm 0.39$ & $0.769 \pm 0.085$ & $0.326 \pm 0.018$ \\
+\bottomrule
+\end{tabular}\par\smallskip
+\parbox{0.94\linewidth}{\footnotesize Overall mean $\pm$ two-sided $95\%$ Student-$t$ confidence interval across $5$ independent training seeds ($42$--$46$), where each seed value is averaged over $50$ test episodes (Training Efficiency $\mathrm{AUC}\;\rho$ is averaged across all $6{,}000$ training episodes per seed).}
+\end{center}
+
+\cb{\indent (Sec.~V-B, Convergence Analysis)\\
+\textcolor{change}{%
+\indent We present the training convergence curves of different algorithms in Fig.~3 under the default setting ($M=30$, $K=2$, $p_{\mathrm{hot}}=0.9$, $p_{\mathrm{cold}}=0.1$) across five independent random seeds over $6{,}000$ episodes. Over the final $500$ training episodes, DARS achieves a steady-state reward of $614.55\pm38.61$, outperforming ESAC-PER ($568.22\pm20.96$), SAC ($583.99\pm12.44$), TD3 ($523.34\pm31.21$), and MADDPG ($539.69\pm26.34$) by $8.15\%$, $5.23\%$, $17.43\%$, and $13.87\%$, respectively.}\\
+\indent (Sec.~V-C, Ablation Study; see Fig.~\ref{fig:ablation_curves_reb})\\
+\textcolor{change}{%
+\indent To quantify the contribution of the proposed components, we construct two variants by independently removing the Task-Demand Attention module and the dual-priority replay mechanism while keeping all other settings unchanged. The results are averaged over the final $500$ training episodes across five independent seeds. As shown in Fig.~\ref{fig:ablation_curves_reb}, the complete DARS achieves a steady-state reward of $637.81\pm17.38$, an SLRR of $0.4270\pm0.0096$, and an average delay of $8.26\pm0.14$~s. Compared with DARS without TDA, the complete model improves the reward by $15.00\%$, increases the SLRR by $5.69$ percentage points, and reduces the average delay by $9.03\%$. Under randomized hotspot-phase training, the test-set reward and SLRR gains over the TDA-ablated variant further widen to $16.21\%$ and $6.65$ percentage points ($0.3789\pm0.0109$ vs.\ $0.3124\pm0.0109$), confirming that TDA extracts spatial demand features rather than memorizing a fixed phase order. Compared with DARS without dual-priority replay, the complete model improves the reward by $3.07\%$ and reduces the delay by $2.42\%$. Moreover, removing dual-priority replay increases the reward deviation from $17.38$ to $37.52$, indicating that prioritizing demand-shift and energy-critical transitions improves post-convergence stability.}\\
+\indent (The five-seed scalability evaluations in Sec.~V-D, revised Figs.~5--7, are reproduced in our responses to Reviewer~2, Comment~7 and Reviewer~3, Comment~7.)\\
+\indent (Sec.~V-E, Policy Behavior Under Dynamic Hotspots; see Figs.~\ref{fig:trajectory_reb}--\ref{fig:attention_heatmaps_reb})\\
+\textcolor{change}{%
+\indent \textit{1) Multi-Run Trajectory Behavior:} Fig.~\ref{fig:trajectory_reb} illustrates the multi-run UAV trajectories across the three hotspot migration phases, overlaying $10$ complete test episodes sampled across three independently trained DARS models. In Phase~I, when clusters $\mathcal{C}_0$ and $\mathcal{C}_1$ are active hotspots, the two UAVs consistently converge toward the two hotspot centers and provide offloading service within the $150$-m service range. When the hotspot pair rotates to $\{\mathcal{C}_1,\mathcal{C}_2\}$ in Phase~II, the UAV initially positioned on the left reliably migrates to $\mathcal{C}_2$, while the other UAV maintains continuous service over $\mathcal{C}_1$. When the hotspots further shift to $\{\mathcal{C}_2,\mathcal{C}_3\}$ in Phase~III, the two UAVs cooperatively redeploy to the lower hotspot clusters. Across all $150$ test episodes ($3$ independent training seeds $\times$ $50$ episodes per seed), the active-hotspot physical coverage rates within $150$~m (mean $\pm$ $95\%$ confidence interval) reach $90.53\%\pm3.10\%$, $84.80\%\pm1.84\%$, and $86.75\%\pm1.85\%$ in Phases~I--III, respectively. This consistent multi-run trajectory distribution across models and episodes confirms that DARS stably and reproducibly tracks dynamic hotspot migrations.\\
+\indent \textit{2) Spatial Attention Adaptation:} To statistically evaluate how the TDA module perceives dynamic traffic demands, Fig.~\ref{fig:attention_heatmaps_reb} aggregates the spatial distributions of received self-attention density over all $150$ test episodes ($3$ independent training seeds $\times$ $50$ episodes per seed), annotating each cluster's attention share as mean $\pm$ $95\%$ confidence interval. In Phase~I, high attention density concentrates around the active hotspots $\mathcal{C}_0$ ($49.6\%\pm18.3\%$) and $\mathcal{C}_1$ ($35.1\%\pm14.6\%$), accounting for $84.76\%\pm11.91\%$ of total attention in aggregate, significantly higher than the cold clusters $\mathcal{C}_2$ ($4.3\%\pm4.9\%$) and $\mathcal{C}_3$ ($10.9\%\pm7.1\%$). When the hotspots shift to $\{\mathcal{C}_1,\mathcal{C}_2\}$ in Phase~II, the attention distribution migrates accordingly, with the two active hotspots jointly capturing $81.92\%\pm3.93\%$ ($\mathcal{C}_1$: $37.0\%\pm27.6\%$; $\mathcal{C}_2$: $45.0\%\pm31.5\%$). In Phase~III, attention further concentrates on $\mathcal{C}_2$ ($32.6\%\pm12.6\%$) and $\mathcal{C}_3$ ($59.2\%\pm14.9\%$), reaching a combined hotspot share of $91.86\%\pm11.48\%$. These multi-run statistics confirm that the TDA module stably captures time-varying hotspot distributions and dynamically adapts the policy representation across independent training seeds.}
 \,\\}
+
+\begin{figure*}[!t]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_ablation_ep_reward.pdf}
+        \caption{Training Rewards}
+        \label{fig:ablation_reward_reb}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_ablation_avg_delay.pdf}
+        \caption{Average Delay}
+        \label{fig:ablation_delay_reb}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/fig_ablation_avg_rho.pdf}
+        \caption{Delay reduction ratio}
+        \label{fig:ablation_rho_reb}
+    \end{subfigure}
+    \caption{\textcolor{change}{Ablation study on the training performance of different modules across five independent seeds ($42$--$46$).}}
+    \label{fig:ablation_curves_reb}
+\end{figure*}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.32\textwidth]{fig/trajectory_90_PhaseI.pdf}\hfill
+    \includegraphics[width=0.32\textwidth]{fig/trajectory_90_PhaseII.pdf}\hfill
+    \includegraphics[width=0.32\textwidth]{fig/trajectory_90_PhaseIII.pdf}
+    \caption{\textcolor{change}{Multi-run UAV trajectories across the three hotspot migration phases ($10$ complete test episodes sampled across three independently trained DARS models, seeds $42$--$44$).}}
+    \label{fig:trajectory_reb}
+\end{figure*}
+
+\begin{figure*}[!t]
+    \centering
+    \begin{subfigure}[b]{0.31\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig/attention_90_PhaseI.pdf}
+        \caption{Phase I}
+        \label{fig:attn_phase1_reb}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.31\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig/attention_90_PhaseII.pdf}
+        \caption{Phase II}
+        \label{fig:attn_phase2_reb}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.31\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig/attention_90_PhaseIII.pdf}
+        \caption{Phase III}
+        \label{fig:attn_phase3_reb}
+    \end{subfigure}
+    \caption{\textcolor{change}{Multi-run spatial distributions of received self-attention density during hotspot migration ($3$ seeds $\times$ $50$ test episodes per seed, mean $\pm$ $95\%$ CI).}}
+    \label{fig:attention_heatmaps_reb}
+\end{figure*}
 \emph{\textbf{Comment 11:} Baseline fairness should be made clearer
 - The paper states that the baselines use the same environment, state/action spaces, reward, and training budget.
 - Please report the network size/parameter count and training cost of DARS and the baselines.
@@ -1085,7 +1127,7 @@ In response, we have corrected writing errors in the paper such as the misspelli
 \indent The detailed modifications are as follows (Sec.~V-A, Baseline Algorithms):\\
 \textcolor{change}{%
 \indent All methods share the common training hyperparameters listed in Table~II, while algorithm-specific hyperparameters are kept fixed without additional tuning for individual baselines. Table~III compares the network parameter counts and offline training costs.}
-\,\\}
+\\}
 
 \begin{center}
 {\color{change}%

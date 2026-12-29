@@ -454,7 +454,7 @@ This research was funded by the National Natural Science Foundation of China (Gr
 % As a general rule, do not put math, special symbols or citations
 % in the abstract or keywords.
 \begin{abstract}
-Unmanned aerial vehicles (UAVs) equipped with mobile edge computing (MEC) servers can act as aerial edge nodes to provide on-demand computation offloading for ground Internet of Things devices, especially where terrestrial infrastructure is unavailable or costly. However, limited onboard energy, stochastic task arrivals, and time-varying demand hinder sustainable service provision. This paper investigates task-demand-aware scheduling in a wireless-powered multi-UAV MEC system in which UAVs serve ground users and replenish energy through wireless charging towers. We formulate a joint scheduling problem that coordinates UAV movement, task offloading, user association, computation allocation, and bandwidth allocation to maximize service latency reduction subject to long-term energy feasibility. We develop a \underline{D}emand-\underline{A}ttentive \underline{R}einforcement \underline{S}cheduling (DARS) framework based on deep reinforcement learning. The outer layer combines soft actor-critic with a task-demand attention encoder to learn long-term movement and offloading policies; the middle layer performs distance-priority feasible user association; and the inner layer uses convex optimization to derive square-root closed-form computation and bandwidth allocations. DARS further integrates dual-priority prioritized experience replay and $n$-step returns to emphasize transitions with large temporal-difference errors or reward variation caused by demand shifts and energy-critical states. \textcolor{change}{Simulation results across varying user densities, hotspot intensities, and UAV fleet sizes show that DARS improves the episode reward by $4.96\%$--$16.42\%$, reduces the average task completion latency by $4.84\%$--$13.80\%$, and enhances the energy--delay efficiency by $7.57\%$--$27.41\%$ over representative deep reinforcement learning benchmarks.}
+Unmanned aerial vehicles (UAVs) equipped with mobile edge computing (MEC) servers can act as aerial edge nodes to provide on-demand computation offloading for ground Internet of Things devices, especially where terrestrial infrastructure is unavailable or costly. However, limited onboard energy, stochastic task arrivals, and time-varying demand hinder sustainable service provision. This paper investigates task-demand-aware scheduling in a wireless-powered multi-UAV MEC system in which UAVs serve ground users and replenish energy through wireless charging towers. We formulate a joint scheduling problem that coordinates UAV movement, task offloading, user association, computation allocation, and bandwidth allocation to maximize service latency reduction subject to long-term energy feasibility. We develop a \underline{D}emand-\underline{A}ttentive \underline{R}einforcement \underline{S}cheduling (DARS) framework based on deep reinforcement learning. The outer layer combines soft actor-critic with a task-demand attention encoder to learn long-term movement and offloading policies; the middle layer performs distance-priority feasible user association; and the inner layer uses convex optimization to derive square-root closed-form computation and bandwidth allocations\textcolor{change}{, while a pre-execution energy safety layer enforces flight- and service-phase energy feasibility}. DARS further integrates dual-priority prioritized experience replay and $n$-step returns to emphasize transitions with large temporal-difference errors or reward variation caused by demand shifts and energy-critical states. \textcolor{change}{Simulation results across varying user densities, hotspot intensities, and UAV fleet sizes show that DARS improves the episode reward by $4.96\%$--$16.42\%$, reduces the average task completion latency by $4.84\%$--$13.80\%$, and enhances the energy--delay efficiency by $7.57\%$--$27.41\%$ over representative deep reinforcement learning benchmarks.}
 \end{abstract}
 % Note that keywords are not normally used for peerreview papers.
 \begin{IEEEkeywords}
@@ -1207,9 +1207,8 @@ horizontal position within the $L \times L$ service area.
 Constraint~\eqref{prob:P1c} bounds the task offloading
 ratio of each user between full local execution and
 full offloading.
-Constraint~\eqref{prob:P1d} enforces the binary nature of user-UAV
-association, excludes inactive users from association, and ensures that each
-active user is associated with at most one UAV per slot.
+Constraint~\eqref{prob:P1d} enforces the binary nature of user--UAV
+association and ensures that each user is associated with at most one UAV per slot.
 Constraint~\eqref{prob:P1e} limits each UAV to serve
 at most $N_{\max}$ users simultaneously.
 Constraint~\eqref{prob:P1f} ensures that a user can
@@ -2084,7 +2083,7 @@ Its objective augments the cumulative reward with an entropy bonus:
   J(\pi) = \mathbb{E}_{\pi}\left[
     \sum_{t=1}^{T} \gamma^{t-1}
     \bigl(r(t) + \alpha_{\mathrm{H}}
-    \mathbb{H}(\pi(\cdot|\bm{h}(t)))\bigr)
+    \mathbb{H}(\pi(\cdot|\textcolor{change}{\bm{s}(t)}))\bigr)
   \right],
 \end{equation}
 where the entropy temperature $\alpha_{\mathrm{H}}$ is automatically
@@ -2239,7 +2238,7 @@ evaluation.
 \subsubsection{Dual-Priority Experience Replay}\label{subsubsec:dual_per}
 
 Under the SLRR objective with episode termination,
-battery depletion-induced termination
+\textcolor{change}{energy-infeasibility-induced} termination
 and hotspot rotation-induced demand shifts are both low-frequency but
 high-value events.
 Standard PER~\cite{schaul2016per} ranks transitions solely by
@@ -2304,19 +2303,19 @@ G_t^{(n)}
 \Big[
 \min_{j=1,2}
 Q_{\bar{\psi}_j}
-\bigl(\bm{h}_{t+n},\tilde{\bm{a}}_{t+n}\bigr)
+\bigl(\textcolor{change}{\bm{s}_{t+n}},\tilde{\bm{a}}_{t+n}\bigr)
 \nonumber\\
 &\qquad\qquad
 -\alpha_{\mathrm{H}}
 \log\pi_\theta
 \bigl(
-\tilde{\bm{a}}_{t+n}\mid\bm{h}_{t+n}
+\tilde{\bm{a}}_{t+n}\mid\textcolor{change}{\bm{s}_{t+n}}
 \bigr)
 \Big],
 \end{align}
 where
 $\tilde{\bm{a}}_{t+n}\sim
-\pi_\theta(\cdot\mid\bm{h}_{t+n})$
+\pi_\theta(\cdot\mid\textcolor{change}{\bm{s}_{t+n}})$
 and $d_{t+n}$ is the termination indicator. We use $n=3$ in all
 experiments.
 
@@ -2442,7 +2441,7 @@ Replay buffer capacity $N_{\mathrm{buf}}$ & $10^5$ \\
 \hline
 Batch size $N_{\mathrm{batch}}$ & $512$ \\
 \hline
-Total training episodes $N_{\mathrm{ep}}$ & $15000$ \\
+Total training episodes $N_{\mathrm{ep}}$ & \textcolor{change}{$6000$} \\
 \hline
 % Number of random seeds & $3$ \\
 % \hline
@@ -2481,7 +2480,7 @@ Total training episodes $N_{\mathrm{ep}}$ & $15000$ \\
     \begin{subfigure}[b]{0.24\textwidth}
         \centering
         \includegraphics[width=\textwidth]{fig/fig_sens_M_train_auc_bar.pdf}
-        \caption{Training sample efficiency}
+        \caption{Training efficiency}
         \label{fig:sens_M_auc}
     \end{subfigure}
     \caption{\textcolor{change}{Performance comparison under different user densities.}}
@@ -2514,7 +2513,7 @@ Total training episodes $N_{\mathrm{ep}}$ & $15000$ \\
     \begin{subfigure}[b]{0.24\textwidth}
         \centering
         \includegraphics[width=\textwidth]{fig/fig_hot_bar_train_auc.pdf}
-        \caption{Training sample efficiency}
+        \caption{Training efficiency}
         \label{fig:hot_bar_auc}
     \end{subfigure}
     \caption{\textcolor{change}{Performance comparison under different hotspot intensities.}}
@@ -2547,7 +2546,7 @@ Total training episodes $N_{\mathrm{ep}}$ & $15000$ \\
     \begin{subfigure}[b]{0.24\textwidth}
         \centering
         \includegraphics[width=\textwidth]{fig/fig_sens_K_train_auc_bar.pdf}
-        \caption{Training sample efficiency}
+        \caption{Training efficiency}
         \label{fig:sens_K_auc}
     \end{subfigure}
     \caption{\textcolor{change}{Performance comparison under different numbers of UAVs.}}
@@ -2596,8 +2595,8 @@ MADDPG   & 208,548 & 380,002 & 588,550 & $154.2 \pm 22.6$ \\
 \end{minipage}}
 \end{table}
 
-\textcolor{change}{To avoid metric redundancy and capture both energy--latency tradeoffs and learning efficiency, the scalability evaluations adopt four performance metrics: (1) \emph{Episode Reward}; (2) \emph{Average Delay}, i.e., the mean task completion latency of active users; (3) \emph{Energy--Delay Efficiency}, defined as the offloaded data volume processed per kilojoule of total UAV energy consumption and per second of average completion delay ($\mathrm{Mb/(kJ\cdot s)}$); and (4) \emph{Training Sample Efficiency}, measured by the mean SLRR across all training episodes ($\mathrm{AUC}\;\rho$), while \emph{Average SLRR} $\rho$ is additionally reported in the convergence and ablation analyses.}
-All baselines share the same inner-layer closed-form allocation in (\ref{eq:opt_freq}) and (\ref{eq:bandwidth_opt}),
+\textcolor{change}{To avoid metric redundancy and capture both energy--latency tradeoffs and learning efficiency, the scalability evaluations adopt four performance metrics: (1) \emph{Episode Reward}; (2) \emph{Average Delay}, i.e., the mean task completion latency of active users; (3) \emph{Energy--Delay Efficiency}, defined as the offloaded data volume processed per kilojoule of total UAV energy consumption and per second of average completion delay ($\mathrm{Mb/(kJ\cdot s)}$); and (4) \emph{Training Efficiency}, measured by the mean SLRR across all training episodes ($\mathrm{AUC}\;\rho$), while \emph{Average SLRR} $\rho$ is additionally reported in the convergence and ablation analyses.}
+All baselines share the same \textcolor{change}{middle-layer association,} inner-layer closed-form allocation in (\ref{eq:opt_freq}) and (\ref{eq:bandwidth_opt})\textcolor{change}{, and pre-execution energy safety layer},
 so that the comparison isolates the effect of the outer-layer policy
 representation and the replay mechanism.
 
@@ -2605,11 +2604,10 @@ representation and the replay mechanism.
 
 \subsection{Convergence Analysis}
 
- We present the training convergence curves of different algorithms in Fig.~\ref{fig:convergence}. We evaluated all algorithms under the default environmental setting ($M=30$, $K=2$, $p_{\mathrm{hot}}=0.5$) and trained them over 15,000 episodes to ensure full convergence. At the end of training, DARS significantly achieves improvements of 13.3\%, 19.3\%, 24.7\%, and 25.8\% compared to ESAC-PER, SAC, TD3, and MADDPG, respectively, as shown in Fig.~\ref{fig:convergence} . Besides, we see that DARS not only attains the highest final performance but also converges faster and more stably than the baseline algorithms from Fig.~\ref{fig:convergence}. This is because the proposed task-demand-aware state representation allows the UAVs to quickly grasp the urgency of ground users, while the dual-priority experience replay mechanism prioritizes learning from highly informative transition samples, thereby significantly accelerating the training process and preventing the policy from falling into local optima.
+We present the training convergence curves of different algorithms in Fig.~\ref{fig:convergence} under the default setting ($M=30$, $K=2$, $p_{\mathrm{hot}}=0.9$, $p_{\mathrm{cold}}=0.1$) across \textcolor{change}{five independent random seeds over $6{,}000$ episodes}. Over the final $500$ training episodes, DARS achieves a steady-state reward of \textcolor{change}{$614.55\pm38.61$, outperforming ESAC-PER ($568.22\pm20.96$), SAC ($583.99\pm12.44$), TD3 ($523.34\pm31.21$), and MADDPG ($539.69\pm26.34$) by $8.15\%$, $5.23\%$, $17.43\%$, and $13.87\%$, respectively}. Besides, we see that DARS not only attains the highest final performance but also converges faster and more stably than the baseline algorithms from Fig.~\ref{fig:convergence}. This is because the proposed task-demand-aware state representation allows the UAVs to quickly grasp the urgency of ground users, while the dual-priority experience replay mechanism prioritizes learning from highly informative transition samples, thereby significantly accelerating the training process and preventing the policy from falling into local optima.
 
 \subsection{Ablation Study}
-To quantify the contribution of the proposed components, we construct two variants by independently removing the Task-Demand Attention  module and the dual-priority replay mechanism while keeping all other settings unchanged. The results are averaged over the final 500 training episodes across three independent seeds. As shown in Fig.~\ref{fig:ablation_curves}, the complete DARS achieves a steady-state reward of 
-$710.46\pm11.19$, an SLRR of $0.4740\pm0.0077$, and an average delay of $7.5809\pm0.1108$~s. Compared with DARS without TDA, the complete model improves the reward by 15.56\%, increases the SLRR by 6.36 percentage points, and reduces the average delay by 10.79\%. These results confirm that TDA is primarily responsible for extracting demand-dependent spatial and temporal features. Compared with DARS without dual-priority replay, the complete model improves the reward by 2.22\% and reduces the delay by 1.76\%. Moreover, removing dual-priority replay increases the reward deviation from 11.19 to 22.25, indicating that prioritizing demand-shift and energy-critical transitions improves post-convergence stability.
+To quantify the contribution of the proposed components, we construct two variants by independently removing the Task-Demand Attention module and the dual-priority replay mechanism while keeping all other settings unchanged. The results are averaged over the final 500 training episodes across \textcolor{change}{five} independent seeds. As shown in Fig.~\ref{fig:ablation_curves}, the complete DARS achieves a steady-state reward of \textcolor{change}{$637.81\pm17.38$, an SLRR of $0.4270\pm0.0096$, and an average delay of $8.26\pm0.14$~s}. Compared with DARS without TDA, the complete model improves the reward by \textcolor{change}{$15.00\%$}, increases the SLRR by \textcolor{change}{$5.69$} percentage points, and reduces the average delay by \textcolor{change}{$9.03\%$}. \textcolor{change}{Under randomized hotspot-phase training, the test-set reward and SLRR gains over the TDA-ablated variant further widen to $16.21\%$ and $6.65$ percentage points ($0.3789\pm0.0109$ vs.\ $0.3124\pm0.0109$), confirming that TDA extracts spatial demand features rather than memorizing a fixed phase order.} Compared with DARS without dual-priority replay, the complete model improves the reward by \textcolor{change}{$3.07\%$} and reduces the delay by \textcolor{change}{$2.42\%$}. Moreover, removing dual-priority replay increases the reward deviation from \textcolor{change}{$17.38$ to $37.52$}, indicating that prioritizing demand-shift and energy-critical transitions improves post-convergence stability.
 \subsection{Scalability Analysis}
 
 \subsubsection{Impact of the Number of Users}
@@ -2626,7 +2624,7 @@ Fig.~\ref{fig:sens_M_combined} evaluates user densities from $M=15$ to $35$ with
 \textit{c) Energy--delay efficiency:} DARS achieves an average efficiency of $0.829~\mathrm{Mb/(kJ\cdot s)}$, exceeding the four baselines by $9.56\%$, $7.57\%$, $16.41\%$, and $16.99\%$, respectively, with a wider margin under heavier loads ($M=30$--$35$).}
 
 \textcolor{change}{%
-\textit{d) Training sample efficiency:} DARS improves $\mathrm{AUC}\;\rho$ by $8.93\%$, $6.17\%$, $16.69\%$, and $16.52\%$ over the four baselines, respectively, confirming stable learning efficiency as user state and offloading action dimensions grow with $M$.}
+\textit{d) Training efficiency:} DARS improves $\mathrm{AUC}\;\rho$ by $8.93\%$, $6.17\%$, $16.69\%$, and $16.52\%$ over the four baselines, respectively, confirming stable learning efficiency as user state and offloading action dimensions grow with $M$.}
 
 \subsubsection{\textcolor{change}{Impact of Hotspot Intensity}}
 \textcolor{change}{%
@@ -2642,7 +2640,7 @@ Fig.~\ref{fig:hot_bar_combined} varies $p_{\mathrm{hot}}$ from $0.6$ to $1.0$ wi
 \textit{c) Energy--delay efficiency:} DARS attains an average efficiency of $0.850~\mathrm{Mb/(kJ\cdot s)}$, improving upon the four baselines by $12.77\%$, $8.71\%$, $15.59\%$, and $12.40\%$, respectively.}
 
 \textcolor{change}{%
-\textit{d) Training sample efficiency:} DARS improves $\mathrm{AUC}\;\rho$ by $11.36\%$, $8.03\%$, $15.73\%$, and $14.69\%$ over the four baselines, respectively, confirming consistent adaptation across different levels of spatial demand skewness.}
+\textit{d) Training efficiency:} DARS improves $\mathrm{AUC}\;\rho$ by $11.36\%$, $8.03\%$, $15.73\%$, and $14.69\%$ over the four baselines, respectively, confirming consistent adaptation across different levels of spatial demand skewness.}
 
 \subsubsection{\textcolor{change}{Impact of the Number of UAVs}}
 \textcolor{change}{%
@@ -2658,7 +2656,7 @@ Fig.~\ref{fig:sens_K} evaluates fleet sizes from $K=2$ to $6$ with $M=30$ and $B
 \textit{c) Energy--delay efficiency:} DARS attains the highest mean efficiency of $0.879~\mathrm{Mb/(kJ\cdot s)}$, exceeding the four baselines by $10.05\%$, $16.25\%$, $27.41\%$, and $22.26\%$, respectively; the efficiency peaks at $K=3$ and decreases moderately thereafter as a fixed ground workload is served by more hovering UAVs.}
 
 \textcolor{change}{%
-\textit{d) Training sample efficiency:} Despite the expanding action space, DARS improves $\mathrm{AUC}\;\rho$ by $7.30\%$, $8.04\%$, $14.51\%$, and $14.08\%$ over the four baselines, respectively, demonstrating scalable multi-UAV coordination.}
+\textit{d) Training efficiency:} Despite the expanding action space, DARS improves $\mathrm{AUC}\;\rho$ by $7.30\%$, $8.04\%$, $14.51\%$, and $14.08\%$ over the four baselines, respectively, demonstrating scalable multi-UAV coordination.}
 \subsection{Policy Behavior Under Dynamic Hotspots}
 
 
@@ -2740,12 +2738,28 @@ As shown in Fig.~\ref{fig:lowbat_stress}, under this two-WCT energy-constrained 
 \subsection{\textcolor{change}{Impact of User Association Strategies}}
 \label{subsec:association_discussion}
 
-\begin{figure*}[!t]
-    \centering
-    \includegraphics[width=0.88\textwidth]{fig/fig_r3_1_association_1x2.pdf}
-    \caption{\textcolor{change}{Performance and runtime comparison of user association strategies across different numbers of UAVs ($M=30$, $B_{\max}=40$~kJ, five seeds): (a) relative per-slot total SLRR gain over Greedy; (b) single-thread CPU evaluation time for user association and resource allocation.}}
-    \label{fig:association_comparison}
-\end{figure*}
+\begin{table}[!t]
+\centering
+\caption{\textcolor{change}{SLRR Gain and Evaluation Runtime of User Association Strategies ($M=30$)}}
+\label{tab:association_comparison}
+{\color{change}%
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}crrrrr@{}}
+\toprule
+\multirow{2}{*}{$K$} & \multicolumn{2}{c}{SLRR Gain (\%)} & \multicolumn{3}{c}{Eval. Time (ms)} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+ & Transfer & Trans.+Swap & Greedy & Transfer & Trans.+Swap \\
+\midrule
+2 & $0.55 \pm 0.13$ & $0.56 \pm 0.13$ & $0.04$ & $0.09$ & $0.11$ \\
+3 & $1.46 \pm 0.44$ & $1.47 \pm 0.45$ & $0.05$ & $0.21$ & $0.36$ \\
+4 & $2.79 \pm 0.45$ & $2.82 \pm 0.46$ & $0.05$ & $0.57$ & $1.47$ \\
+5 & $3.71 \pm 0.53$ & $3.75 \pm 0.54$ & $0.06$ & $0.80$ & $1.88$ \\
+6 & $4.35 \pm 0.84$ & $4.40 \pm 0.85$ & $0.07$ & $1.14$ & $2.77$ \\
+\bottomrule
+\end{tabular*}}
+\end{table}
 
 \textcolor{change}{%
 In the middle layer, DARS adopts a distance-priority greedy association strategy (\textbf{Greedy}) to determine user associations satisfying the coverage and capacity constraints with low computational overhead. However, this strategy does not explicitly account for resource-load differences across UAVs or the impact of inter-user resource sharing on task completion latency. To evaluate the room for further optimization and the associated computational cost, we consider two local-search-based refinement strategies:}
@@ -2762,10 +2776,10 @@ For both refinement strategies, each candidate association recomputes the closed
 For a fair comparison, we fix $M=30$, vary the number of UAVs $K$ from $2$ to $6$, and perform paired evaluations across five independently trained DARS models under each setting. At every sampled slot, all strategies share the same system state, UAV movement decisions, task offloading ratios, and set of associated users. Alternative associations are evaluated solely for the current slot without altering subsequent state transitions.}
 
 \textcolor{change}{%
-As shown in Fig.~\ref{fig:association_comparison}(a), when $K=2$, Greedy + Transfer and Greedy + Transfer + Swap yield average per-slot total SLRR gains of $0.55\%$ and $0.56\%$ over Greedy, respectively, and the gains remain below $1.5\%$ at $K=3$. As the number of UAVs increases, the room for association optimization grows, reaching $4.35\%$ and $4.40\%$ at $K=6$ for Greedy + Transfer and Greedy + Transfer + Swap, respectively. Notably, across all tested fleet sizes, incorporating pairwise user exchanges contributes less than $0.05$ percentage points of additional gain beyond single-user transfer, indicating that single-user transfer already captures most of the local optimization benefit.}
+As shown in Table~\ref{tab:association_comparison}, when $K=2$, Greedy + Transfer and Greedy + Transfer + Swap yield average per-slot total SLRR gains of $0.55\%$ and $0.56\%$ over Greedy, respectively, and the gains remain below $1.5\%$ at $K=3$. As the number of UAVs increases, the room for association optimization grows, reaching $4.35\%$ and $4.40\%$ at $K=6$ for Greedy + Transfer and Greedy + Transfer + Swap, respectively. Notably, across all tested fleet sizes, incorporating pairwise user exchanges contributes less than $0.05$ percentage points of additional gain beyond single-user transfer, indicating that single-user transfer already captures most of the local optimization benefit.}
 
 \textcolor{change}{%
-As shown in Fig.~\ref{fig:association_comparison}(b), the additional computational overhead of both refinement strategies increases with $K$. At $K=6$, the per-slot evaluation time rises from $0.07$~ms for Greedy to $1.14$~ms for Greedy + Transfer and $2.77$~ms for Greedy + Transfer + Swap (corresponding to additional runtimes of $1.07$~ms and $2.71$~ms, respectively). Considering the limited performance gain in small-scale multi-UAV settings alongside computational efficiency, DARS retains distance-priority greedy association as its default strategy. For networks with larger UAV fleets, developing association mechanisms that jointly balance resource load and computational efficiency remains a promising direction.}
+Also shown in Table~\ref{tab:association_comparison}, the additional computational overhead of both refinement strategies increases with $K$. At $K=6$, the per-slot evaluation time rises from $0.07$~ms for Greedy to $1.14$~ms for Greedy + Transfer and $2.77$~ms for Greedy + Transfer + Swap (corresponding to additional runtimes of $1.07$~ms and $2.71$~ms, respectively). Considering the limited performance gain in small-scale multi-UAV settings alongside computational efficiency, DARS retains distance-priority greedy association as its default strategy. For networks with larger UAV fleets, developing association mechanisms that jointly balance resource load and computational efficiency remains a promising direction.}
 
 
 \section{Conclusion}
