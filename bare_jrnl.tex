@@ -901,7 +901,7 @@ p_{\mathrm{hot}}, & \mathcal{C}_{g(i)}\in\mathcal{H}(t),\\[2pt]
 p_{\mathrm{cold}}, & \mathcal{C}_{g(i)}\notin\mathcal{H}(t),
 \end{cases}
 \end{equation}
-where $p_{\mathrm{hot}} > p_{\mathrm{cold}}$. The task activation indicator variable is generated via a Bernoulli distribution: $\xi_i(t) \sim \mathrm{Bernoulli}(\lambda_i(t))$. Let $a_{i,k}(t)\in\{0,1\}$ indicate whether $m_i$ is associated with $u_k$ in
+where $p_{\mathrm{hot}} > p_{\mathrm{cold}}$. The task activation indicator variable is generated via a Bernoulli distribution: $\xi_i(t) \sim \mathrm{Bernoulli}(\lambda_i(t))$. \textcolor{change}{For each active user ($\xi_i(t)=1$), the task data size is independently drawn from a uniform distribution $D_i(t)\sim\mathcal{U}(D_{\min},D_{\max})$. Consequently, while the hot--cold cluster rotation defines the stage-wise spatial evolution of cluster-level arrival probabilities, the realized user locations, active user set, and task workloads vary stochastically across time slots and episodes.} Let $a_{i,k}(t)\in\{0,1\}$ indicate whether $m_i$ is associated with $u_k$ in
 time slot $t$. The set of users served by $u_k$ is defined as
 $\mathcal{S}_k(t)=\{m_i\in\mathcal{M}: a_{i,k}(t)=1\}$.
 

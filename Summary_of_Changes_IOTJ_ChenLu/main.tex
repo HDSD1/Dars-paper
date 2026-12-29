@@ -274,13 +274,11 @@ Therefore, the movement distribution is invariant to user ordering, and the offl
 \emph{\textbf{Comment 2:} The manuscript adopts a multi-stage hot-cold cluster rotation mechanism to simulate the variation of hotspot regions. How is the randomness of this mechanism considered?}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer for this comment.
-%
-In response, The hot--cold cluster rotation specifies the spatial pattern of task-arrival probabilities, while user locations and actual task activations are stochastic. As defined in Sec.~III.A, each user's position includes a Gaussian displacement around its cluster reference point, and its task activation follows $\xi_i(t)\sim\mathrm{Bernoulli}(\lambda_i(t))$. Thus, even under the same prescribed cluster rotation and probability settings, the realized locations and identities of active users can vary. The parameters $p_{\mathrm{hot}}$ and $p_{\mathrm{cold}}$ control task-activation probabilities conditional on cluster status. Their different settings characterize different demand intensities; varying these settings is distinct from randomly sampling the parameters themselves. 
-\,\\}
-% 
-% \indent The detailed modifications are as follows (Sec.~II):\\
-% 
+\indent We sincerely thank the reviewer for this comment. In our model, the multi-stage hot--cold cluster rotation characterizes the macroscopic spatial migration of high-demand regions, whereas the actual demand realization in each time slot incorporates randomness at three levels: (1) \emph{user location randomness}, where each user's position in slot $t$ includes an independent zero-mean Gaussian displacement $\bm{n}_i(t)\sim\mathcal{N}(\bm{0},\sigma_c^2\bm{I}_2)$ around its cluster reference point; (2) \emph{task activation randomness}, where the hot/cold cluster status specifies only the conditional arrival probability $\lambda_i(t)\in\{p_{\mathrm{hot}},p_{\mathrm{cold}}\}$, and each user's actual task activation is independently sampled via $\xi_i(t)\sim\mathrm{Bernoulli}(\lambda_i(t))$; and (3) \emph{workload size randomness}, where the input data size of each active user is independently drawn from $D_i(t)\sim\mathcal{U}(D_{\min},D_{\max})$. Moreover, neither cluster labels nor phase schedules are exposed to the policy state, so the UAVs must adapt online to the stochastically realized user positions and task workloads in every episode. We have clarified this stochastic mechanism in Sec.~III-A.\\
+\indent The detailed modifications are as follows (Sec.~III-A, Task Distribution Model):\\
+\textcolor{change}{%
+\indent For each active user ($\xi_i(t)=1$), the task data size is independently drawn from a uniform distribution $D_i(t)\sim\mathcal{U}(D_{\min},D_{\max})$. Consequently, while the hot--cold cluster rotation defines the stage-wise spatial evolution of cluster-level arrival probabilities, the realized user locations, active user set, and task workloads vary stochastically across time slots and episodes.}
+\,\\} 
 
 
 \emph{\textbf{Comment 3:} The DARS framework consists of an online decision branch and a learning update branch. Have the authors considered the potentially substantial signaling overhead associated with this framework?}
