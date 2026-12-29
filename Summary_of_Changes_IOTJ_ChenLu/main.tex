@@ -136,14 +136,28 @@
 In this revised version, we have made modifications mainly according to the comments of reviewers. The major revisions are listed as follows.
 
 \begin{itemize}
-  \item We have reorganized the research motivation, prior-work limitations, key challenges, and main contributions in Sec.~I (Introduction), added quantitative percentage improvements and the pre-execution energy safety layer in the Abstract, and added a six-dimension comparative summary (\textrm{Table~I}) together with a synthesized related-work discussion in Sec.~II.
-  \item We have clarified the probabilistic LoS/NLoS air-to-ground channel model, the three-level per-slot stochasticity of the multi-stage hot--cold cluster rotation model, and the offline centralized training with online onboard inference architecture in Sec.~III-A.
-  \item We have reformulated the UAV energy-causality constraints phase by phase (separating flight-phase and hovering/service-phase energy budgets) in Sec.~III-A and Problem~\textbf{P1} (Sec.~III-B), and clarified the hierarchical approximate-solution relationship among outer-layer DRL control, middle-layer distance-priority user association, and inner-layer auxiliary subproblems \textbf{S1} and \textbf{S2} in Sec.~I, Sec.~III-B, Sec.~IV, and Sec.~IV-A.
-  \item We have redesigned the Actor--Critic architecture with a parameter-shared per-user offloading head and user--action pair Critic aggregation, established movement permutation invariance and offloading permutation equivariance, and verified them via a $10{,}000$-trial user-order permutation test in Sec.~IV-B.
-  \item We have introduced the pre-execution phase-wise energy safety layer in Sec.~IV-C, updated the compact training procedure in Algorithm~1 (Sec.~IV-D), and established the bounded per-slot onboard computational complexity in Sec.~IV-E.
-  \item We have retrained and re-evaluated DARS and all baseline algorithms across five independent random seeds under the phase-wise energy constraints; added network parameter counts and offline training costs (\textrm{Table~III}, Sec.~V-A), updated five-seed convergence and ablation analyses (\textrm{Figs.~3--4}, Sec.~V-B and Sec.~V-C), and expanded scalability evaluations across user densities ($M=15$--$35$), hotspot intensities ($p_{\mathrm{hot}}=0.6$--$1.0$), and UAV fleet sizes ($K=2$--$6$) using four complementary metrics (\textrm{Figs.~5--7}, Sec.~V-D) with enlarged figure fonts.
-  \item We have replaced single-episode demonstrations with multi-run trajectory and spatial-attention density analyses reporting $95\%$ confidence intervals (\textrm{Figs.~8--9}, Sec.~V-E), and added zero-shot generalization experiments under unseen counterclockwise hotspot migrations (\textrm{Fig.~10}, Sec.~V-E).
-  \item We have added long-horizon energy-constrained sustainability evaluations (\textrm{Fig.~11}, Sec.~V-F), local-search user-association refinement comparisons (\textrm{Table~IV}, Sec.~V-G), and restructured Sec.~VI (Conclusion) to summarize quantitative findings, design insights, current scale limitations, and future directions.
+  \setlength{\itemsep}{2.5pt}
+  \setlength{\parsep}{2pt}
+  \item We have updated the Abstract to incorporate the pre-execution energy safety layer and report quantitative performance gains across different network scales.
+  \item We have reorganized the research motivation, limitations of prior studies, technical challenges, and main contributions in Sec.~I (Introduction).
+  \item We have added Table~I and expanded the comparative discussion across six technical dimensions to clarify the positioning of our work in Sec.~II (Related Work).
+  \item We have clarified the probabilistic LoS/NLoS air-to-ground channel model and its elevation-dependent path-loss parameters in Sec.~III-A (System Model).
+  \item We have clarified the three-level per-slot stochasticity of the hot--cold cluster rotation model and the offline-training with online-inference architecture in Sec.~III-A (System Model).
+  \item We have reformulated the UAV energy-causality constraints into separate flight-phase and service-phase budgets in Sec.~III-A and Problem~\textbf{P1} in Sec.~III-B (Problem Formulation).
+  \item We have clarified the three-layer approximate decomposition of Problem~\textbf{P1} and formulated the auxiliary subproblems \textbf{S1} and \textbf{S2} for closed-form resource allocation in Sec.~IV and Sec.~IV-A (Inner-Layer Closed-Form Resource Allocation).
+  \item We have redesigned the Actor--Critic network with a parameter-shared per-user offloading head and user--action pair Critic aggregation to ensure permutation invariance and equivariance in Sec.~IV-B (Outer-Layer MDP Formulation).
+  \item We have introduced a pre-execution phase-wise energy safety layer with minimum-distance candidate projection to enforce per-slot energy feasibility in Sec.~IV-C (Energy Safety Layer).
+  \item We have refined the training procedure in Algorithm~1 and clarified the proposal-space policy update under safety-corrected transitions in Sec.~IV-D (Training Mechanisms).
+  \item We have added the per-slot onboard computational complexity analysis of frozen-policy inference and cascaded scheduling in Sec.~IV-E (Overall Algorithm and Complexity).
+  \item We have enlarged the font sizes across experimental figures in Sec.~V (Simulation Results) and added Table~III to compare network parameter counts and offline training costs in Sec.~V-A (Baseline Algorithms).
+  \item We have updated the five-seed training convergence curves with shaded variability bands in Sec.~V-B (Convergence Analysis).
+  \item We have updated the five-seed ablation study on the TDA module and dual-priority replay mechanism in Sec.~V-C (Ablation Study).
+  \item We have expanded the scalability evaluations across user densities, hotspot intensities, and UAV fleet sizes ($K=2$--$6$) under four complementary metrics in Sec.~V-D (Scalability Analysis).
+  \item We have replaced single-episode examples with multi-run trajectory and spatial-attention density analyses reporting $95\%$ confidence intervals in Sec.~V-E (Policy Behavior Under Dynamic Hotspots).
+  \item We have added zero-shot generalization experiments under unseen counterclockwise hotspot migrations in Sec.~V-E (Policy Behavior Under Dynamic Hotspots).
+  \item We have added long-horizon energy-constrained sustainability evaluations under reduced battery capacity and limited charging infrastructure in Sec.~V-F (Energy Sustainability Analysis).
+  \item We have added local-search user-association refinement comparisons (Table~IV) to evaluate the optimality gap and runtime overhead of greedy association in Sec.~V-G (Impact of User Association Strategies).
+  \item We have restructured Sec.~VI (Conclusion) to summarize the quantitative findings, key design insights, current scale limitations, and future research directions.
 \end{itemize}
 
 The detailed response to the comments is as follows.
