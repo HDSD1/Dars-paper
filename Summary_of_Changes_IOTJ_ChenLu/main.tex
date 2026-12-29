@@ -435,21 +435,13 @@ In response, we have added supporting reference [R1] mentioned in Comment 1) to 
 \textcolor{change}{As we consider a fully cooperative multi-agent system based on the Actor-Critic design, all agents share a centralized Critic network $V(s_t)$, which evaluates the value of the global state \cite{R1}.} 
 \,\\}
 
-\emph{\textbf{Comment 8:} The scale of the simulation scenario is much smaller than I expected. I remain concerned about the applicability of the proposed method to future large-scale UAV swarms.}
+\emph{\textbf{Comment 8:}  The Abstract and Conclusion are essentially similar in content. The authors need to restructure the Conclusion section.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer's careful reading.
-%
-In response, we have adjusted the visualizations in Figures~5, 8, and 10 to enhance clarity and interpretability, with the following improvements:\\
-% 
-\indent (1) We now present the designed UAV trajectories over 1 hour (i.e., 60 timeslots) to avoid trajectory overlap and unclear visualization caused by the long task duration (i.e., 500 timeslots).
-\\
-\indent (2) Following the examples in \cite{R1} and \cite{R2}, we have added corresponding legends to indicate the flight trajectories of each UAV, as well as their start and final positions.
-\\
-\indent (3) Moreover, we have added a colorbar on the right side to enhance the visualization by showing the distribution of communication times among ground users.
-\\
-\indent The updated versions of Figs.~5, 8, and 10 (now renumbered as Figs.~5, 9, and 10 in the revised manuscript) are
-presented in Fig. \ref{fig:trajectory}.
+\indent We sincerely thank the reviewer for pointing out this issue. We have restructured the Conclusion section so that it no longer repeats the Abstract. Specifically, the revised Conclusion (i) summarizes the key quantitative findings across different evaluation settings, including the performance comparisons across different user densities, hotspot intensities, and UAV fleet sizes, as well as the survival probability under energy-constrained conditions; (ii) highlights the design insights underlying DARS's performance, namely the critical role of the demand-aware representation and the pre-execution energy safety layer in sustainable operation; and (iii) discusses the main limitations and promising future directions. In contrast, the Abstract focuses on the problem formulation, the proposed framework, and the headline performance gains.\\
+\indent The detailed modifications are as follows (Sec.~VI, Conclusion):\\
+\textcolor{change}{%
+\indent This paper studied task-demand-aware scheduling for wireless-powered multi-UAV MEC systems and proposed DARS, a three-layer framework integrating demand-attentive reinforcement learning, distance-priority association, closed-form resource allocation, and a phase-wise energy safety layer. Extensive evaluations across user densities, hotspot intensities, and UAV fleet sizes show that DARS improves the episode reward by $4.96\%$--$16.42\%$ and reduces the average completion latency by $4.84\%$--$13.80\%$ over representative DRL baselines. Under an energy-constrained setting with a $26$~kJ battery, $80$ time slots, two wireless charging towers, and $180$~W charging power, DARS maintains a $99.6\%$ survival probability and achieves $1.86\times$--$3.29\times$ higher horizon-average SLRR than the baselines, confirming that the demand-aware representation and the pre-execution energy safety layer are critical to sustainable operation. The main limitations lie in the distance-priority greedy association, whose optimization room grows with the UAV fleet size, and in the centralized state synchronization assumed during deployment. Future work will explore hierarchical and localized information sharing for large-scale swarms, association refinement for larger fleets, and online adaptation to unseen non-stationary hotspot patterns.}
 \,\\}
 
 
@@ -710,33 +702,7 @@ where $M$ is the number of UAVs, $K$ is the update frequency, and the other nota
 \emph{\textbf{Comment 8:}  The result figure labels, ticks and legend font sizes need to be increased for better readability.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent We sincerely thank the reviewer's careful reading.
-%
-In response, we have conducted additional experiments to analyze the system robustness under intermittent WCT failures, as shown in Fig.~\ref{fig:fail-wct}.
-% 
-The experimental results show that as the WCT outage duration increases, the low communication ratio rises, which means that the system performance gradually declines.
-% 
-This is because UAVs tend to terminate their missions early due to energy depletion.
-% 
-To address this issue, we have proposed an emergency strategy in which a UAV pauses its task and flies to the nearest WCT for rapid charging when its remaining energy drops below 10\%.
-% 
-The results demonstrate that this strategy effectively mitigates performance degradation and prevents system collapse.\\
-% 
-\indent The detailed modifications are as follows (Sec.~VI.E):\\
-\textcolor{change}{
-\indent
-In addition, we consider a scenario with intermittent WCT availability, where 2 WCTs are randomly deactivated for a specified duration to emulate potential charging failures in real-world.
-% 
-To avoid UAVs from running out of energy and terminating the task prematurely, we propose an emergency strategy in which a UAV pauses its task and flies to the nearest WCT for rapid charging when its remaining energy drops below 10\%.
-% 
-Fig.~\ref{fig:fail-wct} shows that the low-communication user ratio under different WCT outage durations.
-% 
-It can be seen that without the emergency strategy, the low communication users ratio increases rapidly as the WCT outage duration becomes longer, since UAVs are more likely to run out of energy and end the task early. 
-% 
-By contrast, applying the emergency strategy effectively alleviates this issue. 
-% 
-Similarly, this emergency strategy can also be applied to cases of WCTs failure (e.g., 500 timeslots) or sparse WCTs deployment.
-}
+\indent We sincerely thank the reviewer for this careful and constructive suggestion. In the revised manuscript, we have uniformly enlarged the font sizes of the axis labels, tick labels, and legends across all result figures, including the training convergence curves, the ablation analyses, the scalability evaluations under different user densities and UAV fleet sizes, and other experimental figures. The updated figures are reproduced at the manuscript column width and remain clearly legible in the revised version.
 \,\\}
 
 % Reviewer 3
@@ -968,7 +934,7 @@ MADDPG   & $40.0 \pm 54.8$ & $4.90 \pm 6.22$ & $16.77 \pm 10.03$ & $361.31 \pm 2
 
 \cb{\indent The detailed modifications are as follows (Sec.~V-C and Sec.~V-F):\\
 (Sec.~V-C, Ablation Study)\\
-\indent All variants complete the entire 50-slot horizon without battery depletion; therefore, the energy-survival dimension is saturated and does not distinguish the three variants\textcolor{change}{, whereas stricter energy-constrained settings are evaluated in Sec.~V-F}.\\
+\indent \textcolor{change}{Removed the normalized multi-metric radar chart (original Fig.~5) and its saturated energy-survival description from the nominal 50-slot ablation study, and moved the dedicated energy-sustainability evaluation under stricter constraints to Sec.~V-F.}\\
 (Sec.~V-F, Energy Sustainability Analysis)\\
 \textcolor{change}{%
 \indent To further evaluate the long-term operational capability of DARS under energy-constrained conditions, we reduce the initial battery energy and battery capacity of each UAV from $40$~kJ to $26$~kJ, extend the service horizon from $50$ to $80$ time slots, reduce the number of WCTs from $4$ to $2$ diagonally deployed towers, and lower the maximum received charging power per UAV from $200$~W to $180$~W (with a rated output power budget of $180$~W per WCT, i.e., $360$~W in total).\\
@@ -991,15 +957,19 @@ MADDPG   & $40.0 \pm 54.8$ & $4.90 \pm 6.22$ & $16.77 \pm 10.03$ & $361.31 \pm 2
 - This is necessary to show that DARS learns general demand adaptation rather than the specific rotation pattern used during training.}
 
 \cb{\textbf{RESPONSE:}\\
-\indent  We sincerely thank the reviewer for this comment. 
-%
-In response, we have added the index terms after the abstract.\\
-% 
-\indent The detailed modifications are as follows:\\
-\textcolor{change}{
-\indent 
-\textit{Index Terms} - UAV control, communication coverage, deep reinforcement learning, wireless charging tower, fair communication.
-}
+\indent We sincerely thank the reviewer for this valuable comment. To verify that DARS genuinely learns to adapt to dynamic spatial task demands, we added an evaluation on unseen hotspot patterns in Sec.~V-E.\\
+\indent Specifically, we train DARS under randomized hotspot phases and evaluate the frozen policy zero-shot on unseen hotspot schedules. As illustrated in Fig.~\ref{fig:r3_6_ccw_reb}, under the unseen counterclockwise two-phase migration $\{\mathcal{C}_0,\mathcal{C}_1\}\to\{\mathcal{C}_0,\mathcal{C}_3\}$, UAV~2 continues serving $\mathcal{C}_0$, whereas UAV~1 executes a direct diagonal redeployment from $\mathcal{C}_1$ to $\mathcal{C}_3$ after the hotspot switch while coordinating wireless recharging at nearby WCTs. Across $50$ test episodes, DARS achieves a $100\%$ survival rate ($50/50$), $90.76\%$ hotspot coverage, and an SLRR of $0.6231\pm0.0102$. These results demonstrate that when trained with diverse hotspot transitions, DARS learns a general demand-driven adaptive scheduling policy.}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.86\textwidth]{fig/fig_r3_6_ccw_1x2.pdf}
+    \caption{\textcolor{change}{Zero-shot UAV trajectories and battery evolution of DARS trained with randomized hotspot phases when evaluated on the unseen counterclockwise two-phase migration $\{\mathcal{C}_0,\mathcal{C}_1\}\to\{\mathcal{C}_0,\mathcal{C}_3\}$.}}
+    \label{fig:r3_6_ccw_reb}
+\end{figure*}
+
+\cb{\indent The detailed modifications are as follows (Sec.~V-E, Generalization to Unseen Hotspot Patterns):\\
+\textcolor{change}{%
+\indent \textit{3) Generalization to Unseen Hotspot Patterns:} To verify that DARS genuinely learns to adapt to dynamic spatial task demands, we train DARS under randomized hotspot phases and evaluate the frozen policy zero-shot on unseen hotspot schedules. As illustrated in Fig.~\ref{fig:r3_6_ccw_reb}, under the unseen counterclockwise two-phase migration $\{\mathcal{C}_0,\mathcal{C}_1\}\to\{\mathcal{C}_0,\mathcal{C}_3\}$, UAV~2 continues serving $\mathcal{C}_0$, whereas UAV~1 executes a direct diagonal redeployment from $\mathcal{C}_1$ to $\mathcal{C}_3$ after the hotspot switch while coordinating wireless recharging at nearby WCTs. Across $50$ test episodes, DARS achieves a $100\%$ survival rate ($50/50$), $90.76\%$ hotspot coverage, and an SLRR of $0.6231\pm0.0102$, demonstrating that when trained with diverse hotspot transitions, DARS learns a general demand-driven adaptive scheduling policy.}
 \,\\}
 
 \emph{\textbf{Comment 7:} The multi-UAV scalability evaluation is limited

@@ -2110,145 +2110,127 @@ The same safety layer is applied during training and
 evaluation.
 }
 
+% \renewcommand{\algorithmicrequire}{\textbf{Input:}}
+% \renewcommand{\algorithmicensure}{\textbf{Output:}}
+% \begin{algorithm}[t]
+% \caption{DARS Training Procedure}
+% \label{alg:dars}
+% \begin{algorithmic}[1]
+% \REQUIRE $K, M, N_w, T, \tau, \gamma, \alpha_{\mathrm{per}},
+% \lambda_{\mathrm{sur}}, \varrho_r, \beta_{\mathrm{th}}, n,
+% L_{\mathrm{cand}}, N_{\mathrm{warm}}, N_{\mathrm{batch}},
+% n_{\mathrm{act}}, \zeta, N_{\mathrm{ep}}$
+% \ENSURE Trained policy $\pi_\theta$
+% \STATE Initialize Actor $\pi_\theta$, Twin Critics
+% $Q_{\psi_1},Q_{\psi_2}$, target networks
+% $\bar\psi_j\leftarrow\psi_j$ ($j=1,2$), entropy temperature
+% $\alpha_{\mathrm H}$, and dual-priority PER buffer $\mathcal D$;
+% \STATE Initialize $n$-step buffer $\mathcal B_n$,
+% interaction counter $c\leftarrow0$, and
+% Critic-update counter $u\leftarrow0$;
+% \FOR{episode $=1,\ldots,N_{\mathrm{ep}}$}
+%     \STATE Reset environment; set $B_k(1)\leftarrow B_{\max}$ ($\forall k$)
+%     and observe $\bm s(1)$;
+%     \FOR{$t=1,\ldots,T$}
+%         \IF{$c<N_{\mathrm{warm}}$}
+%             \STATE Sample a uniform action proposal
+%             $\bm a(t)\in[-1,1]^{3K+M}$;
+%         \ELSE
+%             \STATE Compute user embeddings
+%             $\{\bm e_i(t)\}_{i=1}^{M}$ and global context
+%             $\bm h(t)$ via Actor-side TDA;
+%             \STATE Sample $\bm a(t)\sim\pi_\theta(\cdot\mid\bm s(t))$
+%             using the movement head and shared user-wise offloading head;
+%         \ENDIF
+%         \STATE Check $\bm a(t)$ via flight constraint~\eqref{prob:P1i},
+%         distance-priority greedy association, closed-form allocations
+%         \eqref{eq:opt_freq}--\eqref{eq:bandwidth_opt}, and service
+%         constraint~\eqref{prob:P1j};
+%         \IF{$\bm a(t)$ is feasible}
+%             \STATE Set $\bm a^{\mathrm{sel}}(t)\leftarrow\bm a(t)$ and
+%             $\mathsf{ok}\leftarrow 1$;
+%         \ELSE
+%             \STATE Evaluate up to $L_{\mathrm{cand}}-1$ offloading-scaled
+%             and joint movement--offloading candidates with greedy
+%             association and \eqref{eq:opt_freq}--\eqref{eq:bandwidth_opt}
+%             to form the feasible set $\mathcal F(t)$;
+%             \IF{$\mathcal F(t)\neq\varnothing$}
+%                 \STATE Select $\bm a^{\mathrm{sel}}(t)$ by minimum-distance
+%                 projection~\eqref{eq:safety_projection} and set
+%                 $\mathsf{ok}\leftarrow 1$;
+%             \ELSE
+%                 \STATE Set $\mathsf{ok}\leftarrow 0$;
+%             \ENDIF
+%         \ENDIF
+%         \IF{$\mathsf{ok}=1$}
+%             \STATE Execute $\bm a^{\mathrm{sel}}(t)$ and its associated
+%             allocations; observe $r(t)$, $\bm s(t+1)$, and
+%             $d_{\mathrm{term}}(t+1)$;
+%         \ELSE
+%             \STATE Reject execution; set $r(t)\leftarrow 0$,
+%             $\bm s(t+1)\leftarrow\bm s(t)$, and
+%             $d_{\mathrm{term}}(t+1)\leftarrow 1$;
+%         \ENDIF
+%         \STATE Append $(\bm s(t),\bm a(t),r(t),\bm s(t+1),
+%         d_{\mathrm{term}}(t+1))$ to $\mathcal B_n$, and store each ready
+%         $n$-step transition in $\mathcal D$ with maximum priority;
+%         \IF{$d_{\mathrm{term}}(t+1)=1$}
+%             \STATE Flush remaining prefixes in $\mathcal B_n$ with
+%             terminal-truncated returns into $\mathcal D$ and clear
+%             $\mathcal B_n$;
+%         \ENDIF
+%         \IF{$c\ge N_{\mathrm{warm}}$ and $|\mathcal D|\ge N_{\mathrm{batch}}$}
+%             \STATE Sample $N_{\mathrm{batch}}$ transitions from $\mathcal D$,
+%             compute IS weights, and form $n$-step targets~\eqref{eq:nstep};
+%             \STATE Update $Q_{\psi_1},Q_{\psi_2}$ via user--action pair
+%             aggregation and IS-weighted Huber loss; $u\leftarrow u+1$;
+%             \STATE Update sampled priorities in $\mathcal D$ via
+%             \eqref{eq:dual_priority};
+%             \IF{$u\bmod n_{\mathrm{act}}=0$}
+%                 \STATE Update Actor $\pi_\theta$ and temperature
+%                 $\alpha_{\mathrm H}$ using proposal-space Q-values and
+%                 log-probabilities;
+%                 \STATE Soft-update $\bar\psi_j\leftarrow
+%                 (1-\zeta)\bar\psi_j+\zeta\psi_j$ ($j=1,2$);
+%             \ENDIF
+%         \ENDIF
+%         \STATE $c\leftarrow c+1$;
+%         \IF{$d_{\mathrm{term}}(t+1)=1$}
+%             \STATE \textbf{break}
+%         \ENDIF
+%     \ENDFOR
+% \ENDFOR
+% \end{algorithmic}
+% \end{algorithm}
+
 \renewcommand{\algorithmicrequire}{\textbf{Input:}}
 \renewcommand{\algorithmicensure}{\textbf{Output:}}
 \begin{algorithm}[t]
 \caption{DARS Training Procedure}
 \label{alg:dars}
 \begin{algorithmic}[1]
-\REQUIRE $K, M, N_w, T, \tau, \gamma, \alpha_{\mathrm{per}},
-\beta_{\mathrm{th}}, n, N_{\mathrm{warm}}, N_{\mathrm{batch}},
-n_{\mathrm{act}}, \zeta$, \textcolor{change}{$N_{\mathrm{ep}}$}
+\REQUIRE $K, M, N_w, T, \gamma, \alpha_{\mathrm{per}}, \lambda_{\mathrm{sur}}, \varrho_r, n, L_{\mathrm{cand}}, N_{\mathrm{warm}}, N_{\mathrm{batch}}, n_{\mathrm{act}}, \zeta, N_{\mathrm{ep}}$
 \ENSURE Trained policy $\pi_\theta$
-\STATE Initialize Actor $\pi_\theta$, Twin Critics
-$Q_{\psi_1},Q_{\psi_2}$, target networks
-$\bar\psi_j\leftarrow\psi_j$, entropy temperature
-$\alpha_{\mathrm H}$, and PER buffer $\mathcal D$;
-\STATE \textcolor{change}{%
-Initialize $n$-step buffer $\mathcal B_n$,
-interaction counter $c\leftarrow0$, and
-Critic-update counter $u\leftarrow0$;%
-}
+\STATE Initialize $\pi_\theta$, $Q_{\psi_1},Q_{\psi_2}$, $\bar\psi_j\leftarrow\psi_j$ ($j=1,2$), $\alpha_{\mathrm H}$, PER buffer $\mathcal D$, \textcolor{change}{$n$-step buffer $\mathcal B_n$, and counters $c\leftarrow0, u\leftarrow0$};
 \FOR{episode $=1,\ldots,N_{\mathrm{ep}}$}
-    \STATE Reset env; $B_k(1)\leftarrow B_{\max}$;
-    observe $\bm s(1)$;
+    \STATE Reset environment ($B_k(1)\leftarrow B_{\max}$, $\forall k$) and observe $\bm s(1)$;
     \FOR{$t=1,\ldots,T$}
-        \IF{\textcolor{change}{$c<N_{\mathrm{warm}}$}}
-            \STATE \textcolor{change}{%
-            Sample a uniform action proposal
-            $\bm a(t)\in[-1,1]^{3K+M}$;%
-            }
+        \STATE \textcolor{change}{Sample $\bm a(t)$ uniformly if $c<N_{\mathrm{warm}}$, else from $\pi_\theta(\cdot\mid\bm s(t))$ via TDA and the movement/offloading heads;}
+        \STATE \textcolor{change}{Check $\bm a(t)$ (and up to $L_{\mathrm{cand}}-1$ adjusted candidates if infeasible) using greedy association, \eqref{eq:opt_freq}--\eqref{eq:bandwidth_opt}, and \eqref{prob:P1i}--\eqref{prob:P1j} to form $\mathcal F(t)$;}
+        \IF{\textcolor{change}{$\mathcal F(t)\neq\varnothing$}}
+            \STATE \textcolor{change}{Execute $\bm a^{\mathrm{sel}}(t)$ via \eqref{eq:safety_projection}; observe $r(t), \bm s(t+1), d_{\mathrm{term}}(t+1)$;}
         \ELSE
-            \STATE \textcolor{change}{%
-            Compute user representations
-            $\{\bm e_i(t)\}_{i=1}^{M}$ and global
-            context $\bm h(t)$ using Actor-side TDA;%
-            }
-            \STATE \textcolor{change}{%
-            Sample $\bm a(t)\sim\pi_\theta(\cdot\mid\bm s(t))$
-            using the global movement head and shared
-            user-wise offloading head;%
-            }
+            \STATE \textcolor{change}{Reject execution; set $r(t)\leftarrow0$, $\bm s(t+1)\leftarrow\bm s(t)$, $d_{\mathrm{term}}(t+1)\leftarrow1$;}
         \ENDIF
-        \STATE \textcolor{change}{%
-        Filter the proposed movement; obtain candidate
-        positions and feasibility flag $\mathsf{ok}$;%
-        }
-        \IF{\textcolor{change}{$\mathsf{ok}=1$}}
-            \STATE \textcolor{change}{%
-            Perform greedy user association and obtain
-            masked offloading proposals $x_i^0(t)$;%
-            }
-            \STATE \textcolor{change}{%
-            Compute initial resource allocations,
-            $E_k^0(t)$, and $\Delta_k(t)$, $\forall k$;%
-            }
-            \STATE \textcolor{change}{%
-            Compute $\eta_k^*(t)$ by
-            \eqref{eq:safety_scaling_factor} and set
-            $x_i(t)\leftarrow\eta_k^*(t)x_i^0(t)$
-            for $i\in\mathcal S_k(t)$;%
-            }
-            \STATE \textcolor{change}{%
-            Apply the numerical margin and ratio
-            thresholding; recompute resource allocations;%
-            }
-            \STATE \textcolor{change}{%
-            If service infeasibility remains, set
-            offloading to zero for the affected UAVs
-            and recompute allocations;%
-            }
-            \STATE \textcolor{change}{%
-            Update $\mathsf{ok}$ by checking both
-            phase-wise energy constraints;%
-            }
-        \ENDIF
-        \IF{\textcolor{change}{$\mathsf{ok}=1$}}
-            \STATE \textcolor{change}{%
-            Execute the corrected decisions; observe
-            $r(t)$, $\bm s(t+1)$, and
-            $d_{\mathrm{term}}(t+1)$;%
-            }
-        \ELSE
-            \STATE \textcolor{change}{%
-            Reject execution; set $r(t)=0$,
-            $\bm s(t+1)=\bm s(t)$, and
-            $d_{\mathrm{term}}(t+1)=1$;%
-            }
-        \ENDIF
-        \STATE \textcolor{change}{%
-        Append $(\bm s(t),\bm a(t),r(t),\bm s(t+1),
-        d_{\mathrm{term}}(t+1))$ to $\mathcal B_n$;%
-        }
-        \STATE \textcolor{change}{%
-        Store each ready $n$-step transition in
-        $\mathcal D$ with the current maximum priority;%
-        }
-        \IF{\textcolor{change}{$d_{\mathrm{term}}(t+1)=1$}}
-            \STATE \textcolor{change}{%
-            Store all remaining un-emitted prefixes
-            with terminal-truncated returns, terminal
-            flags equal to one, and maximum priority;
-            clear $\mathcal B_n$;%
-            }
-        \ENDIF
-        \IF{\textcolor{change}{$c\ge N_{\mathrm{warm}}$
-        and $|\mathcal D|\ge N_{\mathrm{batch}}$}}
-            \STATE \textcolor{change}{%
-            Sample $N_{\mathrm{batch}}$ transitions
-            from PER and compute IS weights;%
-            }
-            \STATE \textcolor{change}{%
-            Compute targets using \eqref{eq:nstep},
-            with no bootstrapping for terminal transitions;%
-            }
-            \STATE \textcolor{change}{%
-            Update both Critics using user--action
-            pair aggregation and IS-weighted Huber loss;
-            $u\leftarrow u+1$;%
-            }
-            \STATE \textcolor{change}{%
-            Update sampled priorities using
-            \eqref{eq:dual_priority};%
-            }
+        \STATE \textcolor{change}{Push $(\bm s(t),\bm a(t),r(t),\bm s(t+1),d_{\mathrm{term}}(t+1))$ to $\mathcal B_n$ and store ready (or terminal-flushed) $n$-step transitions in $\mathcal D$;}
+        \IF{\textcolor{change}{$c\ge N_{\mathrm{warm}}$ and $|\mathcal D|\ge N_{\mathrm{batch}}$}}
+            \STATE \textcolor{change}{Sample $N_{\mathrm{batch}}$ transitions from $\mathcal D$; update $Q_{\psi_1},Q_{\psi_2}$ via \eqref{eq:nstep} and IS-weighted Huber loss; $u\leftarrow u+1$;}
+            \STATE \textcolor{change}{Update sampled priorities in $\mathcal D$ via \eqref{eq:dual_priority};}
             \IF{\textcolor{change}{$u\bmod n_{\mathrm{act}}=0$}}
-                \STATE \textcolor{change}{%
-                Update Actor $\pi_\theta$ and temperature
-                $\alpha_{\mathrm H}$ using proposal-space
-                Q-values and log-probabilities;%
-                }
+                \STATE \textcolor{change}{Update $\pi_\theta$, $\alpha_{\mathrm H}$, and soft-update $\bar\psi_j\leftarrow(1-\zeta)\bar\psi_j+\zeta\psi_j$;}
             \ENDIF
-            \STATE \textcolor{change}{%
-            Soft-update
-            $\bar\psi_j\leftarrow
-            (1-\zeta)\bar\psi_j+\zeta\psi_j$,
-            $j=1,2$;%
-            }
         \ENDIF
-        \STATE \textcolor{change}{$c\leftarrow c+1$;}
-        \IF{$d_{\mathrm{term}}(t+1)=1$}
-            \STATE \textbf{break}
-        \ENDIF
+        \STATE \textcolor{change}{$c\leftarrow c+1$;} \textbf{if} $d_{\mathrm{term}}(t+1)=1$ \textbf{then break}
     \ENDFOR
 \ENDFOR
 \end{algorithmic}
@@ -2472,12 +2454,6 @@ Total training episodes $N_{\mathrm{ep}}$ & $15000$ \\
 %     \caption{Performance under different user densities.}
 %     \label{fig:user_density}
 % \end{figure*}
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.6\linewidth, trim=0 20 0 15, clip]{fig/fig_ablation_radar.pdf}
-\caption{Normalized multi-metric comparison.}
-\label{fig:radar}
-\end{figure}
 
 \begin{figure*}[!t]
     \centering
@@ -2634,7 +2610,6 @@ representation and the replay mechanism.
 \subsection{Ablation Study}
 To quantify the contribution of the proposed components, we construct two variants by independently removing the Task-Demand Attention  module and the dual-priority replay mechanism while keeping all other settings unchanged. The results are averaged over the final 500 training episodes across three independent seeds. As shown in Fig.~\ref{fig:ablation_curves}, the complete DARS achieves a steady-state reward of 
 $710.46\pm11.19$, an SLRR of $0.4740\pm0.0077$, and an average delay of $7.5809\pm0.1108$~s. Compared with DARS without TDA, the complete model improves the reward by 15.56\%, increases the SLRR by 6.36 percentage points, and reduces the average delay by 10.79\%. These results confirm that TDA is primarily responsible for extracting demand-dependent spatial and temporal features. Compared with DARS without dual-priority replay, the complete model improves the reward by 2.22\% and reduces the delay by 1.76\%. Moreover, removing dual-priority replay increases the reward deviation from 11.19 to 22.25, indicating that prioritizing demand-shift and energy-critical transitions improves post-convergence stability.
-Fig.~\ref{fig:radar} provides a complementary visualization based on the final 50 evaluation episodes. All variants complete the entire 50-slot horizon without battery depletion; therefore, the energy-survival dimension is saturated and does not distinguish the three variants\textcolor{change}{, whereas stricter energy-constrained settings are evaluated in Sec.~\ref{subsec:energy_sustainability}}.
 \subsection{Scalability Analysis}
 
 \subsubsection{Impact of the Number of Users}
@@ -2689,137 +2664,57 @@ Fig.~\ref{fig:sens_K} evaluates fleet sizes from $K=2$ to $6$ with $M=30$ and $B
 
 
 
-\subsubsection{Trajectory and Charging Behavior}
+\subsubsection{\textcolor{change}{Multi-Run Trajectory Behavior}}
 
-Fig.~\ref{fig:trajectory} illustrates the UAV trajectories and battery evolution during one
-representative 50-slot evaluation episode with random seed 43 and without
-exploration noise.
-During Phase~I ($t=0$--$15$), clusters $\mathcal{C}_0$ and $\mathcal{C}_1$ are
-designated as hotspots; the hotspot set rotates to
-$\{\mathcal{C}_1,\mathcal{C}_2\}$ in Phase~II ($t=16$--$31$) and to
-$\{\mathcal{C}_2,\mathcal{C}_3\}$ in Phase~III ($t=32$--$49$).
-The UAVs
-accordingly redirect their trajectories toward the newly activated regions while
-retaining access to nearby WCTs. As annotated in Fig.~\ref{fig:trajectory}, the battery levels of $u_1$ and $u_2$ decrease from 96\%
-to 83\% and from 96\% to 82\% in Phase~I, from 81\% to 58\% and from 80\% to
-54\% in Phase~II, and from 58\% to 19\% and from 54\% to 50\% in Phase~III.
-The charging events marked in Fig.~\ref{fig:trajectory} show that both UAVs repeatedly traverse the
-coverage of the WCTs while migrating between hotspots, so that the net battery
-depletion over each phase is far smaller than the energy that would be consumed
-by continuous flight and hovering alone. In particular, $u_2$ loses only 4
-percentage points over the whole of Phase~III while remaining in service,
-indicating that DARS coordinates demand-responsive service with preventive
-energy replenishment rather than greedily remaining near active users until
-battery depletion.
-% \begin{figure*}[htbp]
-%     \centering
-%     \begin{subfigure}[b]{0.32\textwidth}
-%         \centering
-%         \includegraphics[width=\textwidth,            height=3cm,
-%             keepaspectratio]{fig/fig_attention_heatmap_step14.pdf}
-%         \caption{Phase I ($t=14$)}
-%         \label{fig:attn_phase1}
-%     \end{subfigure}
-%     \hfill
-%     \begin{subfigure}[b]{0.32\textwidth}
-%         \centering
-%         \includegraphics[width=\textwidth,            height=3cm,
-%             keepaspectratio]{fig/fig_attention_heatmap_step18.pdf}
-%         \caption{Phase II ($t=18$)}
-%         \label{fig:attn_phase2}
-%     \end{subfigure}
-%     \hfill
-%     \begin{subfigure}[b]{0.32\textwidth}
-%         \centering
-%         \includegraphics[width=\textwidth,            height=3cm,
-%             keepaspectratio]{fig/fig_attention_heatmap_step35.pdf}
-%         \caption{Phase III ($t=35$)}
-%         \label{fig:attn_phase3}
-%     \end{subfigure}
-%     \caption{Spatial distributions of received self-attention scores during hotspot migration.}
-%     \label{fig:attention_heatmaps}
-% \end{figure*}
+\textcolor{change}{%
+Fig.~\ref{fig:trajectory} illustrates the multi-run UAV trajectories across the three hotspot migration phases, overlaying $10$ complete test episodes sampled across three independently trained DARS models. In Phase~I, when clusters $\mathcal{C}_0$ and $\mathcal{C}_1$ are active hotspots, the two UAVs consistently converge toward the two hotspot centers and provide offloading service within the $150$-m service range. When the hotspot pair rotates to $\{\mathcal{C}_1,\mathcal{C}_2\}$ in Phase~II, the UAV initially positioned on the left reliably migrates to $\mathcal{C}_2$, while the other UAV maintains continuous service over $\mathcal{C}_1$. When the hotspots further shift to $\{\mathcal{C}_2,\mathcal{C}_3\}$ in Phase~III, the two UAVs cooperatively redeploy to the lower hotspot clusters. Across all $150$ test episodes ($3$ independent training seeds $\times$ $50$ episodes per seed), the active-hotspot physical coverage rates within $150$~m (mean $\pm$ $95\%$ confidence interval) reach $90.53\%\pm3.10\%$, $84.80\%\pm1.84\%$, and $86.75\%\pm1.85\%$ in Phases~I--III, respectively. This consistent multi-run trajectory distribution across models and episodes confirms that DARS stably and reproducibly tracks dynamic hotspot migrations.}
+
 \begin{figure*}[!t]
     \centering
-    \begin{subfigure}[b]{0.23\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{fig/fig_trajectory_M25_phase1.pdf}
-        \caption{Phase I}
-        \label{fig:traj_phase1}
-    \end{subfigure}\hspace{0.05\textwidth}%
-    \begin{subfigure}[b]{0.23\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{fig/fig_trajectory_M25_phase2.pdf}
-        \caption{Phase II}
-        \label{fig:traj_phase2}
-    \end{subfigure}\hspace{0.05\textwidth}%
-    \begin{subfigure}[b]{0.23\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{fig/fig_trajectory_M25_phase3.pdf}
-        \caption{Phase III}
-        \label{fig:traj_phase3}
-    \end{subfigure}
-    \caption{UAV trajectories.}
+    \includegraphics[width=0.32\textwidth]{fig/trajectory_90_PhaseI.pdf}\hfill
+    \includegraphics[width=0.32\textwidth]{fig/trajectory_90_PhaseII.pdf}\hfill
+    \includegraphics[width=0.32\textwidth]{fig/trajectory_90_PhaseIII.pdf}
+    \caption{\textcolor{change}{Multi-run UAV trajectories across the three hotspot migration phases.}}
     \label{fig:trajectory}
 \end{figure*}
 
 \begin{figure*}[!t]
     \centering
-    \begin{subfigure}[b]{0.23\textwidth}
+    \begin{subfigure}[b]{0.31\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{fig/fig_attention_heatmap_step14.pdf}
-        \caption{Phase I ($t=14$)}
+        \includegraphics[width=\linewidth]{fig/attention_90_PhaseI.pdf}
+        \caption{Phase I}
         \label{fig:attn_phase1}
-    \end{subfigure}\hspace{0.05\textwidth}%
-    \begin{subfigure}[b]{0.23\textwidth}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.31\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{fig/fig_attention_heatmap_step18.pdf}
-        \caption{Phase II ($t=18$)}
+        \includegraphics[width=\linewidth]{fig/attention_90_PhaseII.pdf}
+        \caption{Phase II}
         \label{fig:attn_phase2}
-    \end{subfigure}\hspace{0.05\textwidth}%
-    \begin{subfigure}[b]{0.23\textwidth}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.31\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{fig/fig_attention_heatmap_step35.pdf}
-        \caption{Phase III ($t=35$)}
+        \includegraphics[width=\linewidth]{fig/attention_90_PhaseIII.pdf}
+        \caption{Phase III}
         \label{fig:attn_phase3}
     \end{subfigure}
-    \caption{Spatial distributions of received self-attention scores during hotspot migration.}
+    \caption{\textcolor{change}{Multi-run spatial distributions of received self-attention density during hotspot migration.}}
     \label{fig:attention_heatmaps}
 \end{figure*}
 \subsubsection{Spatial Attention Adaptation}
-To qualitatively examine how the TDA module responds to dynamic
-traffic demands, Fig.~\ref{fig:attention_heatmaps} visualizes
-the spatial distributions of the received self-attention scores at
-three representative time slots. The results are obtained from one
-50-slot evaluation episode with random seed 43 and without exploration
-noise. For each UE, its received attention score is calculated by
-averaging the attention weights assigned to it over all query UEs and
-attention heads in the actor network. The resulting scores are
-normalized across all UEs for visualization. Both marker color and
-area represent the normalized attention score, with darker and larger
-markers indicating higher attention. Dark-edged markers denote active
-UEs, whereas stars indicate the centroids of the current hotspot
-clusters.
+\textcolor{change}{%
+To statistically evaluate how the TDA module perceives dynamic traffic demands, Fig.~\ref{fig:attention_heatmaps} aggregates the spatial distributions of received self-attention density over all $150$ test episodes ($3$ independent training seeds $\times$ $50$ episodes per seed), annotating each cluster's attention share as mean $\pm$ $95\%$ confidence interval. In Phase~I, high attention density concentrates around the active hotspots $\mathcal{C}_0$ ($49.6\%\pm18.3\%$) and $\mathcal{C}_1$ ($35.1\%\pm14.6\%$), accounting for $84.76\%\pm11.91\%$ of total attention in aggregate, significantly higher than the cold clusters $\mathcal{C}_2$ ($4.3\%\pm4.9\%$) and $\mathcal{C}_3$ ($10.9\%\pm7.1\%$). When the hotspots shift to $\{\mathcal{C}_1,\mathcal{C}_2\}$ in Phase~II, the attention distribution migrates accordingly, with the two active hotspots jointly capturing $81.92\%\pm3.93\%$ ($\mathcal{C}_1$: $37.0\%\pm27.6\%$; $\mathcal{C}_2$: $45.0\%\pm31.5\%$). In Phase~III, attention further concentrates on $\mathcal{C}_2$ ($32.6\%\pm12.6\%$) and $\mathcal{C}_3$ ($59.2\%\pm14.9\%$), reaching a combined hotspot share of $91.86\%\pm11.48\%$. These multi-run statistics confirm that the TDA module stably captures time-varying hotspot distributions and dynamically adapts the policy representation across independent training seeds.}
 
-As shown in Fig.~\ref{fig:attn_phase1}, at $t=14$,
-%>> [FIX-33] $C_0$/$C_1$/$C_2$/$C_3$ -> $\mathcal{C}_0$ 等（共6处）
-relatively high attention scores are mainly observed around $\mathcal{C}_0$
-and $\mathcal{C}_1$, which are the hotspot clusters in Phase~I. After the first
-hotspot transition, the high-attention region shifts toward $\mathcal{C}_1$
-and $\mathcal{C}_2$ at $t=18$, as illustrated in
-Fig.~\ref{fig:attn_phase2}. This redistribution shows
-that the learned attention pattern adapts to the change in the spatial
-distribution of active tasks. At $t=35$,as illustrated in
-Fig.~\ref{fig:attn_phase3}, the UEs receiving relatively
-high attention are primarily located around $\mathcal{C}_2$ and $\mathcal{C}_3$, following
-the second hotspot migration.
+\subsubsection{\textcolor{change}{Generalization to Unseen Hotspot Patterns}}
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.86\textwidth]{fig/fig_r3_6_ccw_1x2.pdf}
+    \caption{\textcolor{change}{Zero-shot UAV trajectories and battery evolution of DARS trained with randomized hotspot phases when evaluated on the unseen counterclockwise two-phase migration $\{\mathcal{C}_0,\mathcal{C}_1\}\to\{\mathcal{C}_0,\mathcal{C}_3\}$.}}
+    \label{fig:r3_6_ccw}
+\end{figure*}
 
-Overall, the attention distribution evolves consistently with the
-spatial migration of traffic hotspots. This result provides a
-qualitative interpretation of how TDA captures time-varying demand
-patterns and adjusts the policy representation accordingly. The
-performance benefit of TDA is further supported by the quantitative
-ablation results in Fig.~\ref{fig:ablation_curves}.
+\textcolor{change}{%
+To verify that DARS genuinely learns to adapt to dynamic spatial task demands, we train DARS under randomized hotspot phases and evaluate the frozen policy zero-shot on unseen hotspot schedules. As illustrated in Fig.~\ref{fig:r3_6_ccw}, under the unseen counterclockwise two-phase migration $\{\mathcal{C}_0,\mathcal{C}_1\}\to\{\mathcal{C}_0,\mathcal{C}_3\}$, UAV~2 continues serving $\mathcal{C}_0$, whereas UAV~1 executes a direct diagonal redeployment from $\mathcal{C}_1$ to $\mathcal{C}_3$ after the hotspot switch while coordinating wireless recharging at nearby WCTs. Across $50$ test episodes, DARS achieves a $100\%$ survival rate ($50/50$), $90.76\%$ hotspot coverage, and an SLRR of $0.6231\pm0.0102$, demonstrating that when trained with diverse hotspot transitions, DARS learns a general demand-driven adaptive scheduling policy.}
 
 
 \subsection{\textcolor{change}{Energy Sustainability Analysis}}
@@ -2828,7 +2723,7 @@ ablation results in Fig.~\ref{fig:ablation_curves}.
 \begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{fig/fig_lowbat_stress_1x4.pdf}
-    \caption{\textcolor{change}{Energy sustainability comparison under constrained battery capacity, extended service horizon, reduced charging power, and two diagonal WCTs ($B_{\max}=26$~kJ, $T=80$ slots, $N_w=2$, $P_{\mathrm{th}}=180$~W).}}
+    \caption{\textcolor{change}{Energy sustainability comparison under constrained battery capacity, extended service horizon, reduced charging power, and two diagonal WCTs.}}
     \label{fig:lowbat_stress}
 \end{figure*}
 
@@ -2875,9 +2770,7 @@ As shown in Fig.~\ref{fig:association_comparison}(b), the additional computation
 
 \section{Conclusion}
 
-This paper investigates the joint optimization of UAV trajectories, task offloading, and resource allocation to maximize the service latency reduction ratio in multi-UAV-assisted MEC systems with WCT-enabled wireless charging. To tackle the sparse reward dilemma induced by energy depletion, we propose a hierarchical task-demand-aware reinforcement learning framework, called DARS. In the outer layer, a SAC policy embedded with multi-head self-attention jointly determines the continuous trajectories and offloading ratios. In the inner layer, square-root proportional closed-form solutions for computation frequency and bandwidth allocation are derived via the KKT conditions. Furthermore, dual-priority PER and $n$-step returns are combined to reinforce the learning of critical terminal transitions. Simulation results demonstrate that DARS outperforms existing baselines in
-terms of cumulative reward, average latency reduction ratio, and task
-completion latency.
+\textcolor{change}{This paper studied task-demand-aware scheduling for wireless-powered multi-UAV MEC systems and proposed DARS, a three-layer framework integrating demand-attentive reinforcement learning, distance-priority association, closed-form resource allocation, and a phase-wise energy safety layer. Extensive evaluations across user densities, hotspot intensities, and UAV fleet sizes show that DARS improves the episode reward by $4.96\%$--$16.42\%$ and reduces the average completion latency by $4.84\%$--$13.80\%$ over representative DRL baselines. Under an energy-constrained setting with a $26$~kJ battery, $80$ time slots, two wireless charging towers, and $180$~W charging power, DARS maintains a $99.6\%$ survival probability and achieves $1.86\times$--$3.29\times$ higher horizon-average SLRR than the baselines, confirming that the demand-aware representation and the pre-execution energy safety layer are critical to sustainable operation. The main limitations lie in the distance-priority greedy association, whose optimization room grows with the UAV fleet size, and in the centralized state synchronization assumed during deployment. Future work will explore hierarchical and localized information sharing for large-scale swarms, association refinement for larger fleets, and online adaptation to unseen non-stationary hotspot patterns.}
 
 
 
