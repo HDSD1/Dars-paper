@@ -393,8 +393,7 @@
         Xiaoyu Wang,~\IEEEmembership{Member,~IEEE,}
         He Huang,~\IEEEmembership{Senior Member,~IEEE,}
         and Haipeng Dai,~\IEEEmembership{Senior Member,~IEEE}% <-this % stops a space
-\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem
-This research was funded by the National Natural Science Foundation of China (Grant No. 62202321 and 62332013).
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem The work of Xiaoyu Wang is supported by the National Natural Science Foundation of China (NSFC) under Grant 62672339. The work of He Huang is supported by NSFC under Grants 62625206 and 62332013.
 \IEEEcompsocthanksitem C. Li, X. Wang, and H. Huang are with the School of Computer Science and Technology, Soochow University, Suzhou 215006, Jiangsu, P. R. China. E-mails: cllichenluli@stu.suda.edu.cn, \{xywang21, huangh\}@suda.edu.cn
 \IEEEcompsocthanksitem H. Dai is with State Key Laboratory for Novel Software Technology, Nanjing University, Nanjing 210023, Jiangsu, P. R. China. E-mail: haipengdai@nju.edu.cn.
 }% <-this % stops a space
@@ -2003,7 +2002,12 @@ Let $\bm P\in\mathbb{R}^{M\times M}$ be a user-permutation matrix, and let $\bm 
 \end{equation}
 \textcolor{change}{%
 Therefore, the movement distribution is invariant to user ordering, and the offloading distribution is permutation-equivariant. In particular, deterministic offloading proposals follow the same permutation as their corresponding users.}
-
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/new_v13_ms_multiseed_training_curves.pdf}
+\caption{\textcolor{change}{Training convergence of different algorithms.}}
+\label{fig:convergence}
+\end{figure}
 \subsection{\textcolor{change}{Energy Safety Layer}}
 \label{sec:energy_safety}
 
@@ -2357,12 +2361,7 @@ For fixed UAV count $K$, WCT count $N_w$, and candidate budget $L_{\mathrm{cand}
 % and PER SumTree updates ($O(\log|\mathcal{B}|)$ per sample).
 % At inference, the single-step decision latency is on the order of milliseconds.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig/new_v13_ms_multiseed_training_curves.pdf}
-\caption{\textcolor{change}{Training convergence of different algorithms.}}
-\label{fig:convergence}
-\end{figure}
+
 
 % \begin{figure*}[t]
 % \centering
@@ -2680,7 +2679,7 @@ Fig.~\ref{fig:trajectory} illustrates the multi-run UAV trajectories across the 
     \includegraphics[width=0.32\textwidth]{fig/trajectory_90_PhaseI.pdf}\hfill
     \includegraphics[width=0.32\textwidth]{fig/trajectory_90_PhaseII.pdf}\hfill
     \includegraphics[width=0.32\textwidth]{fig/trajectory_90_PhaseIII.pdf}
-    \caption{\textcolor{change}{Multi-run UAV trajectories across the three hotspot migration phases.}}
+    \caption{\textcolor{change}{UAV trajectories during hotspot migration.}}
     \label{fig:trajectory}
 \end{figure*}
 
@@ -2704,7 +2703,7 @@ Fig.~\ref{fig:trajectory} illustrates the multi-run UAV trajectories across the 
         \caption{Phase III}
         \label{fig:attn_phase3}
     \end{subfigure}
-    \caption{\textcolor{change}{Multi-run spatial distributions of received self-attention density during hotspot migration.}}
+    \caption{\textcolor{change}{Spatial attention density during hotspot migration.}}
     \label{fig:attention_heatmaps}
 \end{figure*}
 \subsubsection{Spatial Attention Adaptation}
@@ -2719,6 +2718,7 @@ To statistically evaluate how the TDA module perceives dynamic traffic demands, 
     \label{fig:r3_6_ccw}
 \end{figure}
 
+
 \textcolor{change}{%
 To verify that DARS genuinely learns to adapt to dynamic spatial task demands, we train DARS under randomized hotspot phases and evaluate the frozen policy zero-shot on unseen hotspot schedules. As illustrated in Fig.~\ref{fig:r3_6_ccw}, under the unseen counterclockwise two-phase migration $\{\mathcal{C}_0,\mathcal{C}_1\}\to\{\mathcal{C}_0,\mathcal{C}_3\}$, UAV~2 continues serving $\mathcal{C}_0$, whereas UAV~1 executes a direct diagonal redeployment from $\mathcal{C}_1$ to $\mathcal{C}_3$ after the hotspot switch while coordinating wireless recharging at nearby WCTs. Across $50$ test episodes, DARS achieves a $100\%$ survival rate ($50/50$), $90.76\%$ hotspot coverage, and an SLRR of $0.6231\pm0.0102$, demonstrating that when trained with diverse hotspot transitions, DARS learns a general demand-driven adaptive scheduling policy.}
 
@@ -2729,7 +2729,7 @@ To verify that DARS genuinely learns to adapt to dynamic spatial task demands, w
 \begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{fig/fig_lowbat_stress_1x4.pdf}
-    \caption{\textcolor{change}{Energy sustainability comparison under constrained battery capacity, extended service horizon, reduced charging power, and two diagonal WCTs.}}
+    \caption{\textcolor{change}{Energy sustainability comparison under constrained battery capacity.}}
     \label{fig:lowbat_stress}
 \end{figure*}
 
@@ -2792,7 +2792,8 @@ Also shown in Table~\ref{tab:association_comparison}, the additional computation
 
 \section{Conclusion}
 
-\textcolor{change}{This paper studied task-demand-aware scheduling for wireless-powered multi-UAV MEC systems and proposed DARS, a three-layer framework integrating demand-attentive reinforcement learning, distance-priority association, closed-form resource allocation, and a phase-wise energy safety layer. Extensive evaluations across user densities, hotspot intensities, and UAV fleet sizes show that DARS improves the episode reward by $4.96\%$--$16.42\%$ and reduces the average completion latency by $4.84\%$--$13.80\%$ over representative DRL baselines. Under an energy-constrained setting with a $26$~kJ battery, $80$ time slots, two wireless charging towers, and $180$~W charging power, DARS maintains a $99.6\%$ survival probability and achieves $1.86\times$--$3.29\times$ higher horizon-average SLRR than the baselines, confirming that the demand-aware representation and the pre-execution energy safety layer are critical to sustainable operation. The main limitations lie in the distance-priority greedy association, whose optimization room grows with the UAV fleet size, and in the centralized state synchronization assumed during deployment. Future work will explore hierarchical and localized information sharing for large-scale swarms, association refinement for larger fleets, and online adaptation to unseen non-stationary hotspot patterns.}
+\textcolor{change}{This paper studied task-demand-aware scheduling for wireless-powered multi-UAV MEC systems and proposed DARS, a three-layer framework integrating demand-attentive reinforcement learning, distance-priority association, closed-form resource allocation, and a phase-wise energy safety layer. Extensive evaluations across user densities, hotspot intensities, and UAV fleet sizes show that DARS improves the episode reward by $4.96\%$--$16.42\%$ and reduces the average completion latency by $4.84\%$--$13.80\%$ over representative DRL baselines. Under an energy-constrained setting with a $26$~kJ battery, $80$ time slots, two wireless charging towers, and $180$~W charging power, DARS maintains a $99.6\%$ survival probability and achieves $1.86\times$--$3.29\times$ higher horizon-average SLRR than the baselines, confirming that the demand-aware representation and the pre-execution energy safety layer are critical to sustainable operation. The main limitations lie in the distance-priority greedy association, whose optimization room grows with the UAV fleet size, and in the centralized state synchronization assumed during deployment. Future work will explore hierarchical and localized information sharing for large-scale swarms, association refinement for larger fleets, and online adaptation to unseen non-stationary hotspot patterns.
+}
 
 
 
